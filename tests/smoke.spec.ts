@@ -1,0 +1,125 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+async function collectConsoleErrors(page: import("@playwright/test").Page) {
+  const errors: string[] = [];
+
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      errors.push(message.text());
+    }
+  });
+
+  return errors;
+}
+
+test("home page loads without console errors and passes serious accessibility checks", async ({ page }) => {
+  const errors = await collectConsoleErrors(page);
+
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: /Integrate once. Hand cloud operations, AI observability, and autonomous optimization/i,
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toBeVisible();
+
+  const accessibility = await new AxeBuilder({ page }).analyze();
+  const seriousOrCritical = accessibility.violations.filter(
+    (violation) => violation.impact === "serious" || violation.impact === "critical",
+  );
+
+  expect(seriousOrCritical).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("core routes render their main headings", async ({ page }) => {
+  const routes = [
+    ["/product", /managed operating system/i],
+    ["/platform", /control architecture built to orchestrate/i],
+    ["/sdk", /broad SDK family/i],
+    ["/observability", /One console for performance/i],
+    ["/pricing", /commercial model that shows/i],
+    ["/security", /Security is communicated through mechanisms/i],
+    ["/solutions", /Different workloads share one operating problem/i],
+    ["/about", /AegisCloud exists because modern product operations/i],
+    ["/contact", /Start with the workload/i],
+    ["/privacy", /Privacy guidance for the public site/i],
+    ["/terms", /Terms guidance for the public site/i],
+  ] as const;
+
+  for (const [route, heading] of routes) {
+    await page.goto(route);
+    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+  }
+});
+
+test("contact form validates and submits successfully", async ({ page }) => {
+  await page.goto("/contact");
+
+  await page.getByLabel("Name").fill("Jane Patel");
+  await page.getByLabel("Work email").fill("jane@acme.com");
+  await page.getByLabel("Company").fill("Acme Systems");
+  await page.getByLabel("Cloud ownership mode").selectOption("mode-b");
+  await page.getByLabel("Primary workload").selectOption("ai-app");
+  await page.getByLabel("Current stage").selectOption("exploring");
+  await page
+    .getByLabel("Context")
+    .fill("We run an AI-heavy SaaS product and need help deciding between delegated access and a fuller managed model.");
+
+  await page.getByRole("button", { name: /Send request/i }).click();
+
+  await expect(page.getByText(/Request captured/i)).toBeVisible();
+});
+
+test("mobile navigation works from a narrow viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/contact");
+  await page.getByRole("button", { name: /Open navigation/i }).click();
+  await expect(page.getByRole("dialog", { name: /AegisCloud OS/i })).toBeVisible();
+});
+
+test("authenticated portal login, integrations, and communication flows work", async ({ page }) => {
+  await page.goto("/login");
+
+  await page.getByLabel("Email").fill("client@acme.demo");
+  await page.getByLabel("Password").fill("demo-client-123");
+  await page.getByRole("button", { name: /Open authenticated app/i }).click();
+
+  await page.waitForURL("**/app/overview");
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
+  await expect(page.getByText(/Traffic and latency trend/i)).toBeVisible();
+
+  await page.locator('a[href="/app/integrations"]').click();
+  await page.waitForURL("**/app/integrations");
+  await expect(page.getByRole("heading", { level: 1, name: "Integrations" })).toBeVisible();
+
+  await page.getByLabel("Label").fill("Playwright created key");
+  await page.getByRole("button", { name: /Create API key/i }).click();
+  await expect(page.getByText(/Raw key/i)).toBeVisible();
+
+  await page.locator('a[href="/app/communication"]').click();
+  await page.waitForURL("**/app/communication");
+  await expect(page.getByRole("heading", { level: 1, name: "Communication" })).toBeVisible();
+
+  const threadTitle = `Playwright approval ${Date.now()}`;
+  await page.getByLabel("Title").fill(threadTitle);
+  const threadResponse = page.waitForResponse(
+    (response) =>
+      response.url().includes("/api/app/communication/threads") &&
+      response.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: /Create thread/i }).click();
+  expect((await threadResponse).status()).toBe(201);
+
+  const messageBody = `Playwright message ${Date.now()}`;
+  await page.getByLabel("Message").fill(messageBody);
+  const messageResponse = page.waitForResponse(
+    (response) =>
+      response.url().includes("/messages") && response.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: /Post message/i }).click();
+  expect((await messageResponse).status()).toBe(201);
+  await expect(page.getByText(messageBody)).toBeVisible();
+});

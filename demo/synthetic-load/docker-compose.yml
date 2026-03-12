@@ -1,0 +1,66 @@
+services:
+  demo-target:
+    build:
+      context: ./target-app
+    container_name: aegiscloud-demo-target
+    ports:
+      - "9200:9200"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9200/health').read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  load-baseline:
+    build:
+      context: ./load-generator
+    container_name: aegiscloud-load-baseline
+    profiles: ["baseline"]
+    depends_on:
+      demo-target:
+        condition: service_healthy
+    environment:
+      AEGISCLOUD_BASE_URL: ${AEGISCLOUD_BASE_URL:-http://host.docker.internal:8100}
+      TARGET_BASE_URL: http://demo-target:9200
+      LOAD_MODE: baseline
+      PROJECT_SLUG: ${PROJECT_SLUG:-storefront-pulse}
+      ITERATIONS: ${ITERATIONS:-0}
+      SLEEP_SECONDS: ${SLEEP_SECONDS:-2}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  load-burst:
+    build:
+      context: ./load-generator
+    container_name: aegiscloud-load-burst
+    profiles: ["burst"]
+    depends_on:
+      demo-target:
+        condition: service_healthy
+    environment:
+      AEGISCLOUD_BASE_URL: ${AEGISCLOUD_BASE_URL:-http://host.docker.internal:8100}
+      TARGET_BASE_URL: http://demo-target:9200
+      LOAD_MODE: burst
+      PROJECT_SLUG: ${PROJECT_SLUG:-storefront-pulse}
+      ITERATIONS: ${ITERATIONS:-0}
+      SLEEP_SECONDS: ${SLEEP_SECONDS:-1}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  load-anomaly:
+    build:
+      context: ./load-generator
+    container_name: aegiscloud-load-anomaly
+    profiles: ["anomaly"]
+    depends_on:
+      demo-target:
+        condition: service_healthy
+    environment:
+      AEGISCLOUD_BASE_URL: ${AEGISCLOUD_BASE_URL:-http://host.docker.internal:8100}
+      TARGET_BASE_URL: http://demo-target:9200
+      LOAD_MODE: anomaly
+      PROJECT_SLUG: ${PROJECT_SLUG:-storefront-pulse}
+      ITERATIONS: ${ITERATIONS:-0}
+      SLEEP_SECONDS: ${SLEEP_SECONDS:-1}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

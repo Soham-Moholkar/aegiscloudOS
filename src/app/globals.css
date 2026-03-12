@@ -1,0 +1,140 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+:root {
+  --font-plex-sans: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-plex-mono: "IBM Plex Mono", "SFMono-Regular", "Cascadia Code", "Roboto Mono", monospace;
+  --font-instrument-serif: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --background: #07111a;
+  --foreground: #edf3f6;
+  --card: #0d1723;
+  --card-foreground: #edf3f6;
+  --popover: #101b29;
+  --popover-foreground: #edf3f6;
+  --primary: #8faac4;
+  --primary-foreground: #061019;
+  --secondary: #173149;
+  --secondary-foreground: #d8e5ef;
+  --muted: #122030;
+  --muted-foreground: #9caab8;
+  --accent: #77c1b3;
+  --accent-foreground: #061019;
+  --destructive: #ff7a7a;
+  --destructive-foreground: #061019;
+  --border: #223244;
+  --input: #182738;
+  --ring: #8faac4;
+  --surface: #0b1521;
+  --surface-muted: #0f1d2c;
+  --surface-strong: #142437;
+  --grid-line: rgba(143, 170, 196, 0.1);
+  --chart-1: #8faac4;
+  --chart-2: #77c1b3;
+  --chart-3: #d6ab79;
+  --chart-4: #5f7e98;
+  --chart-5: #c6d8ea;
+  --radius: 1rem;
+  --shadow-panel: 0 0 0 1px rgba(143, 170, 196, 0.08), 0 28px 80px rgba(2, 7, 11, 0.45);
+  --shadow-lift: 0 18px 48px rgba(2, 7, 11, 0.3);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-strong: var(--surface-strong);
+  --color-grid-line: var(--grid-line);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+  --font-display: var(--font-instrument-serif);
+  --radius-sm: calc(var(--radius) - 0.35rem);
+  --radius-md: calc(var(--radius) - 0.2rem);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.5rem);
+  --shadow-panel: var(--shadow-panel);
+  --shadow-lift: var(--shadow-lift);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  background: var(--background);
+  color: var(--foreground);
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top, rgba(143, 170, 196, 0.16), transparent 36%),
+    linear-gradient(180deg, #09131d 0%, #07111a 52%, #050c13 100%);
+  color: var(--foreground);
+  font-family: var(--font-plex-sans), sans-serif;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 96px 96px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 85%);
+  opacity: 0.2;
+  z-index: -1;
+}
+
+::selection {
+  background: rgba(119, 193, 179, 0.28);
+  color: var(--foreground);
+}
+
+main {
+  position: relative;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: -0.04em;
+}
+
+a {
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease,
+    opacity 160ms ease;
+}
+
+.mask-fade {
+  mask-image: linear-gradient(180deg, black 55%, transparent 100%);
+}

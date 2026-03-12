@@ -1,0 +1,8 @@
+packages:
+  - "packages/*"
+  - "apps/worker"
+  - "apps/agent-runtime"
+
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver
