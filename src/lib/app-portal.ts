@@ -5,6 +5,7 @@ export const portalSections = [
   "ai-intelligence",
   "finance",
   "orchestration",
+  "database",
   "security",
   "audit",
   "integrations",

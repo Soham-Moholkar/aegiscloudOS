@@ -41,3 +41,33 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Python cache
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+
+# SQLite / database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Log and error files
+logs/
+*.log
+*.err
+.server*.log
+.server*.err
+
+# Temp outputs
+tmp/*.db
+tmp/*.log
+tmp/*.err
+
+# Python requirements lock (local tooling)
+requirements.lock
+
+# Playwright test artifacts
+test-results/
+playwright-report/

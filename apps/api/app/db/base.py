@@ -1,7 +1,14 @@
 """SQLAlchemy metadata import hub."""
 
 from services.audit.models import AuditEvent
-from services.auth.models import ApiKey, AuthSession
+from services.auth.models import (
+    ApiKey,
+    AuthRole,
+    AuthSession,
+    IdentityUser,
+    PermissionDefinition,
+    WorkspaceMembership,
+)
 from services.billing.models import CostRecord, Invoice, InvoiceLineItem
 from services.communication.models import CommunicationMessage, CommunicationThread
 from services.database import Base
@@ -17,9 +24,12 @@ from services.workspaces.models import Workspace
 
 __all__ = [
     "ApiKey",
+    "AuthRole",
     "AuditEvent",
     "AuthSession",
     "Base",
+    "IdentityUser",
+    "PermissionDefinition",
     "CostRecord",
     "CommunicationMessage",
     "CommunicationThread",
@@ -38,5 +48,6 @@ __all__ = [
     "SavingsRecord",
     "Tenant",
     "TelemetryEvent",
+    "WorkspaceMembership",
     "Workspace",
 ]

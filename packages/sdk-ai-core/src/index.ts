@@ -22,13 +22,25 @@ export function createModelEvent(input: AICoreEventInput): PreparedAICoreEvent {
   if (event.costEstimateUsd !== undefined) {
     properties.costEstimateUsd = event.costEstimateUsd;
   }
+  if (event.qualityScore !== undefined) {
+    properties.qualityScore = event.qualityScore;
+  }
+  if (event.fallbackReason) {
+    properties.fallbackReason = event.fallbackReason;
+  }
+  if (event.providerComparisonTag) {
+    properties.providerComparisonTag = event.providerComparisonTag;
+  }
+  if (event.cacheMetadata && Object.keys(event.cacheMetadata).length > 0) {
+    properties.cacheMetadata = event.cacheMetadata;
+  }
   if (event.tokenUsage) {
+    const totalTokens =
+      event.tokenUsage.totalTokens ?? event.tokenUsage.inputTokens + event.tokenUsage.outputTokens;
     properties.tokenUsage = {
       inputTokens: event.tokenUsage.inputTokens,
       outputTokens: event.tokenUsage.outputTokens,
-      ...(event.tokenUsage.totalTokens !== undefined
-        ? { totalTokens: event.tokenUsage.totalTokens }
-        : {}),
+      totalTokens,
     };
   }
   if (event.toolCalls.length > 0) {

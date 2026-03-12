@@ -11,7 +11,17 @@ from datetime import timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from services.auth.models import ApiKey, ApiKeyKind, AuthSession
+from services.auth.models import (
+    ApiKey,
+    ApiKeyKind,
+    AuthRole,
+    AuthSession,
+    AuthSource,
+    IdentityUser,
+    PermissionDefinition,
+    PermissionScope,
+    WorkspaceMembership,
+)
 from services.utils import ensure_utc, utcnow
 
 PUBLISHABLE_KEY_PREFIX = "agp_live_"
@@ -45,9 +55,174 @@ def _default_scopes(kind: ApiKeyKind) -> list[str]:
     return ["ingest:server", "metrics:write"]
 
 
+SYSTEM_PERMISSION_DEFINITIONS = [
+    {
+        "permission_key": "portal:read",
+        "title": "Portal read",
+        "description": "Read authenticated portal surfaces.",
+        "scope": PermissionScope.PROJECT,
+    },
+    {
+        "permission_key": "portal:write",
+        "title": "Portal write",
+        "description": "Create communication items and write portal changes.",
+        "scope": PermissionScope.PROJECT,
+    },
+    {
+        "permission_key": "admin:keys",
+        "title": "API key administration",
+        "description": "Create and rotate project API keys.",
+        "scope": PermissionScope.PROJECT,
+    },
+    {
+        "permission_key": "audit:export",
+        "title": "Audit export",
+        "description": "Export audit and change history.",
+        "scope": PermissionScope.PROJECT,
+    },
+    {
+        "permission_key": "approvals:write",
+        "title": "Approvals write",
+        "description": "Approve or reject operational actions.",
+        "scope": PermissionScope.PROJECT,
+    },
+]
+
+
+SYSTEM_ROLES = [
+    {
+        "role_key": "client_admin",
+        "title": "Client admin",
+        "description": "Client-facing project administrator.",
+        "permission_keys": ["portal:read", "portal:write", "admin:keys", "audit:export"],
+    },
+    {
+        "role_key": "operator_lead",
+        "title": "Operator lead",
+        "description": "AegisCloud operator with approval authority.",
+        "permission_keys": [
+            "portal:read",
+            "portal:write",
+            "admin:keys",
+            "audit:export",
+            "approvals:write",
+        ],
+    },
+]
+
+
+def ensure_auth_catalog(session: Session) -> None:
+    for permission in SYSTEM_PERMISSION_DEFINITIONS:
+        existing_permission = session.scalar(
+            select(PermissionDefinition).where(
+                PermissionDefinition.permission_key == permission["permission_key"]
+            )
+        )
+        if existing_permission is None:
+            session.add(PermissionDefinition(**permission))
+
+    session.flush()
+
+    for role in SYSTEM_ROLES:
+        existing_role = session.scalar(
+            select(AuthRole).where(AuthRole.role_key == role["role_key"])
+        )
+        if existing_role is None:
+            session.add(AuthRole(**role))
+            continue
+        existing_role.title = role["title"]
+        existing_role.description = role["description"]
+        existing_role.permission_keys = role["permission_keys"]
+        existing_role.is_system = True
+
+    session.flush()
+
+
+def get_or_create_identity_user(
+    session: Session,
+    *,
+    email: str,
+    full_name: str,
+    auth_source: AuthSource,
+    is_demo: bool,
+) -> IdentityUser:
+    existing_user = session.scalar(select(IdentityUser).where(IdentityUser.email == email))
+    if existing_user is not None:
+        existing_user.full_name = full_name
+        existing_user.auth_source = auth_source
+        existing_user.is_demo = is_demo
+        existing_user.is_active = True
+        session.flush()
+        return existing_user
+
+    user = IdentityUser(
+        email=email,
+        full_name=full_name,
+        auth_source=auth_source,
+        is_demo=is_demo,
+        is_active=True,
+    )
+    session.add(user)
+    session.flush()
+    return user
+
+
+def get_role(session: Session, *, role_key: str) -> AuthRole:
+    role = session.scalar(select(AuthRole).where(AuthRole.role_key == role_key))
+    if role is None:
+        raise ValueError(f"Role '{role_key}' was not found.")
+    return role
+
+
+def ensure_workspace_membership(
+    session: Session,
+    *,
+    user_id: str,
+    role_id: str,
+    tenant_id: str,
+    workspace_id: str,
+    project_id: str | None,
+    environment_id: str | None,
+    membership_source: AuthSource,
+    permission_overrides: list[str] | None = None,
+) -> WorkspaceMembership:
+    existing_membership = session.scalar(
+        select(WorkspaceMembership).where(
+            WorkspaceMembership.user_id == user_id,
+            WorkspaceMembership.workspace_id == workspace_id,
+            WorkspaceMembership.project_id == project_id,
+            WorkspaceMembership.environment_id == environment_id,
+        )
+    )
+    if existing_membership is not None:
+        existing_membership.role_id = role_id
+        existing_membership.membership_source = membership_source
+        existing_membership.permission_overrides = permission_overrides or []
+        existing_membership.is_active = True
+        session.flush()
+        return existing_membership
+
+    membership = WorkspaceMembership(
+        user_id=user_id,
+        role_id=role_id,
+        tenant_id=tenant_id,
+        workspace_id=workspace_id,
+        project_id=project_id,
+        environment_id=environment_id,
+        membership_source=membership_source,
+        permission_overrides=permission_overrides or [],
+        is_active=True,
+    )
+    session.add(membership)
+    session.flush()
+    return membership
+
+
 def create_session(
     session: Session,
     *,
+    user_id: str | None = None,
+    membership_id: str | None = None,
     tenant_id: str,
     workspace_id: str,
     project_id: str,
@@ -60,6 +235,8 @@ def create_session(
 ) -> IssuedSession:
     raw_token = f"{SESSION_TOKEN_PREFIX}{secrets.token_urlsafe(24)}"
     auth_session = AuthSession(
+        user_id=user_id,
+        membership_id=membership_id,
         tenant_id=tenant_id,
         workspace_id=workspace_id,
         project_id=project_id,

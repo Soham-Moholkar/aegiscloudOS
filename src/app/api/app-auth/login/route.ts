@@ -2,8 +2,14 @@ import { NextResponse } from "next/server";
 
 import { APP_SESSION_COOKIE } from "@/lib/app-session";
 import { loginToPortal } from "@/lib/backend-api";
+import { issueCsrfCookie, verifyCsrfRequest } from "@/lib/route-security";
 
 export async function POST(request: Request) {
+  const csrfFailure = verifyCsrfRequest(request);
+  if (csrfFailure) {
+    return csrfFailure;
+  }
+
   try {
     const payload = (await request.json()) as {
       email?: string;
@@ -23,11 +29,13 @@ export async function POST(request: Request) {
 
     response.cookies.set(APP_SESSION_COOKIE, session.session_token, {
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: "strict",
       path: "/",
       secure: process.env.NODE_ENV === "production",
       maxAge: 60 * 60 * 8,
     });
+    issueCsrfCookie(response);
+    response.headers.set("Cache-Control", "no-store");
     return response;
   } catch (error) {
     return NextResponse.json(

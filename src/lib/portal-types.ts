@@ -1,7 +1,10 @@
 export interface PortalUser {
+  user_id?: string | null;
   email: string;
   name: string;
   role_label: string;
+  membership_role?: string | null;
+  permissions?: string[];
 }
 
 export interface PortalContextItem {

@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AegisCloud OS Monorepo
 
-## Getting Started
+AegisCloud OS is a mixed monorepo that combines:
+- the public Next.js marketing and SDK site at the repo root
+- the authenticated `/app/*` client portal inside the same Next.js app
+- a FastAPI control plane under `apps/api`
+- TypeScript and Python SDK packages under `packages/*`
+- worker and agent-runtime execution boundaries under `apps/worker` and `apps/agent-runtime`
 
-First, run the development server:
+## Repo layout
+
+- `src/`: public site, authenticated app, route handlers, shared UI, and SDK download surfaces
+- `apps/api/`: FastAPI app, routers, config, database session management, Alembic migrations, and API tests
+- `apps/worker/`: typed worker queue and retry boundary
+- `apps/agent-runtime/`: planner, executor, and verifier runtime boundary
+- `packages/`: contracts, shared utilities and types, plus first-party SDKs
+- `services/`: domain modules for auth, tenants, projects, telemetry, billing, orchestration, providers, MCP, portal, and demo seeding
+- `docs/`: architecture, API, SDK, billing, operations, and security notes
+
+## Local development
+
+Frontend:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Backend:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+python -m uvicorn app.main:app --app-dir apps/api --host 127.0.0.1 --port 8100
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Important local env knobs:
+- `AEGISCLOUD_BACKEND_URL`: Next.js server-side backend base URL
+- `AEGISCLOUD_ENVIRONMENT`: `development`, `test`, `staging`, or `production`
+- `AEGISCLOUD_API_SECRET`: required in production
+- `AEGISCLOUD_SETUP_MODE` and `AEGISCLOUD_SETUP_TOKEN`: protect bootstrap and generic session minting
+- `AEGISCLOUD_DEMO_MODE`: enables isolated demo-account login
+- `AEGISCLOUD_ALLOWED_ORIGINS` and `AEGISCLOUD_TRUSTED_HOSTS`: API boundary controls
 
-## Learn More
+## Demo and product surfaces
 
-To learn more about Next.js, take a look at the following resources:
+- Public marketing and explainer pages remain outside `/app/*`.
+- Authenticated client product routes live under `/app/*`, with `/login` as the entry point.
+- Demo accounts remain supported, but they are isolated to dedicated demo tenant data and environment markers.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Verification
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Core checks:
 
-## Deploy on Vercel
+```bash
+pnpm lint
+pnpm build
+pnpm typecheck
+pnpm sdk:typecheck
+pnpm sdk:test
+pnpm backend:test
+pnpm test:e2e
+pnpm qa:full
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Security posture
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `POST /api/v1/foundation/bootstrap` and `POST /api/v1/auth/sessions` are setup-gated.
+- Portal writes and export paths are permission-enforced in the FastAPI backend.
+- Next.js mutating route handlers use same-origin plus CSRF protection.
+- Security headers, trusted hosts, CORS allowlists, and request-size limits are enabled by default.
+
+See [docs/security/README.md](docs/security/README.md) for the current hardening notes.

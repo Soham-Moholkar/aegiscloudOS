@@ -22,6 +22,31 @@ export interface ClientScope {
 export interface RetryPolicy {
   retries: number;
   delayMs: number;
+  maxDelayMs?: number;
+  backoffMultiplier?: number;
+  jitterRatio?: number;
+}
+
+export type QueueOverflowStrategy = "drop-oldest" | "drop-newest" | "throw";
+export type DroppedEventReason = "overflow-drop-oldest" | "overflow-drop-newest" | "tracking-disabled";
+
+export interface DroppedEventNotice {
+  eventName: string;
+  reason: DroppedEventReason;
+  droppedCount: number;
+  pendingCount: number;
+}
+
+export interface FlushSuccessNotice {
+  accepted: number;
+  pendingCount: number;
+  keepalive: boolean;
+}
+
+export interface FlushErrorNotice {
+  error: unknown;
+  pendingCount: number;
+  keepalive: boolean;
 }
 
 export interface RequestContext {
@@ -31,25 +56,39 @@ export interface RequestContext {
   tenantId?: string;
   workspaceId?: string;
   projectId?: string;
+  environmentId?: string;
 }
 
 export interface BaseClientConfig extends ClientScope {
   baseUrl?: string;
   batchSize?: number;
   flushIntervalMs?: number;
+  timeoutMs?: number;
+  maxQueueSize?: number;
+  overflowStrategy?: QueueOverflowStrategy;
   debug?: boolean;
   retry?: Partial<RetryPolicy>;
+  onDrop?: (notice: DroppedEventNotice) => void;
+  onFlushSuccess?: (notice: FlushSuccessNotice) => void;
+  onFlushError?: (notice: FlushErrorNotice) => void;
 }
 
 export interface WebClientConfig extends BaseClientConfig {
   publishableKey: string;
   fetcher?: typeof fetch;
+  autoFlushOnPageHide?: boolean;
+  enabled?: boolean;
+  respectDoNotTrack?: boolean;
+  persistQueue?: boolean;
+  storageKey?: string;
 }
 
 export interface NodeClientConfig extends BaseClientConfig {
   secretKey: string;
   fetcher?: typeof fetch;
   defaultHeaders?: Record<string, string>;
+  maxBatchBytes?: number;
+  enableProcessLifecycleFlush?: boolean;
 }
 
 export interface TelemetryEventOptions extends Partial<RequestContext> {
@@ -90,6 +129,8 @@ export interface BillingUsageInput extends Partial<RequestContext> {
   quantity: number;
   unit: string;
   modeAwareKind?: BillingEventKind;
+  category?: string;
+  budgetName?: string;
   metadata?: JsonObject;
   occurredAt?: Date | string;
 }
@@ -113,6 +154,10 @@ export interface AICoreEventInput extends Partial<RequestContext> {
   latencyMs: number;
   promptVersionTag?: string;
   costEstimateUsd?: number;
+  qualityScore?: number;
+  fallbackReason?: string;
+  cacheMetadata?: JsonObject;
+  providerComparisonTag?: string;
   tokenUsage?: TokenUsage;
   toolCalls?: ToolCallMetadata[];
   metadata?: JsonObject;
@@ -123,7 +168,11 @@ export interface RecsysEventInput extends Partial<RequestContext> {
   entityId: string;
   rankingVersion: string;
   experimentTag?: string;
+  cohortTag?: string;
+  segment?: string;
   featureFreshnessSeconds?: number;
+  embeddingFreshnessSeconds?: number;
+  upliftPercent?: number;
   metadata?: JsonObject;
   occurredAt?: Date | string;
 }
@@ -139,6 +188,90 @@ export interface BillingMeterRecordInput extends Partial<RequestContext> {
   unit: string;
   pricingKey?: string;
   modeAwareKind?: BillingEventKind;
+  category?: string;
+  forecastWindow?: string;
+  metadata?: JsonObject;
+  occurredAt?: Date | string;
+}
+
+export interface WebRoutePerformanceInput extends Partial<RequestContext> {
+  route: string;
+  latencyMs: number;
+  navigationType?: string;
+  metadata?: JsonObject;
+  occurredAt?: Date | string;
+}
+
+export interface BrowserErrorInput extends Partial<RequestContext> {
+  message: string;
+  level?: "error" | "warning";
+  route?: string;
+  source?: string;
+  stack?: string;
+  metadata?: JsonObject;
+  occurredAt?: Date | string;
+}
+
+export interface WebSessionSummaryInput extends Partial<RequestContext> {
+  sessionDurationMs: number;
+  pageViews: number;
+  customEvents?: number;
+  bounce?: boolean;
+  metadata?: JsonObject;
+  occurredAt?: Date | string;
+}
+
+export interface FunnelStepInput extends Partial<RequestContext> {
+  funnel: string;
+  step: string;
+  status?: "entered" | "completed" | "abandoned";
+  value?: number;
+  metadata?: JsonObject;
+  occurredAt?: Date | string;
+}
+
+export interface ServiceHealthInput extends Partial<RequestContext> {
+  serviceName: string;
+  status: "healthy" | "degraded" | "down";
+  latencyMs?: number;
+  dependencyName?: string;
+  errorRate?: number;
+  metadata?: JsonObject;
+  occurredAt?: Date | string;
+}
+
+export interface DeploymentAnnotationInput extends Partial<RequestContext> {
+  deploymentId: string;
+  version: string;
+  status: "started" | "completed" | "rolled_back";
+  environment?: string;
+  metadata?: JsonObject;
+  occurredAt?: Date | string;
+}
+
+export interface IncidentMarkerInput extends Partial<RequestContext> {
+  incidentId: string;
+  severity: RiskLevel;
+  title: string;
+  status: "opened" | "monitoring" | "resolved";
+  metadata?: JsonObject;
+  occurredAt?: Date | string;
+}
+
+export interface BudgetEventInput extends Partial<RequestContext> {
+  budgetName: string;
+  thresholdPercent: number;
+  currentSpend: number;
+  plannedSpend?: number;
+  metadata?: JsonObject;
+  occurredAt?: Date | string;
+}
+
+export interface ForecastMarkerInput extends Partial<RequestContext> {
+  forecastName: string;
+  forecastWindow: string;
+  estimatedAmount: number;
+  currency?: string;
   metadata?: JsonObject;
   occurredAt?: Date | string;
 }

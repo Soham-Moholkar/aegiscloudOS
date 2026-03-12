@@ -1,40 +1,77 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
 import {
   billingUsageEventSchema,
+  deploymentAnnotationSchema,
+  incidentMarkerSchema,
   metricInputSchema,
+  serviceHealthSchema,
   telemetryBatchSchema,
   telemetryEventSchema,
 } from "@aegiscloud/contracts";
 import type {
   BillingUsageInput,
+  DeploymentAnnotationInput,
+  IncidentMarkerInput,
   JsonObject,
   MetricInput,
   NodeClientConfig,
+  QueueOverflowStrategy,
+  RequestContext,
+  ServiceHealthInput,
   TelemetryEventOptions,
   TelemetryEventPayload,
   TelemetryIngestResponse,
+  DroppedEventReason,
 } from "@aegiscloud/shared-types";
-import { buildApiUrl, chunkArray, createCorrelationId, postJson, toIsoTimestamp } from "@aegiscloud/shared-utils";
+import {
+  buildApiUrl,
+  clampInteger,
+  createCorrelationId,
+  estimateJsonByteLength,
+  normalizeRetryPolicy,
+  postJson,
+  toErrorMessage,
+  toIsoTimestamp,
+  type ResolvedRetryPolicy,
+} from "@aegiscloud/shared-utils";
 
 const SERVER_INGEST_PATH = "/api/v1/telemetry/server";
 
-type ResolvedNodeConfig = NodeClientConfig & {
+type ResolvedNodeConfig = Omit<NodeClientConfig, "retry"> & {
   batchSize: number;
   flushIntervalMs: number;
-  retry: {
-    retries: number;
-    delayMs: number;
-  };
+  timeoutMs: number;
+  maxQueueSize: number;
+  maxBatchBytes: number;
+  overflowStrategy: QueueOverflowStrategy;
+  enableProcessLifecycleFlush: boolean;
+  retry: ResolvedRetryPolicy;
 };
 
 function resolveConfig(config: NodeClientConfig): ResolvedNodeConfig {
+  const secretKey = config.secretKey.trim();
+  if (!secretKey) {
+    throw new Error("A secret key is required for the Node SDK.");
+  }
+
+  const batchSize = clampInteger(config.batchSize ?? 20, 1, 500);
+  const flushIntervalMs = clampInteger(config.flushIntervalMs ?? 1_000, 50, 60_000);
+  const timeoutMs = clampInteger(config.timeoutMs ?? 10_000, 250, 60_000);
+  const maxQueueSize = clampInteger(config.maxQueueSize ?? Math.max(batchSize * 10, 100), 1, 10_000);
+  const maxBatchBytes = clampInteger(config.maxBatchBytes ?? 128_000, 1, 1_000_000);
+
   return {
     ...config,
-    batchSize: config.batchSize ?? 20,
-    flushIntervalMs: config.flushIntervalMs ?? 1_000,
-    retry: {
-      retries: config.retry?.retries ?? 2,
-      delayMs: config.retry?.delayMs ?? 250,
-    },
+    secretKey,
+    batchSize,
+    flushIntervalMs,
+    timeoutMs,
+    maxQueueSize,
+    maxBatchBytes,
+    overflowStrategy: config.overflowStrategy ?? "drop-oldest",
+    enableProcessLifecycleFlush: config.enableProcessLifecycleFlush ?? false,
+    retry: normalizeRetryPolicy(config.retry),
   };
 }
 
@@ -56,21 +93,85 @@ function toApiEvent(event: {
   };
 }
 
+function buildEventBatches(
+  events: TelemetryEventPayload[],
+  batchSize: number,
+  maxBatchBytes: number,
+): TelemetryEventPayload[][] {
+  const batches: TelemetryEventPayload[][] = [];
+  let currentBatch: TelemetryEventPayload[] = [];
+  let currentBytes = 0;
+
+  for (const event of events) {
+    const eventBytes = estimateJsonByteLength(toApiEvent(event));
+    const shouldStartNewBatch =
+      currentBatch.length > 0 &&
+      (currentBatch.length >= batchSize || currentBytes + eventBytes > maxBatchBytes);
+
+    if (shouldStartNewBatch) {
+      batches.push(currentBatch);
+      currentBatch = [];
+      currentBytes = 0;
+    }
+
+    currentBatch.push(event);
+    currentBytes += eventBytes;
+  }
+
+  if (currentBatch.length > 0) {
+    batches.push(currentBatch);
+  }
+
+  return batches;
+}
+
 export class AegisNodeClient {
   private readonly config: ResolvedNodeConfig;
   private readonly queue: TelemetryEventPayload[] = [];
+  private readonly requestContextStore = new AsyncLocalStorage<RequestContext>();
   private flushTimer: ReturnType<typeof setTimeout> | undefined;
+  private flushInFlight: Promise<TelemetryIngestResponse> | undefined;
+  private droppedCount = 0;
+  private readonly beforeExitHandler?: () => void;
 
   constructor(config: NodeClientConfig) {
-    if (!config.secretKey) {
-      throw new Error("A secret key is required for the Node SDK.");
-    }
-
     this.config = resolveConfig(config);
+
+    if (this.config.enableProcessLifecycleFlush) {
+      this.beforeExitHandler = () => {
+        if (this.queue.length > 0) {
+          void this.flush().catch(() => undefined);
+        }
+      };
+      process.on("beforeExit", this.beforeExitHandler);
+    }
   }
 
   createRequestCorrelationId(prefix = "corr"): string {
     return createCorrelationId(prefix);
+  }
+
+  createRequestContext(overrides: Partial<RequestContext> = {}): RequestContext {
+    return {
+      correlationId: overrides.correlationId ?? this.createRequestCorrelationId(),
+      requestId: overrides.requestId,
+      sessionId: overrides.sessionId,
+      tenantId: overrides.tenantId ?? this.config.tenantId,
+      workspaceId: overrides.workspaceId ?? this.config.workspaceId,
+      projectId: overrides.projectId ?? this.config.projectId,
+      environmentId: overrides.environmentId ?? this.config.environmentId,
+    };
+  }
+
+  runWithRequestContext<T>(
+    context: Partial<RequestContext>,
+    callback: () => T,
+  ): T {
+    return this.requestContextStore.run(this.createRequestContext(context), callback);
+  }
+
+  getRequestContext(): RequestContext | undefined {
+    return this.requestContextStore.getStore();
   }
 
   buildCorrelationHeaders(correlationId = this.createRequestCorrelationId()): Record<string, string> {
@@ -84,17 +185,23 @@ export class AegisNodeClient {
     properties: JsonObject = {},
     options: TelemetryEventOptions = {},
   ): Promise<void> {
+    const activeContext = this.requestContextStore.getStore();
+    const resolvedOptions: TelemetryEventOptions = {
+      ...(activeContext ?? {}),
+      ...options,
+    };
+
     const event = telemetryEventSchema.parse({
       eventName,
       source: "server",
-      occurredAt: options.occurredAt ?? new Date(),
+      occurredAt: resolvedOptions.occurredAt ?? new Date(),
       properties,
-      correlationId: options.correlationId,
-      requestId: options.requestId,
-      sessionId: options.sessionId,
+      correlationId: resolvedOptions.correlationId,
+      requestId: resolvedOptions.requestId,
+      sessionId: resolvedOptions.sessionId,
     });
 
-    this.queue.push({
+    const accepted = this.enqueueEvent({
       eventName: event.eventName,
       source: event.source,
       occurredAt: toIsoTimestamp(event.occurredAt),
@@ -104,9 +211,13 @@ export class AegisNodeClient {
       sessionId: event.sessionId,
     });
 
+    if (!accepted) {
+      return;
+    }
+
     this.debug("queued event", { eventName, pending: this.queue.length });
 
-    if (options.flush || this.queue.length >= this.config.batchSize) {
+    if (resolvedOptions.flush || this.queue.length >= this.config.batchSize) {
       await this.flush();
       return;
     }
@@ -159,6 +270,8 @@ export class AegisNodeClient {
         quantity: usage.quantity,
         unit: usage.unit,
         modeAwareKind: usage.modeAwareKind,
+        ...(usage.category ? { category: usage.category } : {}),
+        ...(usage.budgetName ? { budgetName: usage.budgetName } : {}),
         ...usage.metadata,
       },
       {
@@ -170,23 +283,143 @@ export class AegisNodeClient {
     );
   }
 
+  async trackServiceHealth(input: ServiceHealthInput): Promise<void> {
+    const event = serviceHealthSchema.parse(input);
+    await this.trackEvent(
+      "service.health",
+      {
+        serviceName: event.serviceName,
+        status: event.status,
+        ...(event.latencyMs !== undefined ? { latencyMs: event.latencyMs } : {}),
+        ...(event.dependencyName ? { dependencyName: event.dependencyName } : {}),
+        ...(event.errorRate !== undefined ? { errorRate: event.errorRate } : {}),
+        ...event.metadata,
+      },
+      {
+        occurredAt: event.occurredAt,
+        correlationId: event.correlationId,
+        requestId: event.requestId,
+        sessionId: event.sessionId,
+      },
+    );
+  }
+
+  async annotateDeployment(input: DeploymentAnnotationInput): Promise<void> {
+    const event = deploymentAnnotationSchema.parse(input);
+    await this.trackEvent(
+      "deployment.annotation",
+      {
+        deploymentId: event.deploymentId,
+        version: event.version,
+        status: event.status,
+        ...(event.environment ? { environment: event.environment } : {}),
+        ...event.metadata,
+      },
+      {
+        occurredAt: event.occurredAt,
+        correlationId: event.correlationId,
+        requestId: event.requestId,
+        sessionId: event.sessionId,
+      },
+    );
+  }
+
+  async markIncident(input: IncidentMarkerInput): Promise<void> {
+    const event = incidentMarkerSchema.parse(input);
+    await this.trackEvent(
+      "incident.marker",
+      {
+        incidentId: event.incidentId,
+        severity: event.severity,
+        title: event.title,
+        status: event.status,
+        ...event.metadata,
+      },
+      {
+        occurredAt: event.occurredAt,
+        correlationId: event.correlationId,
+        requestId: event.requestId,
+        sessionId: event.sessionId,
+      },
+    );
+  }
+
   getPendingCount(): number {
     return this.queue.length;
+  }
+
+  getDroppedCount(): number {
+    return this.droppedCount;
   }
 
   async flush(): Promise<TelemetryIngestResponse> {
     this.clearFlushTimer();
 
+    let totalAccepted = 0;
+    if (this.flushInFlight) {
+      try {
+        const response = await this.flushInFlight;
+        totalAccepted += response.accepted;
+      } catch (error) {
+        this.handleFlushError(error);
+        throw error;
+      }
+    }
+
     if (this.queue.length === 0) {
-      return {
-        accepted: 0,
-        source: "server",
-        projectId: this.config.projectId,
-      };
+      return this.createResponse(totalAccepted);
+    }
+
+    this.flushInFlight = this.flushPendingQueue().finally(() => {
+      this.flushInFlight = undefined;
+    });
+    try {
+      const response = await this.flushInFlight;
+      totalAccepted += response.accepted;
+    } catch (error) {
+      this.handleFlushError(error);
+      throw error;
+    }
+
+    return this.createResponse(totalAccepted);
+  }
+
+  async shutdown(): Promise<void> {
+    if (this.beforeExitHandler) {
+      process.off("beforeExit", this.beforeExitHandler);
+    }
+    await this.flush();
+    this.clearFlushTimer();
+  }
+
+  private enqueueEvent(event: TelemetryEventPayload): boolean {
+    if (this.queue.length < this.config.maxQueueSize) {
+      this.queue.push(event);
+      return true;
+    }
+
+    this.droppedCount += 1;
+    switch (this.config.overflowStrategy) {
+      case "drop-oldest":
+        this.queue.shift();
+        this.queue.push(event);
+        this.handleDroppedEvent(event.eventName, "overflow-drop-oldest");
+        return true;
+      case "drop-newest":
+        this.handleDroppedEvent(event.eventName, "overflow-drop-newest");
+        return false;
+      case "throw":
+        throw new Error(`Aegis Node telemetry queue overflowed at ${this.config.maxQueueSize} events.`);
+    }
+  }
+
+  private async flushPendingQueue(): Promise<TelemetryIngestResponse> {
+    if (this.queue.length === 0) {
+      return this.createResponse(0);
     }
 
     const queuedEvents = this.queue.splice(0, this.queue.length);
-    const batches = chunkArray(queuedEvents, this.config.batchSize);
+    const batches = buildEventBatches(queuedEvents, this.config.batchSize, this.config.maxBatchBytes);
     let totalAccepted = 0;
 
     for (const [index, batchEvents] of batches.entries()) {
@@ -211,13 +444,10 @@ export class AegisNodeClient {
               environment_id: batch.environmentId,
               events: batch.events.map(toApiEvent),
             },
-            headers: {
-              ...this.config.defaultHeaders,
-              "X-Aegis-Key": this.config.secretKey,
-              "X-Correlation-ID": correlationId,
-            },
+            headers: this.buildRequestHeaders(correlationId),
             fetcher: this.config.fetcher,
             retry: this.config.retry,
+            timeoutMs: this.config.timeoutMs,
           },
         );
 
@@ -230,18 +460,58 @@ export class AegisNodeClient {
       }
     }
 
-    this.debug("flushed queue", { accepted: totalAccepted });
+    this.handleFlushSuccess(totalAccepted);
+    return this.createResponse(totalAccepted);
+  }
 
+  private buildRequestHeaders(correlationId: string): Record<string, string> {
     return {
-      accepted: totalAccepted,
-      source: "server",
-      projectId: this.config.projectId,
+      ...(this.config.defaultHeaders ?? {}),
+      "X-Aegis-Key": this.config.secretKey,
+      "X-Correlation-ID": correlationId,
     };
   }
 
-  async shutdown(): Promise<void> {
-    await this.flush();
-    this.clearFlushTimer();
+  private handleDroppedEvent(eventName: string, reason: DroppedEventReason): void {
+    this.debug("dropped event", {
+      eventName,
+      reason,
+      droppedCount: this.droppedCount,
+    });
+    this.config.onDrop?.({
+      eventName,
+      reason,
+      droppedCount: this.droppedCount,
+      pendingCount: this.queue.length,
+    });
+  }
+
+  private handleFlushSuccess(accepted: number): void {
+    this.debug("flushed queue", { accepted });
+    this.config.onFlushSuccess?.({
+      accepted,
+      pendingCount: this.queue.length,
+      keepalive: false,
+    });
+  }
+
+  private handleFlushError(error: unknown): void {
+    this.debug("flush failed", {
+      error: toErrorMessage(error),
+    });
+    this.config.onFlushError?.({
+      error,
+      pendingCount: this.queue.length,
+      keepalive: false,
+    });
+  }
+
+  private createResponse(accepted: number): TelemetryIngestResponse {
+    return {
+      accepted,
+      source: "server",
+      projectId: this.config.projectId,
+    };
   }
 
   private clearFlushTimer(): void {
@@ -252,17 +522,17 @@ export class AegisNodeClient {
   }
 
   private ensureFlushTimer(): void {
-    if (this.flushTimer) {
+    if (this.flushTimer || this.queue.length === 0) {
       return;
     }
 
     this.flushTimer = setTimeout(() => {
-      void this.flush().catch((error) => {
-        this.debug("flush failed", {
-          error: error instanceof Error ? error.message : String(error),
-        });
-      });
+      void this.flush().catch(() => undefined);
     }, this.config.flushIntervalMs);
+
+    if (typeof this.flushTimer === "object" && this.flushTimer && "unref" in this.flushTimer) {
+      this.flushTimer.unref();
+    }
   }
 
   private debug(message: string, context?: Record<string, unknown>): void {

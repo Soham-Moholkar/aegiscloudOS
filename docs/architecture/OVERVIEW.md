@@ -67,6 +67,21 @@ This repository now evolves from a website-only codebase into a mixed monorepo t
 - The portal shell adds workspace, project, environment, date-range, compare, search, live-refresh, notification, and command-palette controls without disturbing the public site chrome.
 - Synthetic-load foundations now exist under `demo/synthetic-load`, including a target app, a mode-aware load generator, and compose profiles for baseline, burst, and anomaly traffic.
 
+## Phase 13 additions
+
+- Demo portal accounts now resolve to real `identity_users`, `auth_roles`, `permission_definitions`, and `workspace_memberships`, so demo access and future real-user access share the same session shape.
+- The authenticated app now consumes typed `/api/v1/portal-data/*` section APIs rather than relying only on a generic page-document layer.
+- `/api/v1/portal-data/stream` provides a live-update boundary for portal notifications and section refresh.
+- Public SDK delivery is now a real product surface: `/sdk`, `/sdk/packages`, and `/sdk/packages/[slug]` sit on top of generated starter bundles created from the actual workspace package files.
+- API-key throttling now treats Redis as the preferred runtime dependency while preserving an in-memory fallback for tests and local development.
+
+## Security-first hardening additions
+
+- Foundation bootstrap and generic session issuance are now setup-gated rather than open-by-default public workflows.
+- Portal writes and audit export are enforced through backend permission resolution and context checks.
+- Demo logins stay supported, but now resolve into dedicated demo tenant and environment paths rather than blending with general tenant assumptions.
+- `apps/worker` and `apps/agent-runtime` now expose real queue and runtime-cycle contracts instead of type-only placeholders.
+
 ## Storage direction
 
 - Primary relational store: PostgreSQL in production, SQLite fallback for local tests.

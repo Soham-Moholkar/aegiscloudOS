@@ -16,4 +16,12 @@ await billing.recordUsage({
   quantity: 90,
   unit: "minute",
   modeAwareKind: "usage",
+  category: "compute",
+  budgetName: "monthly-gpu",
+});
+await billing.recordForecastMarker({
+  forecastName: "month-end-spend",
+  forecastWindow: "next-30d",
+  estimatedAmount: 1842,
+  currency: "USD",
 });

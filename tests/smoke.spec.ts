@@ -38,7 +38,7 @@ test("core routes render their main headings", async ({ page }) => {
   const routes = [
     ["/product", /managed operating system/i],
     ["/platform", /control architecture built to orchestrate/i],
-    ["/sdk", /broad SDK family/i],
+    ["/sdk", /Choose the right AegisCloud SDK/i],
     ["/observability", /One console for performance/i],
     ["/pricing", /commercial model that shows/i],
     ["/security", /Security is communicated through mechanisms/i],
@@ -53,6 +53,29 @@ test("core routes render their main headings", async ({ page }) => {
     await page.goto(route);
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
   }
+});
+
+test("sdk hub package pages and starter bundles work", async ({ page, request }) => {
+  await page.goto("/sdk/packages");
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: /Every SDK now has a public package guide/i,
+    }),
+  ).toBeVisible();
+
+  await page.goto("/sdk/packages/sdk-node");
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: /Node SDK is the public explanation page/i,
+    }),
+  ).toBeVisible();
+
+  const bundle = await request.get("/api/sdk-bundles/sdk-node");
+  expect(bundle.status()).toBe(200);
+  expect(bundle.headers()["content-type"]).toContain("application/zip");
+  expect((await bundle.body()).byteLength).toBeGreaterThan(500);
 });
 
 test("contact form validates and submits successfully", async ({ page }) => {
@@ -80,6 +103,44 @@ test("mobile navigation works from a narrow viewport", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: /AegisCloud OS/i })).toBeVisible();
 });
 
+test("security headers and CSRF protections are enforced", async ({ request }) => {
+  const home = await request.get("/");
+  expect(home.status()).toBe(200);
+  expect(home.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(home.headers()["x-frame-options"]).toBe("DENY");
+  expect(home.headers()["x-content-type-options"]).toBe("nosniff");
+
+  const csrf = await request.get("/api/app-auth/csrf");
+  expect(csrf.status()).toBe(200);
+  const csrfPayload = (await csrf.json()) as { csrf_token: string };
+  expect(csrfPayload.csrf_token.length).toBeGreaterThan(10);
+
+  const missingToken = await request.post("/api/app-auth/login", {
+    headers: {
+      "Content-Type": "application/json",
+      Origin: "http://127.0.0.1:3210",
+    },
+    data: {
+      email: "client@acme.demo",
+      password: "demo-client-123",
+    },
+  });
+  expect(missingToken.status()).toBe(403);
+
+  const blocked = await request.post("/api/app-auth/login", {
+    headers: {
+      "Content-Type": "application/json",
+      Origin: "https://evil.example",
+      "X-Aegis-CSRF": csrfPayload.csrf_token,
+    },
+    data: {
+      email: "client@acme.demo",
+      password: "demo-client-123",
+    },
+  });
+  expect(blocked.status()).toBe(403);
+});
+
 test("authenticated portal login, integrations, and communication flows work", async ({ page }) => {
   await page.goto("/login");
 
@@ -89,7 +150,7 @@ test("authenticated portal login, integrations, and communication flows work", a
 
   await page.waitForURL("**/app/overview");
   await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
-  await expect(page.getByText(/Traffic and latency trend/i)).toBeVisible();
+  await expect(page.getByText(/Operator attention required/i)).toBeVisible();
 
   await page.locator('a[href="/app/integrations"]').click();
   await page.waitForURL("**/app/integrations");
@@ -121,5 +182,10 @@ test("authenticated portal login, integrations, and communication flows work", a
   );
   await page.getByRole("button", { name: /Post message/i }).click();
   expect((await messageResponse).status()).toBe(201);
-  await expect(page.getByText(messageBody)).toBeVisible();
+  await expect(page.getByText(messageBody).first()).toBeVisible();
+
+  await page.locator('a[href="/app/database"]').click();
+  await page.waitForURL("**/app/database");
+  await expect(page.getByRole("heading", { level: 1, name: "Database" })).toBeVisible();
+  await expect(page.getByText(/Project database explorer/i)).toBeVisible();
 });

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 
@@ -17,6 +18,7 @@ export function CopyButton({
   async function handleCopy() {
     await navigator.clipboard.writeText(value);
     setCopied(true);
+    toast.success("Copied to clipboard.");
     window.setTimeout(() => setCopied(false), 1600);
   }
 

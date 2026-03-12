@@ -8,7 +8,8 @@ Recommendation and experimentation event helpers for AegisCloud OS.
 - `createImpressionEvent`
 - `createClickEvent`
 - `createConversionEvent`
-- ranking-version, experiment, and feature-freshness fields
+- `trackFreshness` and `trackExperimentOutcome`
+- ranking-version, cohort, segment, uplift, and freshness fields
 
 ## Example
 
@@ -31,5 +32,14 @@ await recsys.trackImpression({
   rankingVersion: "ranker-v18",
   experimentTag: "home-feed-a",
   featureFreshnessSeconds: 12,
+  embeddingFreshnessSeconds: 180,
+  cohortTag: "returning-users",
+  segment: "luxury",
+});
+await recsys.trackExperimentOutcome({
+  entityId: "item_42",
+  rankingVersion: "ranker-v18",
+  experimentTag: "home-feed-a",
+  upliftPercent: 5.6,
 });
 ```

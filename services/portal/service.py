@@ -7,7 +7,7 @@ from statistics import median
 from typing import Any
 
 from services.audit.models import AuditEvent
-from services.auth.models import ApiKey, AuthSession
+from services.auth.models import ApiKey, AuthRole, AuthSession, IdentityUser, WorkspaceMembership
 from services.billing.service import build_billing_overview, list_invoices
 from services.communication.service import list_messages, list_threads
 from services.demo.service import ResolvedDemoContext, ensure_demo_seed_data, get_demo_account
@@ -258,7 +258,37 @@ def _thread_items(session: Session, project_id: str) -> list[dict[str, Any]]:
 
 def list_portal_contexts(session: Session, auth_session: AuthSession) -> list[ResolvedDemoContext]:
     contexts = ensure_demo_seed_data(session)
-    return [context for context in contexts if context.tenant_id == auth_session.tenant_id]
+    tenant_contexts = [
+        context for context in contexts if context.tenant_id == auth_session.tenant_id
+    ]
+    if not auth_session.user_id:
+        return tenant_contexts
+
+    memberships = list(
+        session.scalars(
+            select(WorkspaceMembership).where(
+                WorkspaceMembership.user_id == auth_session.user_id,
+                WorkspaceMembership.is_active.is_(True),
+            )
+        )
+    )
+    if not memberships:
+        return tenant_contexts
+
+    allowed_pairs = {
+        (membership.workspace_id, membership.project_id, membership.environment_id)
+        for membership in memberships
+    }
+    return [
+        context
+        for context in tenant_contexts
+        if (
+            context.workspace_id,
+            context.project_id,
+            context.environment_id,
+        )
+        in allowed_pairs
+    ]
 
 
 def resolve_portal_context(
@@ -298,6 +328,42 @@ def build_portal_context_payload(
         environment_id=environment_id,
     )
     account = get_demo_account(auth_session.subject_email or auth_session.subject_id)
+    user = (
+        session.scalar(select(IdentityUser).where(IdentityUser.id == auth_session.user_id))
+        if auth_session.user_id
+        else None
+    )
+    membership = (
+        session.scalar(
+            select(WorkspaceMembership).where(
+                WorkspaceMembership.id == auth_session.membership_id
+            )
+        )
+        if auth_session.membership_id
+        else None
+    )
+    role = (
+        session.scalar(select(AuthRole).where(AuthRole.id == membership.role_id))
+        if membership and membership.role_id
+        else None
+    )
+    permission_keys = []
+    if role:
+        permission_keys.extend(role.permission_keys)
+    if membership:
+        permission_keys.extend(membership.permission_overrides)
+    resolved_name = (
+        user.full_name
+        if user is not None
+        else (
+            account.full_name
+            if account
+            else (auth_session.subject_email or auth_session.subject_id)
+        )
+    )
+    resolved_role_label = (
+        role.title if role is not None else (account.role_label if account else "Portal user")
+    )
     unread_threads = sum(
         thread.unread_count for thread in list_threads(session, project_id=current.project_id)
     )
@@ -312,11 +378,12 @@ def build_portal_context_payload(
     )
     return {
         "user": {
+            "user_id": user.id if user is not None else None,
             "email": auth_session.subject_email or auth_session.subject_id,
-            "name": account.full_name
-            if account
-            else (auth_session.subject_email or auth_session.subject_id),
-            "role_label": account.role_label if account else "Portal user",
+            "name": resolved_name,
+            "role_label": resolved_role_label,
+            "membership_role": role.role_key if role is not None else None,
+            "permissions": sorted(set(permission_keys)),
         },
         "current_context": {
             "tenant_id": current.tenant_id,

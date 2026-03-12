@@ -17,6 +17,11 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClie
     monkeypatch.setenv("AEGISCLOUD_AUTO_CREATE_TABLES", "true")
     monkeypatch.setenv("AEGISCLOUD_API_SECRET", "test-control-plane-secret")
     monkeypatch.setenv("AEGISCLOUD_ENVIRONMENT", "test")
+    monkeypatch.setenv("AEGISCLOUD_SETUP_MODE", "true")
+    monkeypatch.setenv("AEGISCLOUD_SETUP_TOKEN", "test-setup-token")
+    monkeypatch.setenv("AEGISCLOUD_DEMO_MODE", "true")
+
+    from services.telemetry.rate_limit import reset_rate_limiter_cache
 
     from app.core.config import get_settings
     from app.db.base import Base
@@ -25,6 +30,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClie
 
     get_settings.cache_clear()
     reset_database_caches()
+    reset_rate_limiter_cache()
     engine = get_engine()
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
@@ -35,6 +41,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClie
     Base.metadata.drop_all(bind=engine)
     get_settings.cache_clear()
     reset_database_caches()
+    reset_rate_limiter_cache()
 
 
 @pytest.fixture()
@@ -46,3 +53,8 @@ def db_session() -> Iterator[Session]:
         yield session
     finally:
         session.close()
+
+
+@pytest.fixture()
+def setup_headers() -> dict[str, str]:
+    return {"X-Aegis-Setup-Token": "test-setup-token"}

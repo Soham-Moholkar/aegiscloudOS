@@ -10,6 +10,8 @@ OpenAPI and Swagger UI are exposed at:
 - `/openapi.json`
 - `/docs`
 
+In production, docs are disabled by default and only the versioned API surface remains public.
+
 Reusable live smoke:
 
 ```bash
@@ -69,12 +71,26 @@ python apps/api/scripts/verify_portal_synthetic_load.py
 - `GET /api/v1/portal/communication`
 - `POST /api/v1/portal/communication/threads`
 - `POST /api/v1/portal/communication/threads/{thread_id}/messages`
+- `GET /api/v1/portal-data/overview`
+- `GET /api/v1/portal-data/operations`
+- `GET /api/v1/portal-data/cloud-autopilot`
+- `GET /api/v1/portal-data/ai-intelligence`
+- `GET /api/v1/portal-data/finance`
+- `GET /api/v1/portal-data/orchestration`
+- `GET /api/v1/portal-data/security`
+- `GET /api/v1/portal-data/audit`
+- `GET /api/v1/portal-data/integrations`
+- `GET /api/v1/portal-data/communication`
+- `GET /api/v1/portal-data/stream`
 
 ## Auth expectations
 
+- `POST /api/v1/foundation/bootstrap` and `POST /api/v1/auth/sessions` are setup-gated. In production they stay disabled unless setup mode is explicitly enabled with a valid setup token.
 - Session-authenticated writes use `X-Session-Token`.
 - Publishable-key ingest uses `X-Aegis-Key` with a publishable key.
 - Secret-key reads and server-side ingest use `X-Aegis-Key` with a secret key.
+- Typed portal-data reads also use `X-Session-Token` and inherit the same demo-account or future real-user session model.
+- Portal write and export flows are permission-checked against role and membership state, not only UI assumptions.
 
 ## Phase 11 smoke flow
 
@@ -91,5 +107,12 @@ python apps/api/scripts/verify_portal_synthetic_load.py
 1. Log in through `/api/v1/portal-auth/login` with a demo portal account.
 2. Use the returned `X-Session-Token` on `/api/v1/portal/context` and any `/api/v1/portal/*` page endpoint.
 3. Create threads or messages through the communication endpoints to exercise the authenticated write path.
-4. Export audit data with `/api/v1/portal/audit/export`.
+4. Export audit data with `/api/v1/portal/audit/export` only when the resolved role still carries `audit:export`.
 5. Run synthetic load so `/api/v1/portal/overview` and `/api/v1/portal/operations` receive changing chart series instead of only seeded data.
+
+## Phase 13 portal-data flow
+
+1. Log in through `/api/v1/portal-auth/login` with a demo account and capture the session token.
+2. Read `/api/v1/portal-data/*` for typed overview, operations, finance, orchestration, security, integrations, and communication surfaces.
+3. Subscribe the authenticated app to `/api/v1/portal-data/stream` for live refresh behavior.
+4. Use `/api/v1/portal-data/integrations` together with the public `/api/sdk-bundles/*` downloads to move from evaluation to installation.

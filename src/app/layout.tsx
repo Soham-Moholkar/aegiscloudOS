@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { RootFrame } from "@/components/layout/root-frame";
+import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 import "./globals.css";
@@ -32,6 +33,7 @@ export default function RootLayout({
       <body className="antialiased">
         <TooltipProvider>
           <RootFrame>{children}</RootFrame>
+          <Toaster />
         </TooltipProvider>
       </body>
     </html>

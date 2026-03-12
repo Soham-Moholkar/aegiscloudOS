@@ -5,9 +5,12 @@ from datetime import UTC, datetime
 from fastapi.testclient import TestClient
 
 
-def _bootstrap_project(client: TestClient) -> tuple[dict[str, str], str, str]:
+def _bootstrap_project(
+    client: TestClient, setup_headers: dict[str, str]
+) -> tuple[dict[str, str], str, str]:
     bootstrap = client.post(
         "/api/v1/foundation/bootstrap",
+        headers=setup_headers,
         json={
             "tenant_name": "Telemetry Works",
             "workspace_name": "Growth",
@@ -20,6 +23,7 @@ def _bootstrap_project(client: TestClient) -> tuple[dict[str, str], str, str]:
     ).json()
     session = client.post(
         "/api/v1/auth/sessions",
+        headers=setup_headers,
         json={
             "tenant_id": bootstrap["tenant_id"],
             "workspace_id": bootstrap["workspace_id"],
@@ -58,8 +62,11 @@ def _bootstrap_project(client: TestClient) -> tuple[dict[str, str], str, str]:
     return bootstrap, publishable["raw_key"], secret["raw_key"]
 
 
-def test_telemetry_ingest_and_dashboard_queries_work(client: TestClient) -> None:
-    bootstrap, publishable_key, secret_key = _bootstrap_project(client)
+def test_telemetry_ingest_and_dashboard_queries_work(
+    client: TestClient,
+    setup_headers: dict[str, str],
+) -> None:
+    bootstrap, publishable_key, secret_key = _bootstrap_project(client, setup_headers)
     now = datetime.now(UTC).isoformat()
 
     web_ingest = client.post(

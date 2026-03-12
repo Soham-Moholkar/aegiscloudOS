@@ -9,6 +9,7 @@ Typed AI instrumentation helpers for AegisCloud OS.
 - model/provider metadata
 - latency, token-usage, and cost fields
 - prompt version and tool-call metadata
+- quality score, fallback reason, cache metadata, and provider comparison tags
 
 ## Example
 
@@ -31,6 +32,13 @@ await ai.trackModelEvent({
   modelName: "gpt-5",
   latencyMs: 412,
   promptVersionTag: "support-v4",
+  qualityScore: 0.92,
+  fallbackReason: "provider-latency-threshold",
+  providerComparisonTag: "openai-vs-anthropic",
+  cacheMetadata: {
+    cacheHit: true,
+    cacheLayer: "semantic",
+  },
   tokenUsage: {
     inputTokens: 320,
     outputTokens: 120,

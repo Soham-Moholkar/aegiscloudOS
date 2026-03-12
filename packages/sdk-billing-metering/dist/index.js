@@ -1,4 +1,4 @@
-import { billingMeterRecordSchema, billingUsageEventSchema } from "@aegiscloud/contracts";
+import { billingMeterRecordSchema, billingUsageEventSchema, budgetEventSchema, forecastMarkerSchema, } from "@aegiscloud/contracts";
 function buildBillingOptions(input) {
     return {
         occurredAt: input.occurredAt,
@@ -16,6 +16,8 @@ export function createUsageEvent(input) {
             quantity: event.quantity,
             unit: event.unit,
             modeAwareKind: event.modeAwareKind,
+            ...(event.category ? { category: event.category } : {}),
+            ...(event.budgetName ? { budgetName: event.budgetName } : {}),
             ...event.metadata,
         },
         options: buildBillingOptions(event),
@@ -31,6 +33,36 @@ export function createMeterRecordEvent(input) {
             unit: event.unit,
             modeAwareKind: event.modeAwareKind,
             ...(event.pricingKey ? { pricingKey: event.pricingKey } : {}),
+            ...(event.category ? { category: event.category } : {}),
+            ...(event.forecastWindow ? { forecastWindow: event.forecastWindow } : {}),
+            ...event.metadata,
+        },
+        options: buildBillingOptions(event),
+    };
+}
+export function createBudgetAlertEvent(input) {
+    const event = budgetEventSchema.parse(input);
+    return {
+        eventName: "billing.budget_alert",
+        properties: {
+            budgetName: event.budgetName,
+            thresholdPercent: event.thresholdPercent,
+            currentSpend: event.currentSpend,
+            ...(event.plannedSpend !== undefined ? { plannedSpend: event.plannedSpend } : {}),
+            ...event.metadata,
+        },
+        options: buildBillingOptions(event),
+    };
+}
+export function createForecastMarkerEvent(input) {
+    const event = forecastMarkerSchema.parse(input);
+    return {
+        eventName: "billing.forecast_marker",
+        properties: {
+            forecastName: event.forecastName,
+            forecastWindow: event.forecastWindow,
+            estimatedAmount: event.estimatedAmount,
+            ...(event.currency ? { currency: event.currency } : {}),
             ...event.metadata,
         },
         options: buildBillingOptions(event),
@@ -47,6 +79,14 @@ export class AegisBillingMetering {
     }
     async recordMeter(input) {
         const event = createMeterRecordEvent(input);
+        await this.sink.trackEvent(event.eventName, event.properties, event.options);
+    }
+    async recordBudgetAlert(input) {
+        const event = createBudgetAlertEvent(input);
+        await this.sink.trackEvent(event.eventName, event.properties, event.options);
+    }
+    async recordForecastMarker(input) {
+        const event = createForecastMarkerEvent(input);
         await this.sink.trackEvent(event.eventName, event.properties, event.options);
     }
 }

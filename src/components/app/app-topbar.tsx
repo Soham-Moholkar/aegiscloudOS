@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { Bell, Command, RefreshCcw, Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
@@ -9,14 +8,37 @@ import type { PortalContextDocument } from "@/lib/portal-types";
 import { appNavigation } from "@/lib/app-navigation";
 import { LogoutButton } from "@/components/app/logout-button";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+  CommandShortcut,
+} from "@/components/ui/command";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 export function AppTopbar({ context }: { context: PortalContextDocument }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [liveMode, setLiveMode] = useState(false);
-  const [search, setSearch] = useState(searchParams.get("q") ?? "");
+  const params = searchParams ?? new URLSearchParams();
+  const liveMode = params.get("live") === "1";
+  const [search, setSearch] = useState(params.get("q") ?? "");
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [liveStatus, setLiveStatus] = useState<"idle" | "connecting" | "streaming" | "fallback">(
+    liveMode ? "connecting" : "idle",
+  );
+  const [lastRefreshAt, setLastRefreshAt] = useState<string | null>(null);
 
   const seenWorkspaces = new Map<string, (typeof context.contexts)[number]>();
   for (const item of context.contexts) {
@@ -24,8 +46,8 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
   }
   const workspaceOptions = [...seenWorkspaces.values()];
 
-  const currentProjectId = searchParams.get("project_id") ?? context.current_context.project_id;
-  const currentEnvironmentId = searchParams.get("environment_id") ?? context.current_context.environment_id;
+  const currentProjectId = params.get("project_id") ?? context.current_context.project_id;
+  const currentEnvironmentId = params.get("environment_id") ?? context.current_context.environment_id;
   const currentWorkspaceId =
     context.contexts.find((item) => item.project_id === currentProjectId)?.workspace_id ??
     context.current_context.workspace_id;
@@ -38,18 +60,33 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
       return;
     }
 
-    const interval = window.setInterval(() => {
-      router.refresh();
-    }, 15000);
-    return () => window.clearInterval(interval);
-  }, [liveMode, router]);
+    const handleStatus = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{
+          mode: "idle" | "connecting" | "streaming" | "fallback";
+          refreshedAt?: string;
+        }>
+      ).detail;
+      setLiveStatus(detail.mode);
+      if (detail.refreshedAt) {
+        setLastRefreshAt(detail.refreshedAt);
+      }
+    };
+
+    window.addEventListener("aegis:portal-live-status", handleStatus as EventListener);
+    return () => {
+      window.removeEventListener("aegis:portal-live-status", handleStatus as EventListener);
+    };
+  }, [liveMode]);
+
+  const displayedLiveStatus =
+    liveMode && liveStatus === "idle" ? "connecting" : liveStatus;
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        const trigger = document.getElementById("portal-command-trigger");
-        trigger?.click();
+        setCommandOpen(true);
       }
     };
 
@@ -58,7 +95,7 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
   }, []);
 
   function updateParam(key: string, value: string) {
-    const next = new URLSearchParams(searchParams.toString());
+    const next = new URLSearchParams(params.toString());
     if (value) {
       next.set(key, value);
     } else {
@@ -68,7 +105,7 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
   }
 
   function submitGlobalSearch() {
-    const next = new URLSearchParams(searchParams.toString());
+    const next = new URLSearchParams(params.toString());
     if (search) {
       next.set("q", search);
     } else {
@@ -141,7 +178,7 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
             <label className="text-xs uppercase tracking-[0.24em] text-muted-foreground">Range</label>
             <select
               className="rounded-xl border border-border/70 bg-surface px-3 py-2 text-sm text-foreground"
-              value={searchParams.get("range") ?? "7d"}
+              value={params.get("range") ?? "7d"}
               onChange={(event) => updateParam("range", event.target.value)}
             >
               <option value="24h">24 hours</option>
@@ -153,16 +190,32 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
           <label className="flex items-center gap-2 rounded-xl border border-border/70 bg-surface px-3 py-2 text-sm text-foreground">
             <input
               type="checkbox"
-              checked={searchParams.get("compare") === "1"}
+              checked={params.get("compare") === "1"}
               onChange={(event) => updateParam("compare", event.target.checked ? "1" : "0")}
             />
             Compare to previous
           </label>
 
           <label className="flex items-center gap-2 rounded-xl border border-border/70 bg-surface px-3 py-2 text-sm text-foreground">
-            <input type="checkbox" checked={liveMode} onChange={(event) => setLiveMode(event.target.checked)} />
+            <input
+              type="checkbox"
+              checked={liveMode}
+              onChange={(event) => updateParam("live", event.target.checked ? "1" : "0")}
+            />
             Live mode
           </label>
+          {liveMode ? (
+            <div className="rounded-xl border border-border/70 bg-surface px-3 py-2 text-xs text-muted-foreground">
+              <span className="font-medium text-foreground">
+                {displayedLiveStatus === "streaming"
+                  ? "Streaming"
+                  : displayedLiveStatus === "fallback"
+                    ? "Polling fallback"
+                    : "Connecting"}
+              </span>
+              {lastRefreshAt ? ` | ${new Date(lastRefreshAt).toLocaleTimeString()}` : ""}
+            </div>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -185,35 +238,10 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
             Search
           </Button>
 
-          <Dialog>
-            <DialogTrigger
-              id="portal-command-trigger"
-              render={
-                <Button variant="outline">
-                  <Command className="size-4" />
-                  Command palette
-                </Button>
-              }
-            />
-            <DialogContent className="max-w-xl border-border/70 bg-surface text-foreground">
-              <DialogHeader>
-                <DialogTitle>Command palette</DialogTitle>
-                <DialogDescription>Jump to a portal area or the public SDK and demo surfaces.</DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-2">
-                {appNavigation.map((item) => (
-                  <Link key={item.href} href={item.href} className="rounded-2xl border border-border/70 bg-background/60 px-4 py-3 hover:border-primary/60">
-                    <p className="text-sm font-medium text-foreground">{item.label}</p>
-                    <p className="mt-1 text-xs leading-5 text-muted-foreground">{item.summary}</p>
-                  </Link>
-                ))}
-                <Link href="/sdk" className="rounded-2xl border border-border/70 bg-background/60 px-4 py-3 hover:border-primary/60">
-                  <p className="text-sm font-medium text-foreground">Public SDK page</p>
-                  <p className="mt-1 text-xs leading-5 text-muted-foreground">Open the public integration explainer and package narrative.</p>
-                </Link>
-              </div>
-            </DialogContent>
-          </Dialog>
+          <Button variant="outline" onClick={() => setCommandOpen(true)}>
+            <Command className="size-4" />
+            Command palette
+          </Button>
 
           <Dialog>
             <DialogTrigger render={<Button variant="outline"><Bell className="size-4" />Notifications</Button>} />
@@ -246,6 +274,60 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
           <LogoutButton />
         </div>
       </div>
+
+      <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
+        <CommandInput placeholder="Jump to a dashboard surface, SDK page, or portal area..." />
+        <CommandList>
+          <CommandEmpty>No results found.</CommandEmpty>
+          <CommandGroup heading="Portal">
+            {appNavigation.map((item) => (
+              <CommandItem
+                key={item.href}
+                value={`${item.label} ${item.summary}`}
+                onSelect={() => {
+                  router.push(item.href);
+                  setCommandOpen(false);
+                }}
+              >
+                <item.icon className="size-4 text-primary" />
+                <div>
+                  <p className="text-sm font-medium text-foreground">{item.label}</p>
+                  <p className="text-xs text-muted-foreground">{item.summary}</p>
+                </div>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+          <CommandSeparator />
+          <CommandGroup heading="Public">
+            <CommandItem
+              value="Public SDK hub starter bundles package guides"
+              onSelect={() => {
+                router.push("/sdk");
+                setCommandOpen(false);
+              }}
+            >
+              <div>
+                <p className="text-sm font-medium text-foreground">SDK hub</p>
+                <p className="text-xs text-muted-foreground">Open the public SDK hub and downloads.</p>
+              </div>
+              <CommandShortcut>/sdk</CommandShortcut>
+            </CommandItem>
+            <CommandItem
+              value="SDK package guides"
+              onSelect={() => {
+                router.push("/sdk/packages");
+                setCommandOpen(false);
+              }}
+            >
+              <div>
+                <p className="text-sm font-medium text-foreground">SDK package pages</p>
+                <p className="text-xs text-muted-foreground">Browse public package-by-package guides.</p>
+              </div>
+              <CommandShortcut>/sdk/packages</CommandShortcut>
+            </CommandItem>
+          </CommandGroup>
+        </CommandList>
+      </CommandDialog>
     </div>
   );
 }

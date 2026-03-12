@@ -62,7 +62,7 @@ class CreateSessionRequest(BaseModel):
     environment_id: str | None = None
     subject_id: str = Field(min_length=2, max_length=120)
     subject_email: EmailStr | None = None
-    scopes: list[str] = Field(default_factory=lambda: ["admin:keys"])
+    scopes: list[str] = Field(default_factory=list)
 
 
 class SessionResponse(BaseModel):
@@ -492,9 +492,12 @@ class PortalAuthLoginRequest(BaseModel):
 
 
 class PortalUserResponse(BaseModel):
+    user_id: str | None = None
     email: EmailStr
     name: str
     role_label: str
+    membership_role: str | None = None
+    permissions: list[str] = Field(default_factory=list)
 
 
 class PortalContextItemResponse(BaseModel):
@@ -572,6 +575,131 @@ class PortalAuthResponse(BaseModel):
     user: PortalUserResponse
     current_context: PortalContextItemResponse
     contexts: list[PortalContextItemResponse]
+
+
+class DashboardLegendItemResponse(BaseModel):
+    label: str
+    data_key: str
+    tone: str = "neutral"
+
+
+class DashboardChartPointResponse(BaseModel):
+    label: str
+    value: float
+    compare_value: float | None = None
+    secondary_value: float | None = None
+    tertiary_value: float | None = None
+    metadata: dict[str, object] = Field(default_factory=dict)
+
+
+class DashboardChartResponse(BaseModel):
+    key: str
+    title: str
+    description: str | None = None
+    variant: str
+    unit: str | None = None
+    legend: list[DashboardLegendItemResponse] = Field(default_factory=list)
+    points: list[DashboardChartPointResponse] = Field(default_factory=list)
+
+
+class DashboardTableResponse(BaseModel):
+    key: str
+    title: str
+    description: str | None = None
+    columns: list[str] = Field(default_factory=list)
+    rows: list[PortalItemResponse] = Field(default_factory=list)
+
+
+class DashboardFeedResponse(BaseModel):
+    key: str
+    title: str
+    description: str | None = None
+    items: list[PortalItemResponse] = Field(default_factory=list)
+
+
+class DashboardRuntimeGraphEdgeResponse(BaseModel):
+    id: str
+    source: str
+    target: str
+    relationship: str
+
+
+class DashboardRuntimeGraphResponse(BaseModel):
+    title: str
+    description: str | None = None
+    nodes: list[PortalItemResponse] = Field(default_factory=list)
+    edges: list[DashboardRuntimeGraphEdgeResponse] = Field(default_factory=list)
+
+
+class DashboardPackageResponse(BaseModel):
+    slug: str
+    package_name: str
+    title: str
+    runtime: str
+    install_command: str
+    bundle_href: str
+    detail_href: str
+    status: str
+    capabilities: list[str] = Field(default_factory=list)
+
+
+class DashboardDatabaseColumnResponse(BaseModel):
+    name: str
+    data_type: str
+    nullable: bool
+    indexed: bool = False
+    scope_field: bool = False
+
+
+class DashboardDatabaseTableResponse(BaseModel):
+    name: str
+    label: str
+    description: str | None = None
+    row_count: int
+    scoped_row_count: int
+    scope_fields: list[str] = Field(default_factory=list)
+
+
+class DashboardDatabaseRowResponse(BaseModel):
+    values: dict[str, str | int | float | bool | None] = Field(default_factory=dict)
+
+
+class DashboardDatabaseExplorerResponse(BaseModel):
+    title: str
+    description: str | None = None
+    engine: str
+    dialect: str
+    selected_table: str
+    row_limit: int
+    note: str | None = None
+    tables: list[DashboardDatabaseTableResponse] = Field(default_factory=list)
+    columns: list[DashboardDatabaseColumnResponse] = Field(default_factory=list)
+    rows: list[DashboardDatabaseRowResponse] = Field(default_factory=list)
+
+
+class DashboardSurfaceResponse(BaseModel):
+    section: str
+    title: str
+    description: str
+    summary: list[PortalMetricResponse] = Field(default_factory=list)
+    alerts: list[PortalItemResponse] = Field(default_factory=list)
+    charts: list[DashboardChartResponse] = Field(default_factory=list)
+    tables: list[DashboardTableResponse] = Field(default_factory=list)
+    cards: list[PortalItemResponse] = Field(default_factory=list)
+    feed: list[DashboardFeedResponse] = Field(default_factory=list)
+    runtime_graph: DashboardRuntimeGraphResponse | None = None
+    packages: list[DashboardPackageResponse] = Field(default_factory=list)
+    database: DashboardDatabaseExplorerResponse | None = None
+    active_thread_id: str | None = None
+
+
+class PortalLiveEventResponse(BaseModel):
+    event: str
+    project_id: str
+    environment_id: str | None = None
+    correlation_id: str
+    counters: dict[str, int] = Field(default_factory=dict)
+    latest_ids: dict[str, str] = Field(default_factory=dict)
 
 
 class CreateCommunicationThreadRequest(BaseModel):

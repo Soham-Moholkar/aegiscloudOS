@@ -14,17 +14,20 @@ from app.api.routers import (
     orchestration,
     portal,
     portal_auth,
+    portal_data,
     providers,
     runtime_graph,
     telemetry,
 )
 from app.core.config import get_settings
 from app.core.correlation import install_correlation_middleware
+from app.core.security import install_security_middleware
 from app.db.session import initialize_database
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    settings.validate_runtime()
     app = FastAPI(
         title=settings.app_name,
         version="0.1.0",
@@ -33,12 +36,13 @@ def create_app() -> FastAPI:
             "API keys, telemetry ingestion, billing, runtime graph management, "
             "provider and MCP registration, and approval-aware orchestration."
         ),
-        docs_url="/docs" if settings.docs_enabled else None,
-        openapi_url="/openapi.json" if settings.docs_enabled else None,
+        docs_url="/docs" if settings.resolved_docs_enabled else None,
+        openapi_url="/openapi.json" if settings.resolved_docs_enabled else None,
     )
     install_correlation_middleware(app)
+    install_security_middleware(app, settings)
 
-    if settings.auto_create_tables:
+    if settings.resolved_auto_create_tables:
         initialize_database()
 
     app.include_router(health.router)
@@ -53,6 +57,7 @@ def create_app() -> FastAPI:
     app.include_router(orchestration.router, prefix=settings.api_v1_prefix)
     app.include_router(portal_auth.router, prefix=settings.api_v1_prefix)
     app.include_router(portal.router, prefix=settings.api_v1_prefix)
+    app.include_router(portal_data.router, prefix=settings.api_v1_prefix)
 
     return app
 

@@ -25,10 +25,10 @@ function isActive(pathname: string, href: string) {
 }
 
 export function SiteHeader() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/88 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-[#020406]/92 backdrop-blur-xl">
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-6 px-6 py-4 lg:px-10">
         <Link href="/" className="flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-full border border-border/70 bg-surface-strong text-sm font-semibold text-primary shadow-lift">
@@ -97,7 +97,7 @@ export function SiteHeader() {
             <SheetHeader className="border-b border-border/70 pb-4">
               <SheetTitle className="text-foreground">AegisCloud OS</SheetTitle>
               <SheetDescription className="text-muted-foreground">
-                Foundation routes are scaffolded now. Polished page systems land phase by phase.
+                Public product story outside. Authenticated control plane and operators inside.
               </SheetDescription>
             </SheetHeader>
             <div className="grid gap-2 p-4">

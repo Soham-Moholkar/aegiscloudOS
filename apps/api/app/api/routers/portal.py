@@ -11,14 +11,23 @@ from services.audit.service import record_audit_event
 from services.auth.models import AuthSession
 from services.communication.models import (
     CommunicationAuthorRole,
+    CommunicationThread,
     CommunicationThreadStatus,
     CommunicationThreadType,
 )
 from services.communication.service import create_thread, post_message
 from services.portal.service import build_portal_context_payload, build_portal_page
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_correlation_id, get_db, require_auth_session
+from app.api.dependencies import (
+    SessionAccessContext,
+    assert_context_access,
+    get_correlation_id,
+    get_db,
+    require_auth_session,
+    require_permission,
+)
 from app.api.schemas import (
     CreateCommunicationMessageRequest,
     CreateCommunicationThreadRequest,
@@ -27,7 +36,11 @@ from app.api.schemas import (
     PortalPageResponse,
 )
 
-router = APIRouter(prefix="/portal", tags=["portal"])
+router = APIRouter(
+    prefix="/portal",
+    tags=["portal"],
+    dependencies=[Depends(require_permission("portal:read"))],
+)
 
 
 @router.get("/context", response_model=PortalContextResponse)
@@ -207,6 +220,7 @@ def export_audit_page(
     query: str | None = Query(default=None, max_length=120),
     db: Session = Depends(get_db),
     auth_session: AuthSession = Depends(require_auth_session),
+    _access: SessionAccessContext = Depends(require_permission("audit:export")),
 ) -> PlainTextResponse:
     page = _page_response(
         db,
@@ -266,8 +280,17 @@ def create_communication_thread_endpoint(
     payload: CreateCommunicationThreadRequest,
     db: Session = Depends(get_db),
     auth_session: AuthSession = Depends(require_auth_session),
+    access_context: SessionAccessContext = Depends(require_permission("portal:write")),
     correlation_id: str = Depends(get_correlation_id),
 ) -> PortalItemResponse:
+    assert_context_access(
+        db,
+        access_context.auth_session,
+        tenant_id=payload.tenant_id,
+        workspace_id=payload.workspace_id,
+        project_id=payload.project_id,
+        environment_id=payload.environment_id,
+    )
     try:
         thread = create_thread(
             db,
@@ -325,8 +348,23 @@ def create_communication_message_endpoint(
     payload: CreateCommunicationMessageRequest,
     db: Session = Depends(get_db),
     auth_session: AuthSession = Depends(require_auth_session),
+    access_context: SessionAccessContext = Depends(require_permission("portal:write")),
     correlation_id: str = Depends(get_correlation_id),
 ) -> PortalItemResponse:
+    thread = db.scalar(select(CommunicationThread).where(CommunicationThread.id == thread_id))
+    if thread is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Communication thread was not found.",
+        )
+    assert_context_access(
+        db,
+        access_context.auth_session,
+        tenant_id=thread.tenant_id,
+        workspace_id=thread.workspace_id,
+        project_id=thread.project_id,
+        environment_id=thread.environment_id,
+    )
     try:
         message = post_message(
             db,

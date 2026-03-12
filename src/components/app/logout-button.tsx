@@ -4,12 +4,13 @@ import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { csrfFetch } from "@/lib/browser-csrf";
 
 export function LogoutButton() {
   const router = useRouter();
 
   async function handleLogout() {
-    await fetch("/api/app-auth/logout", {
+    await csrfFetch("/api/app-auth/logout", {
       method: "POST",
     });
     router.replace("/login");

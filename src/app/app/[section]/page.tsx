@@ -1,13 +1,15 @@
 import { notFound, redirect } from "next/navigation";
 
 import { CommunicationPanel } from "@/components/app/communication-panel";
+import { DashboardSurfaceView } from "@/components/app/dashboard-surface-view";
 import { IntegrationsPanel } from "@/components/app/integrations-panel";
+import { PortalLiveBridge } from "@/components/app/portal-live-bridge";
 import { PortalErrorState } from "@/components/app/portal-state";
-import { PortalPageView } from "@/components/app/portal-page-view";
 import { isPortalSection, buildPortalQueryString } from "@/lib/app-portal";
 import { getAppSessionToken } from "@/lib/app-session";
-import { fetchPortalContext, fetchPortalPage } from "@/lib/backend-api";
-import type { PortalContextDocument, PortalPageDocument } from "@/lib/portal-types";
+import { fetchDashboardSurface, fetchPortalContext } from "@/lib/backend-api";
+import type { DashboardSurfaceDocument } from "@/lib/dashboard-types";
+import type { PortalContextDocument } from "@/lib/portal-types";
 
 export default async function PortalSectionPage({
   params,
@@ -29,11 +31,11 @@ export default async function PortalSectionPage({
   }
 
   let context: PortalContextDocument;
-  let page: PortalPageDocument;
+  let surface: DashboardSurfaceDocument;
   try {
-    [context, page] = await Promise.all([
+    [context, surface] = await Promise.all([
       fetchPortalContext(sessionToken, query),
-      fetchPortalPage(sessionToken, section, query),
+      fetchDashboardSurface(sessionToken, section, query),
     ]);
   } catch (error) {
     return (
@@ -49,12 +51,20 @@ export default async function PortalSectionPage({
   }
 
   const exportHref = section === "audit" ? `/api/app/audit/export${query}` : undefined;
+  const liveEnabled = resolvedSearchParams.live === "1";
+  const renderedSurface =
+    section === "integrations" ? { ...surface, packages: [] } : surface;
 
   return (
     <div className="space-y-6">
-      {section === "integrations" ? <IntegrationsPanel context={context} /> : null}
-      {section === "communication" ? <CommunicationPanel context={context} page={page} /> : null}
-      <PortalPageView page={page} exportHref={exportHref} />
+      <PortalLiveBridge enabled={liveEnabled} query={query} />
+      {section === "integrations" ? (
+        <IntegrationsPanel context={context} packages={surface.packages} />
+      ) : null}
+      {section === "communication" ? (
+        <CommunicationPanel context={context} surface={surface} />
+      ) : null}
+      <DashboardSurfaceView surface={renderedSurface} exportHref={exportHref} />
     </div>
   );
 }

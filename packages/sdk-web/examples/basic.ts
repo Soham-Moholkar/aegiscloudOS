@@ -14,6 +14,16 @@ await aegis.trackPageView("/pricing", {
   release: "2026.03.11",
   experiment: "hero-v2",
 });
+await aegis.trackRoutePerformance({
+  route: window.location.pathname,
+  latencyMs: 184,
+  navigationType: "initial-load",
+});
+await aegis.trackFunnelStep({
+  funnel: "contact-demo",
+  step: "request-submitted",
+  status: "completed",
+});
 
 const onRouteChange = createRouteTracker(aegis, () => window.location.pathname);
 window.addEventListener("popstate", () => void onRouteChange());

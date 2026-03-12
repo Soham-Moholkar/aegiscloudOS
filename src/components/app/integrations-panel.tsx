@@ -4,34 +4,38 @@ import { useState } from "react";
 import { Download, KeyRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { toast } from "sonner";
 
 import type { PortalApiKeyResult, PortalContextDocument } from "@/lib/portal-types";
+import type { DashboardPackage } from "@/lib/dashboard-types";
 import { CopyButton } from "@/components/app/copy-button";
 import { PortalInlinePending } from "@/components/app/portal-state";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { sdkCatalog } from "@/content/sdk-catalog";
+import { csrfFetch } from "@/lib/browser-csrf";
 import { cn } from "@/lib/utils";
 
-const quickStarts = [
-  {
-    title: "Web SDK",
-    command: "pnpm add @aegiscloud/sdk-web",
-    snippet: `import { initAegisWeb } from "@aegiscloud/sdk-web";\n\nconst aegis = initAegisWeb({ publishableKey: "pk_live_xxx" });`,
-  },
-  {
-    title: "Node SDK",
-    command: "pnpm add @aegiscloud/sdk-node",
-    snippet: `import { createAegisNodeClient } from "@aegiscloud/sdk-node";\n\nconst aegis = createAegisNodeClient({ secretKey: "sk_live_xxx" });`,
-  },
-  {
-    title: "Python SDK",
-    command: "pip install aegiscloud-sdk",
-    snippet: `from aegiscloud_sdk import AegisClient\n\nclient = AegisClient(secret_key="sk_live_xxx")`,
-  },
-] as const;
+const quickStartSnippets: Record<string, string> = {
+  "sdk-web": `import { initAegisWeb } from "@aegiscloud/sdk-web";\n\nconst aegis = initAegisWeb({ publishableKey: "pk_live_xxx" });`,
+  "sdk-node": `import { createAegisNodeClient } from "@aegiscloud/sdk-node";\n\nconst aegis = createAegisNodeClient({ secretKey: "sk_live_xxx" });`,
+  "sdk-python": `from aegiscloud_sdk import AegisClient\n\nclient = AegisClient(secret_key="sk_live_xxx")`,
+  "sdk-ai-core": `import { createAegisAICore } from "@aegiscloud/sdk-ai-core";\n\nconst ai = createAegisAICore(aegisNodeClient);`,
+  "sdk-recsys": `import { createAegisRecsys } from "@aegiscloud/sdk-recsys";\n\nconst recsys = createAegisRecsys(aegisNodeClient);`,
+  "sdk-billing-metering": `import { createAegisBillingMetering } from "@aegiscloud/sdk-billing-metering";\n\nconst billing = createAegisBillingMetering(aegisNodeClient);`,
+  "shared-foundations": `pnpm add @aegiscloud/contracts @aegiscloud/shared-types @aegiscloud/shared-utils`,
+};
 
-export function IntegrationsPanel({ context }: { context: PortalContextDocument }) {
+export function IntegrationsPanel({
+  context,
+  packages,
+}: {
+  context: PortalContextDocument;
+  packages?: DashboardPackage[];
+}) {
   const router = useRouter();
   const [label, setLabel] = useState("Portal created key");
   const [keyKind, setKeyKind] = useState<"publishable" | "secret">("publishable");
@@ -44,7 +48,7 @@ export function IntegrationsPanel({ context }: { context: PortalContextDocument 
     setPending(true);
     setError(null);
 
-    const response = await fetch("/api/app/api-keys", {
+    const response = await csrfFetch("/api/app/api-keys", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -71,11 +75,59 @@ export function IntegrationsPanel({ context }: { context: PortalContextDocument 
     const payload = (await response.json()) as PortalApiKeyResult;
     setCreatedKey(payload);
     setPending(false);
+    toast.success(`${payload.key_kind} key created.`);
     router.refresh();
   }
 
+  const packageCards = packages?.length
+    ? packages
+    : sdkCatalog.map((entry) => ({
+        slug: entry.slug,
+        package_name: entry.packageName,
+        title: entry.title,
+        runtime: entry.runtime,
+        install_command: entry.installCommand,
+        bundle_href: entry.downloadHref,
+        detail_href: entry.detailHref,
+        status: entry.keyType,
+        capabilities: entry.capabilities,
+      }));
+
   return (
-    <div className="grid gap-6 xl:grid-cols-[0.92fr_1.08fr]">
+    <div className="grid gap-6">
+      <Card className="border border-border/70 bg-surface/78 shadow-panel backdrop-blur">
+        <CardHeader className="space-y-3">
+          <CardTitle className="text-2xl text-foreground">SDK package downloads</CardTitle>
+          <CardDescription className="text-sm leading-7 text-muted-foreground">
+            This is the operational install surface: package metadata, starter-bundle downloads, package guides, and install commands tied to the real app.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {packageCards.map((entry) => (
+            <div key={entry.slug} className="rounded-[1.75rem] border border-border/70 bg-background/60 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-medium text-foreground">{entry.title}</p>
+                <Badge variant="secondary">{entry.status}</Badge>
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">{entry.package_name}</p>
+              <p className="mt-3 rounded-2xl border border-border/70 bg-surface px-3 py-3 font-mono text-xs text-muted-foreground">
+                {entry.install_command}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <a href={entry.bundle_href} className={buttonVariants({ size: "sm" })}>
+                  <Download className="size-4" />
+                  Bundle
+                </a>
+                <Link href={entry.detail_href} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  Package guide
+                </Link>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-6 xl:grid-cols-[0.92fr_1.08fr]">
       <Card className="border border-border/70 bg-surface/78 shadow-panel backdrop-blur">
         <CardHeader className="space-y-3">
           <CardTitle className="text-2xl text-foreground">API key creation</CardTitle>
@@ -141,41 +193,57 @@ export function IntegrationsPanel({ context }: { context: PortalContextDocument 
 
       <Card className="border border-border/70 bg-surface/78 shadow-panel backdrop-blur">
         <CardHeader className="space-y-3">
-          <CardTitle className="text-2xl text-foreground">Quick start and bundle</CardTitle>
+          <CardTitle className="text-2xl text-foreground">Install snippets and package guides</CardTitle>
           <CardDescription className="text-sm leading-7 text-muted-foreground">
-            Install commands and startup snippets for the real SDK packages in this workspace.
+            Move package-by-package, or jump back to the public SDK hub for evaluation-first documentation.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
-          {quickStarts.map((entry) => (
-            <div key={entry.title} className="rounded-3xl border border-border/70 bg-background/60 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm font-medium text-foreground">{entry.title}</p>
-                <CopyButton value={entry.command} label="Copy command" />
-              </div>
-              <p className="mt-3 rounded-2xl border border-border/60 bg-surface px-3 py-3 font-mono text-xs text-muted-foreground">
-                {entry.command}
-              </p>
-              <pre className="mt-4 overflow-x-auto rounded-2xl border border-border/60 bg-[#041019] p-4 text-xs text-slate-200">
-                <code>{entry.snippet}</code>
-              </pre>
-            </div>
-          ))}
-
+          <Tabs defaultValue="sdk-web" className="w-full">
+            <TabsList variant="line" className="bg-transparent p-0">
+              {packageCards.slice(0, 6).map((entry) => (
+                <TabsTrigger key={entry.slug} value={entry.slug}>
+                  {entry.title}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            {packageCards.slice(0, 6).map((entry) => (
+              <TabsContent key={entry.slug} value={entry.slug} className="mt-6">
+                <div className="rounded-3xl border border-border/70 bg-background/60 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm font-medium text-foreground">{entry.title}</p>
+                    <CopyButton value={entry.install_command} label="Copy command" />
+                  </div>
+                  <p className="mt-3 rounded-2xl border border-border/60 bg-surface px-3 py-3 font-mono text-xs text-muted-foreground">
+                    {entry.install_command}
+                  </p>
+                  <pre className="mt-4 overflow-x-auto rounded-2xl border border-border/60 bg-[#041019] p-4 text-xs text-slate-200">
+                    <code>{quickStartSnippets[entry.slug] ?? entry.install_command}</code>
+                  </pre>
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <a href={entry.bundle_href} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                      <Download className="size-4" />
+                      Download bundle
+                    </a>
+                    <Link href={entry.detail_href} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                      Open guide
+                    </Link>
+                  </div>
+                </div>
+              </TabsContent>
+            ))}
+          </Tabs>
           <div className="flex flex-wrap gap-3">
-            <a
-              href="/api/app/sdk-bundle"
-              className={cn(buttonVariants({ variant: "outline" }), "inline-flex")}
-            >
-              <Download className="size-4" />
-              Download bundle
-            </a>
             <Link href="/sdk" className={buttonVariants({ variant: "outline" })}>
-              Open public SDK page
+              Open SDK hub
+            </Link>
+            <Link href="/sdk/packages" className={cn(buttonVariants({ variant: "outline" }), "inline-flex")}>
+              View package pages
             </Link>
           </div>
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }

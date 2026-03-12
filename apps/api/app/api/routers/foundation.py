@@ -7,7 +7,7 @@ from services.audit.service import record_audit_event
 from services.projects.service import bootstrap_project_stack
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_correlation_id, get_db
+from app.api.dependencies import get_correlation_id, get_db, require_setup_access
 from app.api.schemas import BootstrapFoundationRequest, FoundationBootstrapResponse
 
 router = APIRouter(prefix="/foundation", tags=["foundation"])
@@ -19,6 +19,7 @@ router = APIRouter(prefix="/foundation", tags=["foundation"])
 def bootstrap_foundation(
     payload: BootstrapFoundationRequest,
     request: Request,
+    _setup: None = Depends(require_setup_access),
     db: Session = Depends(get_db),
     correlation_id: str = Depends(get_correlation_id),
 ) -> FoundationBootstrapResponse:

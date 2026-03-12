@@ -12,6 +12,18 @@ const aegis = createAegisNodeClient({
 await aegis.trackApiLatency("/api/rank", 128, {
   correlationId: aegis.createRequestCorrelationId(),
 });
+await aegis.trackServiceHealth({
+  serviceName: "ranking-api",
+  status: "healthy",
+  latencyMs: 128,
+  dependencyName: "redis",
+});
+await aegis.annotateDeployment({
+  deploymentId: "dep_live_20260312",
+  version: "2026.03.12-1",
+  status: "completed",
+  environment: "production",
+});
 
 await aegis.recordUsage({
   meter: "requests",
@@ -25,4 +37,5 @@ await ai.trackModelEvent({
   modelName: "gpt-5",
   latencyMs: 412,
   promptVersionTag: "support-v4",
+  qualityScore: 0.93,
 });

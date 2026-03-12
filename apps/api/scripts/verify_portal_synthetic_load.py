@@ -2,12 +2,20 @@
 
 from __future__ import annotations
 
+import os
 import time
 from dataclasses import dataclass
 
 import httpx
 
-API_BASE_URL = "http://127.0.0.1:8100"
+API_BASE_URL = os.getenv("AEGISCLOUD_VERIFY_API_BASE_URL", "http://127.0.0.1:8100")
+VERIFY_GROWTH = os.getenv("AEGISCLOUD_VERIFY_GROWTH", "true").strip().lower() in {
+    "1",
+    "true",
+    "yes",
+    "on",
+}
+WAIT_SECONDS = float(os.getenv("AEGISCLOUD_VERIFY_WAIT_SECONDS", "8"))
 
 
 @dataclass(slots=True)
@@ -18,8 +26,25 @@ class PortalScope:
     environment_id: str
 
 
+def _request_with_retry(client: httpx.Client, method: str, url: str, **kwargs):
+    last_error: Exception | None = None
+    for attempt in range(3):
+        try:
+            response = client.request(method, url, **kwargs)
+            response.raise_for_status()
+            return response
+        except Exception as error:  # noqa: BLE001
+            last_error = error
+            time.sleep(1 + attempt)
+    if last_error is None:
+        raise RuntimeError(f"Request failed without an explicit exception for {url}.")
+    raise last_error
+
+
 def login(client: httpx.Client) -> tuple[str, PortalScope]:
-    response = client.post(
+    response = _request_with_retry(
+        client,
+        "POST",
         f"{API_BASE_URL}/api/v1/portal-auth/login",
         json={
             "email": "client@acme.demo",
@@ -39,7 +64,9 @@ def login(client: httpx.Client) -> tuple[str, PortalScope]:
 
 
 def issue_secret_key(client: httpx.Client, session_token: str, scope: PortalScope) -> str:
-    response = client.post(
+    response = _request_with_retry(
+        client,
+        "POST",
         f"{API_BASE_URL}/api/v1/auth/api-keys",
         headers={"X-Session-Token": session_token},
         json={
@@ -57,7 +84,9 @@ def issue_secret_key(client: httpx.Client, session_token: str, scope: PortalScop
 
 
 def fetch_dashboard_total(client: httpx.Client, secret_key: str, project_id: str) -> int:
-    response = client.get(
+    response = _request_with_retry(
+        client,
+        "GET",
         f"{API_BASE_URL}/api/v1/dashboard/overview",
         headers={"X-Aegis-Key": secret_key},
         params={"project_id": project_id},
@@ -66,13 +95,34 @@ def fetch_dashboard_total(client: httpx.Client, secret_key: str, project_id: str
     return int(response.json()["total_events"])
 
 
-def fetch_portal_page(client: httpx.Client, session_token: str, route: str) -> dict[str, object]:
-    response = client.get(
-        f"{API_BASE_URL}/api/v1/portal/{route}",
+def fetch_surface(client: httpx.Client, session_token: str, route: str) -> dict[str, object]:
+    response = _request_with_retry(
+        client,
+        "GET",
+        f"{API_BASE_URL}/api/v1/portal-data/{route}",
         headers={"X-Session-Token": session_token},
     )
-    response.raise_for_status()
     return response.json()
+
+
+def assert_surface(route: str, surface: dict[str, object]) -> None:
+    if not surface.get("summary"):
+        raise SystemExit(f"{route}: summary is empty.")
+
+    if route == "overview" and not surface.get("charts"):
+        raise SystemExit("overview: chart collection is empty.")
+    if route == "operations" and not surface.get("charts"):
+        raise SystemExit("operations: chart collection is empty.")
+    if route == "finance" and not surface.get("tables"):
+        raise SystemExit("finance: table collection is empty.")
+    if route == "orchestration" and not surface.get("runtime_graph"):
+        raise SystemExit("orchestration: runtime graph is empty.")
+    if route == "communication" and not surface.get("active_thread_id"):
+        raise SystemExit("communication: active thread is missing.")
+    if route == "database":
+        database = surface.get("database") or {}
+        if not database.get("tables"):
+            raise SystemExit("database: visible tables are empty.")
 
 
 def main() -> None:
@@ -81,37 +131,36 @@ def main() -> None:
         secret_key = issue_secret_key(client, session_token, scope)
 
         before = fetch_dashboard_total(client, secret_key, scope.project_id)
-        time.sleep(8)
+        if VERIFY_GROWTH:
+            time.sleep(WAIT_SECONDS)
         after = fetch_dashboard_total(client, secret_key, scope.project_id)
 
-        overview = fetch_portal_page(client, session_token, "overview")
-        operations = fetch_portal_page(client, session_token, "operations")
-        incidents = fetch_portal_page(client, session_token, "communication")
+        overview = fetch_surface(client, session_token, "overview")
+        operations = fetch_surface(client, session_token, "operations")
+        finance = fetch_surface(client, session_token, "finance")
+        orchestration = fetch_surface(client, session_token, "orchestration")
+        communication = fetch_surface(client, session_token, "communication")
+        database = fetch_surface(client, session_token, "database")
 
-        overview_chart = next(
-            (section for section in overview["sections"] if section["view"] == "chart"),
-            None,
-        )
-        operations_chart = next(
-            (section for section in operations["sections"] if section["view"] == "chart"),
-            None,
-        )
+        assert_surface("overview", overview)
+        assert_surface("operations", operations)
+        assert_surface("finance", finance)
+        assert_surface("orchestration", orchestration)
+        assert_surface("communication", communication)
+        assert_surface("database", database)
 
-        if after <= before:
+        if VERIFY_GROWTH and after <= before:
             raise SystemExit(
                 f"Synthetic load did not increase telemetry rows: before={before} after={after}"
             )
-        if not overview_chart or not overview_chart["series"]:
-            raise SystemExit("Overview chart is empty.")
-        if not operations_chart or not operations_chart["series"]:
-            raise SystemExit("Operations chart is empty.")
-        if not incidents["sections"]:
-            raise SystemExit("Communication page returned no sections.")
 
         print(
-            f"synthetic_load_verified before={before} after={after} "
-            f"overview_points={len(overview_chart['series'])} "
-            f"operations_points={len(operations_chart['series'])}"
+            "synthetic_load_verified "
+            f"before={before} after={after} "
+            f"overview_charts={len(overview['charts'])} "
+            f"operations_charts={len(operations['charts'])} "
+            f"finance_tables={len(finance['tables'])} "
+            f"database_tables={len(database['database']['tables'])}"
         )
 
 

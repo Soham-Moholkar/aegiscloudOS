@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server";
 
-import { APP_SESSION_COOKIE, getAppSessionToken } from "@/lib/app-session";
+import { getAppSessionToken } from "@/lib/app-session";
 import { logoutFromPortal } from "@/lib/backend-api";
+import { clearSessionCookie, issueCsrfCookie, verifyCsrfRequest } from "@/lib/route-security";
 
-export async function POST() {
+export async function POST(request: Request) {
+  const csrfFailure = verifyCsrfRequest(request);
+  if (csrfFailure) {
+    return csrfFailure;
+  }
+
   const sessionToken = await getAppSessionToken();
   if (sessionToken) {
     try {
@@ -13,7 +19,8 @@ export async function POST() {
     }
   }
 
-  const response = NextResponse.json({ success: true });
-  response.cookies.delete(APP_SESSION_COOKIE);
+  const response = NextResponse.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
+  clearSessionCookie(response);
+  issueCsrfCookie(response);
   return response;
 }

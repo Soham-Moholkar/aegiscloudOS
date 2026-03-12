@@ -10,6 +10,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    environment:
+      PYTHONUNBUFFERED: "1"
 
   load-baseline:
     build:
@@ -26,6 +28,12 @@ services:
       PROJECT_SLUG: ${PROJECT_SLUG:-storefront-pulse}
       ITERATIONS: ${ITERATIONS:-0}
       SLEEP_SECONDS: ${SLEEP_SECONDS:-2}
+      FAIL_FAST: ${FAIL_FAST:-false}
+      ENABLE_CONTROL_PLANE_ACTIVITY: ${ENABLE_CONTROL_PLANE_ACTIVITY:-true}
+      FINANCE_INTERVAL: ${FINANCE_INTERVAL:-2}
+      ORCHESTRATION_INTERVAL: ${ORCHESTRATION_INTERVAL:-3}
+      COMMUNICATION_INTERVAL: ${COMMUNICATION_INTERVAL:-4}
+      INVOICE_INTERVAL: ${INVOICE_INTERVAL:-6}
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
@@ -44,6 +52,12 @@ services:
       PROJECT_SLUG: ${PROJECT_SLUG:-storefront-pulse}
       ITERATIONS: ${ITERATIONS:-0}
       SLEEP_SECONDS: ${SLEEP_SECONDS:-1}
+      FAIL_FAST: ${FAIL_FAST:-false}
+      ENABLE_CONTROL_PLANE_ACTIVITY: ${ENABLE_CONTROL_PLANE_ACTIVITY:-true}
+      FINANCE_INTERVAL: ${FINANCE_INTERVAL:-2}
+      ORCHESTRATION_INTERVAL: ${ORCHESTRATION_INTERVAL:-2}
+      COMMUNICATION_INTERVAL: ${COMMUNICATION_INTERVAL:-3}
+      INVOICE_INTERVAL: ${INVOICE_INTERVAL:-5}
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
@@ -62,5 +76,59 @@ services:
       PROJECT_SLUG: ${PROJECT_SLUG:-storefront-pulse}
       ITERATIONS: ${ITERATIONS:-0}
       SLEEP_SECONDS: ${SLEEP_SECONDS:-1}
+      FAIL_FAST: ${FAIL_FAST:-false}
+      ENABLE_CONTROL_PLANE_ACTIVITY: ${ENABLE_CONTROL_PLANE_ACTIVITY:-true}
+      FINANCE_INTERVAL: ${FINANCE_INTERVAL:-1}
+      ORCHESTRATION_INTERVAL: ${ORCHESTRATION_INTERVAL:-1}
+      COMMUNICATION_INTERVAL: ${COMMUNICATION_INTERVAL:-2}
+      INVOICE_INTERVAL: ${INVOICE_INTERVAL:-4}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  load-ai-heavy:
+    build:
+      context: ./load-generator
+    container_name: aegiscloud-load-ai-heavy
+    profiles: ["ai-heavy"]
+    depends_on:
+      demo-target:
+        condition: service_healthy
+    environment:
+      AEGISCLOUD_BASE_URL: ${AEGISCLOUD_BASE_URL:-http://host.docker.internal:8100}
+      TARGET_BASE_URL: http://demo-target:9200
+      LOAD_MODE: ai-heavy
+      PROJECT_SLUG: ${PROJECT_SLUG:-storefront-pulse}
+      ITERATIONS: ${ITERATIONS:-0}
+      SLEEP_SECONDS: ${SLEEP_SECONDS:-1}
+      FAIL_FAST: ${FAIL_FAST:-false}
+      ENABLE_CONTROL_PLANE_ACTIVITY: ${ENABLE_CONTROL_PLANE_ACTIVITY:-true}
+      FINANCE_INTERVAL: ${FINANCE_INTERVAL:-2}
+      ORCHESTRATION_INTERVAL: ${ORCHESTRATION_INTERVAL:-2}
+      COMMUNICATION_INTERVAL: ${COMMUNICATION_INTERVAL:-3}
+      INVOICE_INTERVAL: ${INVOICE_INTERVAL:-6}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  load-finance-heavy:
+    build:
+      context: ./load-generator
+    container_name: aegiscloud-load-finance-heavy
+    profiles: ["finance-heavy"]
+    depends_on:
+      demo-target:
+        condition: service_healthy
+    environment:
+      AEGISCLOUD_BASE_URL: ${AEGISCLOUD_BASE_URL:-http://host.docker.internal:8100}
+      TARGET_BASE_URL: http://demo-target:9200
+      LOAD_MODE: finance-heavy
+      PROJECT_SLUG: ${PROJECT_SLUG:-storefront-pulse}
+      ITERATIONS: ${ITERATIONS:-0}
+      SLEEP_SECONDS: ${SLEEP_SECONDS:-1}
+      FAIL_FAST: ${FAIL_FAST:-false}
+      ENABLE_CONTROL_PLANE_ACTIVITY: ${ENABLE_CONTROL_PLANE_ACTIVITY:-true}
+      FINANCE_INTERVAL: ${FINANCE_INTERVAL:-1}
+      ORCHESTRATION_INTERVAL: ${ORCHESTRATION_INTERVAL:-3}
+      COMMUNICATION_INTERVAL: ${COMMUNICATION_INTERVAL:-4}
+      INVOICE_INTERVAL: ${INVOICE_INTERVAL:-3}
     extra_hosts:
       - "host.docker.internal:host-gateway"

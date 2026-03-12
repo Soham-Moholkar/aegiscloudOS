@@ -8,8 +8,14 @@ from decimal import Decimal
 
 from services.audit.models import AuditEvent
 from services.audit.service import record_audit_event
-from services.auth.models import ApiKey, ApiKeyKind
-from services.auth.service import issue_api_key
+from services.auth.models import ApiKey, ApiKeyKind, AuthSource
+from services.auth.service import (
+    ensure_auth_catalog,
+    ensure_workspace_membership,
+    get_or_create_identity_user,
+    get_role,
+    issue_api_key,
+)
 from services.billing.models import CostRecord, CostSource, InvoiceLineItemType, InvoiceStatus
 from services.billing.service import InvoiceLineItemInput, create_cost_record, create_invoice
 from services.communication.models import (
@@ -100,7 +106,7 @@ DEMO_ACCOUNTS = {
         full_name="Nadia Rao",
         role_label="Client admin",
         default_project_slug="storefront-pulse",
-        scopes=("portal:read", "portal:write", "admin:keys"),
+        scopes=("portal:read",),
     ),
     "ops@aegiscloud.demo": DemoAccount(
         email="ops@aegiscloud.demo",
@@ -108,52 +114,58 @@ DEMO_ACCOUNTS = {
         full_name="Marcus Hale",
         role_label="Operator lead",
         default_project_slug="cloud-autopilot",
-        scopes=("portal:read", "portal:write", "admin:keys"),
+        scopes=("portal:read",),
     ),
 }
 
 
 DEMO_CONTEXT_SEEDS = [
     DemoContextSeed(
-        tenant_name="Acme Retail Group",
-        tenant_slug="acme-retail-group",
-        workspace_name="Growth Systems",
-        workspace_slug="growth-systems",
+        tenant_name="Acme Retail Group Demo",
+        tenant_slug="demo-acme-retail-group",
+        workspace_name="Growth Systems Demo",
+        workspace_slug="demo-growth-systems",
         project_name="Storefront Pulse",
         project_slug="storefront-pulse",
-        environment_name="Production",
-        environment_slug="production",
+        environment_name="Demo Production",
+        environment_slug="demo-production",
         ownership_mode=OwnershipMode.MODE_B,
         provider="aws",
         region="us-east-1",
     ),
     DemoContextSeed(
-        tenant_name="Acme Retail Group",
-        tenant_slug="acme-retail-group",
-        workspace_name="AI Intelligence",
-        workspace_slug="ai-intelligence",
+        tenant_name="Acme Retail Group Demo",
+        tenant_slug="demo-acme-retail-group",
+        workspace_name="AI Intelligence Demo",
+        workspace_slug="demo-ai-intelligence",
         project_name="Model Concierge",
         project_slug="model-concierge",
-        environment_name="Production",
-        environment_slug="production",
+        environment_name="Demo Production",
+        environment_slug="demo-production",
         ownership_mode=OwnershipMode.MODE_B,
         provider="gcp",
         region="us-central1",
     ),
     DemoContextSeed(
-        tenant_name="Acme Retail Group",
-        tenant_slug="acme-retail-group",
-        workspace_name="Cloud Operations",
-        workspace_slug="cloud-operations",
+        tenant_name="Acme Retail Group Demo",
+        tenant_slug="demo-acme-retail-group",
+        workspace_name="Cloud Operations Demo",
+        workspace_slug="demo-cloud-operations",
         project_name="Cloud Autopilot",
         project_slug="cloud-autopilot",
-        environment_name="Production",
-        environment_slug="production",
+        environment_name="Demo Production",
+        environment_slug="demo-production",
         ownership_mode=OwnershipMode.MODE_A,
         provider="aws",
         region="eu-west-1",
     ),
 ]
+
+
+DEMO_ROLE_KEYS = {
+    "client@acme.demo": "client_admin",
+    "ops@aegiscloud.demo": "operator_lead",
+}
 
 
 def get_demo_account(email: str | None) -> DemoAccount | None:
@@ -285,6 +297,40 @@ def ensure_demo_contexts(session: Session) -> list[ResolvedDemoContext]:
         )
 
     return resolved
+
+
+def _seed_demo_identities(
+    session: Session, contexts: list[ResolvedDemoContext]
+) -> dict[str, str]:
+    ensure_auth_catalog(session)
+    identity_map: dict[str, str] = {}
+
+    for email, account in DEMO_ACCOUNTS.items():
+        user = get_or_create_identity_user(
+            session,
+            email=account.email,
+            full_name=account.full_name,
+            auth_source=AuthSource.DEMO,
+            is_demo=True,
+        )
+        role = get_role(session, role_key=DEMO_ROLE_KEYS[email])
+        for context in contexts:
+            membership = ensure_workspace_membership(
+                session,
+                user_id=user.id,
+                role_id=role.id,
+                tenant_id=context.tenant_id,
+                workspace_id=context.workspace_id,
+                project_id=context.project_id,
+                environment_id=context.environment_id,
+                membership_source=AuthSource.DEMO,
+                permission_overrides=[],
+            )
+            identity_map[
+                f"{email}:{context.project_id}:{context.environment_id}"
+            ] = membership.id
+
+    return identity_map
 
 
 def _seed_api_keys(session: Session, context: ResolvedDemoContext) -> None:
@@ -997,6 +1043,7 @@ def _seed_audit(session: Session, context: ResolvedDemoContext) -> None:
 
 def ensure_demo_seed_data(session: Session) -> list[ResolvedDemoContext]:
     contexts = ensure_demo_contexts(session)
+    _seed_demo_identities(session, contexts)
     for context in contexts:
         _seed_api_keys(session, context)
         _seed_telemetry(session, context)

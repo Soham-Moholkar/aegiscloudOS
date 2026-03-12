@@ -5,14 +5,22 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from services.audit.service import record_audit_event
 from services.auth.models import ApiKeyKind, AuthSession
-from services.auth.service import create_session, has_scope, issue_api_key
+from services.auth.service import create_session, issue_api_key
 from services.projects.models import Project, ProjectEnvironment
 from services.tenants.models import Tenant
 from services.workspaces.models import Workspace
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_correlation_id, get_db, require_auth_session
+from app.api.dependencies import (
+    SessionAccessContext,
+    assert_context_access,
+    get_correlation_id,
+    get_db,
+    require_auth_session,
+    require_permission,
+    require_setup_access,
+)
 from app.api.schemas import (
     ApiKeyResponse,
     CreateApiKeyRequest,
@@ -28,6 +36,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 def create_auth_session(
     payload: CreateSessionRequest,
     request: Request,
+    _setup: None = Depends(require_setup_access),
     db: Session = Depends(get_db),
     correlation_id: str = Depends(get_correlation_id),
 ) -> SessionResponse:
@@ -96,13 +105,17 @@ def create_project_api_key(
     request: Request,
     db: Session = Depends(get_db),
     auth_session: AuthSession = Depends(require_auth_session),
+    access_context: SessionAccessContext = Depends(require_permission("admin:keys")),
     correlation_id: str = Depends(get_correlation_id),
 ) -> ApiKeyResponse:
-    if not has_scope(auth_session.scopes, "admin:keys"):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Session lacks the admin:keys scope.",
-        )
+    assert_context_access(
+        db,
+        access_context.auth_session,
+        tenant_id=payload.tenant_id,
+        workspace_id=payload.workspace_id,
+        project_id=payload.project_id,
+        environment_id=payload.environment_id,
+    )
 
     project = db.scalar(select(Project).where(Project.id == payload.project_id))
     if project is None:

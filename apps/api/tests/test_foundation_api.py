@@ -10,10 +10,11 @@ from sqlalchemy.orm import Session
 def test_foundation_bootstrap_sessions_and_api_keys_work(
     client: TestClient,
     db_session: Session,
+    setup_headers: dict[str, str],
 ) -> None:
     bootstrap_response = client.post(
         "/api/v1/foundation/bootstrap",
-        headers={"X-Correlation-ID": "corr_bootstrap"},
+        headers={**setup_headers, "X-Correlation-ID": "corr_bootstrap"},
         json={
             "tenant_name": "Northwind Labs",
             "workspace_name": "Platform",
@@ -29,7 +30,7 @@ def test_foundation_bootstrap_sessions_and_api_keys_work(
 
     session_response = client.post(
         "/api/v1/auth/sessions",
-        headers={"X-Correlation-ID": "corr_session"},
+        headers={**setup_headers, "X-Correlation-ID": "corr_session"},
         json={
             "tenant_id": bootstrap_payload["tenant_id"],
             "workspace_id": bootstrap_payload["workspace_id"],

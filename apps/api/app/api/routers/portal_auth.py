@@ -4,14 +4,21 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from services.audit.service import record_audit_event
-from services.auth.models import AuthSession
+from services.auth.models import AuthSession, IdentityUser, WorkspaceMembership
 from services.auth.service import create_session
 from services.demo.service import authenticate_demo_account, ensure_demo_seed_data
 from services.portal.service import build_portal_context_payload
 from services.utils import slugify
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_correlation_id, get_db, require_auth_session
+from app.api.dependencies import (
+    SessionAccessContext,
+    get_correlation_id,
+    get_db,
+    require_auth_session,
+    require_permission,
+)
 from app.api.schemas import PortalAuthLoginRequest, PortalAuthResponse, PortalContextResponse
 from app.core.config import get_settings
 
@@ -25,6 +32,11 @@ def portal_login(
     db: Session = Depends(get_db),
     correlation_id: str = Depends(get_correlation_id),
 ) -> PortalAuthResponse:
+    if not get_settings().resolved_demo_mode:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Demo account login is disabled for this environment.",
+        )
     account = authenticate_demo_account(str(payload.email), payload.password)
     if account is None:
         raise HTTPException(
@@ -38,8 +50,21 @@ def portal_login(
         (context for context in contexts if context.project_slug == default_slug),
         contexts[0],
     )
+    user = db.scalar(select(IdentityUser).where(IdentityUser.email == account.email))
+    membership = None
+    if user is not None:
+        membership = db.scalar(
+            select(WorkspaceMembership).where(
+                WorkspaceMembership.user_id == user.id,
+                WorkspaceMembership.workspace_id == current_context.workspace_id,
+                WorkspaceMembership.project_id == current_context.project_id,
+                WorkspaceMembership.environment_id == current_context.environment_id,
+            )
+        )
     issued = create_session(
         db,
+        user_id=user.id if user is not None else None,
+        membership_id=membership.id if membership is not None else None,
         tenant_id=current_context.tenant_id,
         workspace_id=current_context.workspace_id,
         project_id=current_context.project_id,
@@ -89,6 +114,7 @@ def portal_me(
     environment_id: str | None = None,
     db: Session = Depends(get_db),
     auth_session: AuthSession = Depends(require_auth_session),
+    _access: SessionAccessContext = Depends(require_permission("portal:read")),
 ) -> PortalContextResponse:
     payload = build_portal_context_payload(
         db,

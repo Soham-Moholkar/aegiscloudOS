@@ -5,6 +5,7 @@ import type {
   PortalItem,
   PortalPageDocument,
 } from "@/lib/portal-types";
+import type { DashboardSurfaceDocument } from "@/lib/dashboard-types";
 
 const BACKEND_BASE_URL = process.env.AEGISCLOUD_BACKEND_URL ?? "http://127.0.0.1:8100";
 
@@ -69,6 +70,18 @@ export async function fetchPortalContext(sessionToken: string, query = "") {
 
 export async function fetchPortalPage(sessionToken: string, route: string, query = "") {
   return portalBackendFetch<PortalPageDocument>(`/portal/${route}${query}`, {
+    headers: {
+      "X-Session-Token": sessionToken,
+    },
+  });
+}
+
+export async function fetchDashboardSurface(
+  sessionToken: string,
+  route: string,
+  query = "",
+) {
+  return portalBackendFetch<DashboardSurfaceDocument>(`/portal-data/${route}${query}`, {
     headers: {
       "X-Session-Token": sessionToken,
     },

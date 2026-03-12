@@ -7,6 +7,7 @@ import { ArrowRight, KeyRound, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { csrfFetch } from "@/lib/browser-csrf";
 
 const demoProfiles = [
   {
@@ -35,7 +36,7 @@ export function LoginForm() {
     setPending(true);
     setError(null);
 
-    const response = await fetch("/api/app-auth/login", {
+    const response = await csrfFetch("/api/app-auth/login", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

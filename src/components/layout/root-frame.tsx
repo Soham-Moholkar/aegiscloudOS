@@ -10,7 +10,7 @@ export function RootFrame({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   const isPortalSurface = pathname === "/login" || pathname.startsWith("/app");
 
   if (isPortalSurface) {

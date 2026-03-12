@@ -2,7 +2,7 @@ import Link from "next/link";
 import { AlertTriangle, LoaderCircle } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { buttonVariants } from "@/components/ui/button";
+import { linkButtonVariants } from "@/lib/button-styles";
 import { cn } from "@/lib/utils";
 
 export function PortalLoadingState() {
@@ -48,10 +48,13 @@ export function PortalErrorState({
       <CardContent className="space-y-4">
         <p className="max-w-3xl text-sm leading-7 text-muted-foreground">{detail}</p>
         <div className="flex flex-wrap gap-3">
-          <Link href="/login" className={cn(buttonVariants({ size: "sm" }), "bg-primary text-primary-foreground")}>
+          <Link
+            href="/login"
+            className={cn(linkButtonVariants({ size: "sm" }), "bg-primary text-primary-foreground")}
+          >
             Return to login
           </Link>
-          <Link href="/" className={buttonVariants({ variant: "outline", size: "sm" })}>
+          <Link href="/" className={linkButtonVariants({ variant: "outline", size: "sm" })}>
             Open public site
           </Link>
         </div>

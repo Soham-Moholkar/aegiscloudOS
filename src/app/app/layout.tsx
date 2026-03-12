@@ -24,13 +24,13 @@ export default async function PortalAppLayout({
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#04101a] text-foreground">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(86,165,255,0.14),transparent_34%),radial-gradient(circle_at_80%_8%,rgba(109,255,205,0.08),transparent_24%),linear-gradient(180deg,rgba(5,14,23,1),rgba(3,11,18,1))]" />
+    <div className="relative min-h-screen overflow-hidden bg-[#000103] text-foreground">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(86,165,255,0.08),transparent_26%),radial-gradient(circle_at_82%_10%,rgba(109,255,205,0.04),transparent_18%),linear-gradient(180deg,rgba(2,5,8,1),rgba(0,1,3,1))]" />
       <div className="relative flex min-h-screen">
         <AppSidebar />
         <div className="flex min-w-0 flex-1 flex-col">
           <AppTopbar context={context} />
-          <main className="flex-1 px-4 py-6 md:px-6 xl:px-8">{children}</main>
+          <main className="flex-1 px-3 py-5 md:px-5 xl:px-6 2xl:px-8">{children}</main>
         </div>
       </div>
     </div>

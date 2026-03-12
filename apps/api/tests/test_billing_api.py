@@ -6,9 +6,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 
-def _bootstrap_project(client: TestClient) -> tuple[dict[str, str], str, str]:
+def _bootstrap_project(
+    client: TestClient, setup_headers: dict[str, str]
+) -> tuple[dict[str, str], str, str]:
     bootstrap = client.post(
         "/api/v1/foundation/bootstrap",
+        headers=setup_headers,
         json={
             "tenant_name": "Billing Works",
             "workspace_name": "Finance",
@@ -21,6 +24,7 @@ def _bootstrap_project(client: TestClient) -> tuple[dict[str, str], str, str]:
     ).json()
     session = client.post(
         "/api/v1/auth/sessions",
+        headers=setup_headers,
         json={
             "tenant_id": bootstrap["tenant_id"],
             "workspace_id": bootstrap["workspace_id"],
@@ -46,8 +50,12 @@ def _bootstrap_project(client: TestClient) -> tuple[dict[str, str], str, str]:
     return bootstrap, session["session_token"], secret["raw_key"]
 
 
-def test_billing_foundation_endpoints_work(client: TestClient, db_session: Session) -> None:
-    bootstrap, session_token, secret_key = _bootstrap_project(client)
+def test_billing_foundation_endpoints_work(
+    client: TestClient,
+    db_session: Session,
+    setup_headers: dict[str, str],
+) -> None:
+    bootstrap, session_token, secret_key = _bootstrap_project(client, setup_headers)
 
     cost_record = client.post(
         "/api/v1/billing/cost-records",
