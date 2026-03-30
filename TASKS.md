@@ -15,12 +15,15 @@
 - Phase 14 addendum: second SDK maturity pass covering consent-aware web tracking controls, persisted browser queue recovery, transport callbacks, async request-context propagation in the Node SDK, byte-aware Node batch splitting, typed Python retry and response errors, injectable Python transports, and expanded SDK regression coverage.
 - Phase 15: denser operator-style authenticated portal shell, grouped navigation, Vercel-inspired surface hierarchy, and a typed read-only `/app/database` explorer with scoped table metadata and sample rows.
 - Phase 15 addendum: upgraded the Docker synthetic-load stack with a website-like demo target, richer telemetry plus control-plane activity generation, new `ai-heavy` and `finance-heavy` profiles, a checked-in env example and README, stronger portal-surface verification, and safer local SQLite concurrency settings for synthetic demo runs.
+- Phase 15 addendum: polished the authenticated portal shell with a smaller and calmer sidebar, tighter topbar control clusters, darker near-black portal styling, a featured-primary-chart layout, and more compact signal and timeline rails so `/app/*` feels less card-heavy and more like a refined cloud dashboard.
+- Phase 15 addendum: runtime-verified the Docker synthetic-load baseline profile, fixed FastAPI trusted-host defaults for `host.docker.internal`, and ran the baseline stack against a dedicated synthetic API database so Docker load generation works without colliding with the live local portal.
+- Phase 15 addendum: restored demo login while Docker synthetic load is active by adding local backend-port failover in the shared Next.js backend client, rebuilding the frontend, and pointing the live website at the Docker-fed synthetic API on `8102`.
 
 ## In Progress
 - none.
 
 ## Upcoming
-- implement real non-demo user authentication and SSO, durable worker execution, connector secret management, richer drill-down analytics, widget-level live updates, deeper join-aware database explorer coverage, and a one-command end-to-end synthetic-load runner once Docker runtime access is available again.
+- implement real non-demo user authentication and SSO, durable worker execution, connector secret management, richer drill-down analytics, widget-level live updates, deeper join-aware database explorer coverage, and runtime-verify the remaining Docker synthetic-load profiles with a one-command runner.
 
 ## Persistent constraints
 - Do not break the existing Next.js website.

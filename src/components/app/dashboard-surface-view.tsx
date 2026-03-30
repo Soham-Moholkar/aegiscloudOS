@@ -65,21 +65,21 @@ function formatCompactValue(value: number | null | undefined, unit?: string | nu
 
 function buildSummaryGridClass(count: number) {
   if (count >= 6) {
-    return "grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6";
+    return "grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6";
   }
   if (count === 5) {
-    return "grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5";
+    return "grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5";
   }
   if (count === 4) {
-    return "grid gap-4 md:grid-cols-2 xl:grid-cols-4";
+    return "grid gap-3 md:grid-cols-2 xl:grid-cols-4";
   }
   if (count === 3) {
-    return "grid gap-4 md:grid-cols-2 xl:grid-cols-3";
+    return "grid gap-3 md:grid-cols-2 xl:grid-cols-3";
   }
   if (count === 2) {
-    return "grid gap-4 md:grid-cols-2";
+    return "grid gap-3 md:grid-cols-2";
   }
-  return "grid gap-4";
+  return "grid gap-3";
 }
 
 function buildCardsGridClass(count: number) {
@@ -100,12 +100,16 @@ function buildChartGridClass(count: number) {
     return "grid gap-6 xl:grid-cols-2";
   }
   if (count === 3) {
-    return "grid gap-6 xl:grid-cols-2 2xl:grid-cols-3";
+    return "grid gap-6 xl:grid-cols-2";
   }
   if (count === 2) {
     return "grid gap-6 xl:grid-cols-2";
   }
   return "grid gap-6";
+}
+
+function shouldFeaturePrimaryChart(surface: DashboardSurfaceDocument) {
+  return surface.charts.length >= 2 && surface.section !== "database";
 }
 
 function buildChartStats(chart: DashboardSurfaceDocument["charts"][number]) {
@@ -206,17 +210,23 @@ function DashboardSummary({ surface }: { surface: DashboardSurfaceDocument }) {
       {surface.summary.map((metric) => (
         <Card
           key={metric.label}
-          className="border border-border/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.18))] shadow-panel"
+          className="overflow-hidden border border-border/60 bg-[linear-gradient(180deg,rgba(255,255,255,0.015),rgba(0,0,0,0.2))] shadow-panel"
         >
-          <CardHeader className="space-y-2">
-            <CardDescription className="text-xs uppercase tracking-[0.24em] text-muted-foreground">
+          <CardHeader className="space-y-3 pb-3">
+            <CardDescription className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground/80">
               {metric.label}
             </CardDescription>
-            <CardTitle className="text-3xl text-foreground">{metric.value}</CardTitle>
+            <CardTitle className="text-[1.9rem] leading-none text-foreground">{metric.value}</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2">
-            {metric.detail ? <p className="text-sm text-muted-foreground">{metric.detail}</p> : null}
-            {metric.delta ? <Badge variant="secondary">{metric.delta}</Badge> : null}
+          <CardContent className="border-t border-border/50 pt-3">
+            <div className="flex items-end justify-between gap-3">
+              {metric.detail ? (
+                <p className="text-xs leading-6 text-muted-foreground">{metric.detail}</p>
+              ) : (
+                <span />
+              )}
+              {metric.delta ? <Badge variant="secondary">{metric.delta}</Badge> : null}
+            </div>
           </CardContent>
         </Card>
       ))}
@@ -292,11 +302,16 @@ function SurfaceTooltip() {
 
 function DashboardChartCard({
   chart,
+  className,
+  featured = false,
 }: {
   chart: DashboardSurfaceDocument["charts"][number];
+  className?: string;
+  featured?: boolean;
 }) {
   const hasLegend = chart.legend.length > 0;
   const chartStats = buildChartStats(chart);
+  const chartHeight = featured ? 340 : 280;
 
   const chartNode = useMemo(() => {
     const lineKeys = hasLegend
@@ -305,7 +320,7 @@ function DashboardChartCard({
 
     if (chart.variant === "donut") {
       return (
-        <ResponsiveContainer width="100%" height={260}>
+        <ResponsiveContainer width="100%" height={featured ? 320 : 260}>
           <PieChart>
             <Pie
               data={chart.points}
@@ -327,7 +342,7 @@ function DashboardChartCard({
 
     if (chart.variant === "funnel") {
       return (
-        <ResponsiveContainer width="100%" height={260}>
+        <ResponsiveContainer width="100%" height={featured ? 320 : 260}>
           <FunnelChart>
             <SurfaceTooltip />
             <Funnel data={chart.points} dataKey="value" isAnimationActive={false} fill="#88a9cc">
@@ -340,7 +355,7 @@ function DashboardChartCard({
 
     if (chart.variant === "bar" || chart.variant === "stacked-bar" || chart.variant === "waterfall") {
       return (
-        <ResponsiveContainer width="100%" height={280}>
+        <ResponsiveContainer width="100%" height={chartHeight}>
           <BarChart data={chart.points}>
             <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
             <XAxis dataKey="label" tick={{ fill: "rgba(214, 225, 236, 0.72)", fontSize: 12 }} axisLine={false} tickLine={false} />
@@ -378,7 +393,7 @@ function DashboardChartCard({
 
     if (chart.variant === "area") {
       return (
-        <ResponsiveContainer width="100%" height={280}>
+        <ResponsiveContainer width="100%" height={chartHeight}>
           <AreaChart data={chart.points}>
             <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
             <XAxis dataKey="label" tick={{ fill: "rgba(214, 225, 236, 0.72)", fontSize: 12 }} axisLine={false} tickLine={false} />
@@ -392,7 +407,7 @@ function DashboardChartCard({
     }
 
     return (
-      <ResponsiveContainer width="100%" height={280}>
+      <ResponsiveContainer width="100%" height={chartHeight}>
         <LineChart data={chart.points}>
           <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
           <XAxis dataKey="label" tick={{ fill: "rgba(214, 225, 236, 0.72)", fontSize: 12 }} axisLine={false} tickLine={false} />
@@ -411,11 +426,15 @@ function DashboardChartCard({
         </LineChart>
       </ResponsiveContainer>
     );
-  }, [chart, hasLegend]);
+  }, [chart, chartHeight, featured, hasLegend]);
 
   return (
-    <ChartWrapper>
-      <ChartHeader title={chart.title} description={chart.description ?? undefined} />
+    <ChartWrapper className={cn(featured && "p-5", className)}>
+      <ChartHeader
+        title={chart.title}
+        description={chart.description ?? undefined}
+        actions={<Badge variant="outline">{featured ? "Primary" : chart.variant}</Badge>}
+      />
       {chartNode}
       {chartStats.length ? (
         <div className="mt-4 grid gap-3 md:grid-cols-3">
@@ -449,6 +468,31 @@ function DashboardChartCard({
         />
       ) : null}
     </ChartWrapper>
+  );
+}
+
+function DashboardCharts({ surface }: { surface: DashboardSurfaceDocument }) {
+  if (!surface.charts.length) {
+    return null;
+  }
+
+  const featurePrimary = shouldFeaturePrimaryChart(surface);
+  const chartGridClass = buildChartGridClass(surface.charts.length);
+
+  return (
+    <div className={chartGridClass}>
+      {surface.charts.map((chart, index) => {
+        const featured = featurePrimary && index === 0;
+        return (
+          <DashboardChartCard
+            key={chart.key}
+            chart={chart}
+            featured={featured}
+            className={cn(featured && "xl:col-span-2")}
+          />
+        );
+      })}
+    </div>
   );
 }
 
@@ -524,17 +568,27 @@ function DashboardFeed({ surface }: { surface: DashboardSurfaceDocument }) {
               </CardDescription>
             ) : null}
           </CardHeader>
-          <CardContent className="grid gap-3">
+          <CardContent className="grid gap-4">
             {feed.items.map((item) => (
-              <div key={item.id} className="rounded-2xl border border-border/70 bg-background/60 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-medium text-foreground">{item.title}</p>
-                    {item.subtitle ? <p className="mt-1 text-xs text-muted-foreground">{item.subtitle}</p> : null}
-                  </div>
-                  {item.status ? <Badge variant="outline">{item.status}</Badge> : null}
+              <div key={item.id} className="flex gap-4">
+                <div className="flex w-4 flex-col items-center">
+                  <span className="mt-1 size-2 rounded-full bg-primary/80" />
+                  <span className="mt-2 flex-1 w-px bg-border/70" />
                 </div>
-                {item.detail ? <p className="mt-3 text-sm leading-7 text-muted-foreground">{item.detail}</p> : null}
+                <div className="min-w-0 flex-1 border-b border-border/50 pb-4 last:border-b-0 last:pb-0">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-medium text-foreground">{item.title}</p>
+                      {item.subtitle ? (
+                        <p className="mt-1 text-xs text-muted-foreground">{item.subtitle}</p>
+                      ) : null}
+                    </div>
+                    {item.status ? <Badge variant="outline">{item.status}</Badge> : null}
+                  </div>
+                  {item.detail ? (
+                    <p className="mt-3 text-sm leading-7 text-muted-foreground">{item.detail}</p>
+                  ) : null}
+                </div>
               </div>
             ))}
           </CardContent>
@@ -678,9 +732,9 @@ function DashboardRightRail({ surface }: { surface: DashboardSurfaceDocument }) 
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4 xl:sticky xl:top-24 xl:self-start">
       {surface.alerts.length ? (
-        <Card className="border border-border/70 bg-surface/82 shadow-panel">
+        <Card className="border border-border/60 bg-surface/82 shadow-panel">
           <CardHeader className="space-y-2">
             <CardTitle className="text-lg text-foreground">Attention</CardTitle>
             <CardDescription className="text-sm text-muted-foreground">
@@ -691,11 +745,11 @@ function DashboardRightRail({ surface }: { surface: DashboardSurfaceDocument }) 
             {surface.alerts.map((alert) => (
               <div
                 key={alert.id}
-                className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4"
+                className="rounded-xl border-l border-amber-400/60 bg-amber-500/8 px-4 py-3"
               >
                 <p className="text-sm font-medium text-foreground">{alert.title}</p>
                 {alert.detail ? (
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground">{alert.detail}</p>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{alert.detail}</p>
                 ) : null}
               </div>
             ))}
@@ -704,16 +758,16 @@ function DashboardRightRail({ surface }: { surface: DashboardSurfaceDocument }) 
       ) : null}
 
       {surface.cards.length ? (
-        <Card className="border border-border/70 bg-surface/82 shadow-panel">
+        <Card className="border border-border/60 bg-surface/82 shadow-panel">
           <CardHeader className="space-y-2">
-            <CardTitle className="text-lg text-foreground">Operational posture</CardTitle>
+            <CardTitle className="text-lg text-foreground">Signals</CardTitle>
             <CardDescription className="text-sm text-muted-foreground">
               Quick state snapshots for the current surface.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3">
             {surface.cards.map((card) => (
-              <div key={card.id} className="rounded-2xl border border-border/70 bg-background/60 p-4">
+              <div key={card.id} className="border-b border-border/50 pb-3 last:border-b-0 last:pb-0">
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-sm font-medium text-foreground">{card.title}</p>
                   {card.status ? <Badge variant="outline">{card.status}</Badge> : null}
@@ -737,7 +791,7 @@ function DashboardRightRail({ surface }: { surface: DashboardSurfaceDocument }) 
       ) : null}
 
       {railFeedItems.length ? (
-        <Card className="border border-border/70 bg-surface/82 shadow-panel">
+        <Card className="border border-border/60 bg-surface/82 shadow-panel">
           <CardHeader className="space-y-2">
             <CardTitle className="text-lg text-foreground">Recent timeline</CardTitle>
             <CardDescription className="text-sm text-muted-foreground">
@@ -746,7 +800,7 @@ function DashboardRightRail({ surface }: { surface: DashboardSurfaceDocument }) 
           </CardHeader>
           <CardContent className="grid gap-3">
             {railFeedItems.map((item) => (
-              <div key={item.id} className="rounded-2xl border border-border/70 bg-background/60 p-4">
+              <div key={item.id} className="border-l border-border/70 pl-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-sm font-medium text-foreground">{item.title}</p>
@@ -757,7 +811,7 @@ function DashboardRightRail({ surface }: { surface: DashboardSurfaceDocument }) 
                   {item.status ? <Badge variant="outline">{item.status}</Badge> : null}
                 </div>
                 {item.detail ? (
-                  <p className="mt-3 text-sm leading-7 text-muted-foreground">{item.detail}</p>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.detail}</p>
                 ) : null}
               </div>
             ))}
@@ -775,21 +829,22 @@ export function DashboardSurfaceView({
   exportHref?: string;
   surface: DashboardSurfaceDocument;
 }) {
-  const chartGridClass = buildChartGridClass(surface.charts.length);
   const hasRightRail =
     surface.alerts.length > 0 || surface.cards.length > 0 || surface.feed.length > 0;
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-[2rem] border border-border/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.03),rgba(0,0,0,0.16))] px-5 py-6 shadow-panel md:px-6">
+    <div className="space-y-5">
+      <div className="rounded-[1.65rem] border border-border/60 bg-[linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.18))] px-5 py-5 shadow-panel md:px-6">
         <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-4xl">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="outline">Authenticated surface</Badge>
               <Badge variant="secondary">{surface.section.replace(/-/g, " ")}</Badge>
             </div>
-            <h1 className="mt-4 text-4xl font-semibold text-foreground">{surface.title}</h1>
-            <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
+            <h1 className="mt-4 text-3xl font-semibold text-foreground xl:text-[2.2rem]">
+              {surface.title}
+            </h1>
+            <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
               {surface.description}
             </p>
           </div>
@@ -810,19 +865,13 @@ export function DashboardSurfaceView({
 
       <DashboardSummary surface={surface} />
 
-      <div className={cn("grid gap-6", hasRightRail && "2xl:grid-cols-[minmax(0,1.7fr)_22rem]")}>
+      <div className={cn("grid gap-5", hasRightRail && "xl:grid-cols-[minmax(0,1fr)_18.75rem]")}>
         <div className="grid gap-6">
           {surface.database ? <DatabaseExplorerPanel database={surface.database} /> : null}
 
           {surface.packages.length ? <DashboardPackages surface={surface} /> : null}
 
-          {surface.charts.length ? (
-            <div className={chartGridClass}>
-              {surface.charts.map((chart) => (
-                <DashboardChartCard key={chart.key} chart={chart} />
-              ))}
-            </div>
-          ) : null}
+          <DashboardCharts surface={surface} />
 
           {surface.runtime_graph ? (
             <RuntimeGraphCard

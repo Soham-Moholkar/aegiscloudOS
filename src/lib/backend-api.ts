@@ -7,7 +7,34 @@ import type {
 } from "@/lib/portal-types";
 import type { DashboardSurfaceDocument } from "@/lib/dashboard-types";
 
-const BACKEND_BASE_URL = process.env.AEGISCLOUD_BACKEND_URL ?? "http://127.0.0.1:8100";
+const EXPLICIT_BACKEND_BASE_URL = process.env.AEGISCLOUD_BACKEND_URL?.trim() || null;
+const DEFAULT_BACKEND_CANDIDATES = [
+  EXPLICIT_BACKEND_BASE_URL,
+  "http://127.0.0.1:8102",
+  "http://127.0.0.1:8101",
+  "http://127.0.0.1:8100",
+  "http://localhost:8102",
+  "http://localhost:8101",
+  "http://localhost:8100",
+].filter((value, index, array): value is string => Boolean(value) && array.indexOf(value) === index);
+
+let preferredBackendBaseUrl = EXPLICIT_BACKEND_BASE_URL;
+
+async function fetchBackendCandidate(
+  baseUrl: string,
+  path: string,
+  options: RequestInit,
+) {
+  return fetch(`${baseUrl}/api/v1${path}`, {
+    ...options,
+    cache: "no-store",
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers ?? {}),
+    },
+    signal: AbortSignal.timeout(EXPLICIT_BACKEND_BASE_URL ? 8000 : 2500),
+  });
+}
 
 async function parseResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
@@ -28,16 +55,36 @@ export async function portalBackendFetch<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
-  const response = await fetch(`${BACKEND_BASE_URL}/api/v1${path}`, {
-    ...options,
-    cache: "no-store",
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers ?? {}),
-    },
-  });
+  const candidates = preferredBackendBaseUrl
+    ? [
+        preferredBackendBaseUrl,
+        ...DEFAULT_BACKEND_CANDIDATES.filter((candidate) => candidate !== preferredBackendBaseUrl),
+      ]
+    : DEFAULT_BACKEND_CANDIDATES;
 
-  return parseResponse<T>(response);
+  let lastError: unknown = null;
+
+  for (const candidate of candidates) {
+    try {
+      const response = await fetchBackendCandidate(candidate, path, options);
+      if (!EXPLICIT_BACKEND_BASE_URL && response.status >= 500) {
+        lastError = new Error(`Backend candidate ${candidate} returned ${response.status}.`);
+        continue;
+      }
+      preferredBackendBaseUrl = candidate;
+      return parseResponse<T>(response);
+    } catch (error) {
+      lastError = error;
+      if (EXPLICIT_BACKEND_BASE_URL) {
+        break;
+      }
+    }
+  }
+
+  if (lastError instanceof Error) {
+    throw lastError;
+  }
+  throw new Error("Unable to reach the AegisCloud backend.");
 }
 
 export async function loginToPortal(email: string, password: string, projectSlug?: string) {

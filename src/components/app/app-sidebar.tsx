@@ -29,13 +29,13 @@ function NavLinks() {
   ) as Array<[string, typeof appNavigation]>;
 
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-4">
       {groupedItems.map(([group, items]) => (
-        <div key={group} className="grid gap-2">
-          <p className="px-2 text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
+        <div key={group} className="grid gap-1.5">
+          <p className="px-2 text-[10px] uppercase tracking-[0.28em] text-muted-foreground/80">
             {group}
           </p>
-          <div className="grid gap-1.5">
+          <div className="grid gap-1">
             {items.map((item) => {
               const Icon = item.icon;
               const isActive = pathname === item.href;
@@ -45,29 +45,42 @@ function NavLinks() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "group rounded-2xl border border-transparent bg-transparent px-3 py-3 transition hover:border-border/70 hover:bg-surface/70",
-                    isActive && "border-border/80 bg-surface-strong/90 shadow-panel",
+                    "group relative overflow-hidden rounded-xl border border-transparent px-2.5 py-2.5 transition hover:border-border/60 hover:bg-white/[0.02]",
+                    isActive && "border-border/70 bg-white/[0.03] shadow-[0_12px_40px_rgba(0,0,0,0.24)]",
                   )}
                 >
-                  <div className="flex items-start gap-3">
+                  <span
+                    className={cn(
+                      "absolute bottom-2 left-0 top-2 w-px rounded-full bg-transparent transition",
+                      isActive && "bg-primary/70",
+                    )}
+                  />
+                  <div className="flex items-start gap-2.5">
                     <div
                       className={cn(
-                        "mt-0.5 rounded-xl border border-border/70 bg-background/70 p-2 text-muted-foreground transition group-hover:text-primary",
-                        isActive && "text-primary",
+                        "mt-0.5 rounded-lg border border-border/60 bg-background/60 p-1.5 text-muted-foreground transition group-hover:border-primary/30 group-hover:text-primary",
+                        isActive && "border-primary/20 bg-primary/10 text-primary",
                       )}
                     >
-                      <Icon className="size-4" />
+                      <Icon className="size-3.5" />
                     </div>
-                    <div className="min-w-0 space-y-1">
+                    <div className="min-w-0 space-y-0.5">
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-medium text-foreground">{item.label}</p>
                         {isActive ? (
-                          <span className="rounded-full bg-primary/14 px-2 py-0.5 text-[10px] uppercase tracking-[0.22em] text-primary">
-                            live
+                          <span className="rounded-full border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[9px] uppercase tracking-[0.22em] text-primary">
+                            active
                           </span>
                         ) : null}
                       </div>
-                      <p className="text-xs leading-5 text-muted-foreground">{item.summary}</p>
+                      <p
+                        className={cn(
+                          "truncate text-[11px] leading-5 text-muted-foreground/85 transition group-hover:text-muted-foreground",
+                          !isActive && "xl:max-w-[10.25rem]",
+                        )}
+                      >
+                        {item.summary}
+                      </p>
                     </div>
                   </div>
                 </Link>
@@ -82,44 +95,48 @@ function NavLinks() {
 
 function SidebarHeader() {
   return (
-    <div className="mb-6 rounded-[1.75rem] border border-border/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.03),rgba(0,0,0,0.16))] p-4 shadow-panel">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-[11px] uppercase tracking-[0.28em] text-muted-foreground">
-            Authenticated app
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold text-foreground">AegisCloud Portal</h2>
+    <div className="mb-4 rounded-[1.35rem] border border-border/60 bg-[linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.16))] p-3.5 shadow-panel">
+      <div className="flex items-center gap-3">
+        <div className="flex size-10 items-center justify-center rounded-xl border border-border/70 bg-background/70 text-sm font-semibold text-foreground">
+          AC
         </div>
-        <div className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] uppercase tracking-[0.22em] text-primary">
-          operator
+        <div className="min-w-0">
+          <p className="text-[10px] uppercase tracking-[0.28em] text-muted-foreground/80">
+            Client portal
+          </p>
+          <h2 className="mt-1 truncate text-lg font-semibold text-foreground">AegisCloud</h2>
         </div>
       </div>
-      <p className="mt-3 text-sm leading-6 text-muted-foreground">
-        Dense project controls inspired by modern infra consoles, tuned for operations,
-        orchestration, finance, and database visibility.
-      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <span className="rounded-full border border-primary/20 bg-primary/10 px-2 py-1 text-[10px] uppercase tracking-[0.2em] text-primary">
+          Demo isolated
+        </span>
+        <span className="rounded-full border border-border/70 bg-background/60 px-2 py-1 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+          SSE live
+        </span>
+      </div>
     </div>
   );
 }
 
 function SidebarFooter() {
   return (
-    <div className="mt-6 rounded-[1.5rem] border border-border/70 bg-background/60 p-4">
-      <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
-        Environment posture
+    <div className="mt-auto rounded-[1.25rem] border border-border/60 bg-background/55 p-3">
+      <p className="text-[10px] uppercase tracking-[0.28em] text-muted-foreground/80">
+        Posture
       </p>
       <div className="mt-3 grid gap-2">
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">Live updates</span>
-          <span className="text-foreground">SSE ready</span>
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-muted-foreground">Live channel</span>
+          <span className="text-foreground">stream</span>
         </div>
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">Database explorer</span>
-          <span className="text-foreground">Read-only</span>
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-muted-foreground">Data scope</span>
+          <span className="text-foreground">project</span>
         </div>
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">Auth mode</span>
-          <span className="text-foreground">Demo isolated</span>
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-muted-foreground">Database</span>
+          <span className="text-foreground">read only</span>
         </div>
       </div>
     </div>
@@ -129,7 +146,7 @@ function SidebarFooter() {
 export function AppSidebar() {
   return (
     <>
-      <aside className="hidden w-[18.5rem] shrink-0 border-r border-border/70 bg-[#010409]/96 px-4 py-5 lg:block xl:w-[19.75rem]">
+      <aside className="sticky top-0 hidden h-screen w-[15.25rem] shrink-0 border-r border-border/60 bg-[#010409]/92 px-3 py-4 backdrop-blur-xl lg:block xl:w-[15.75rem]">
         <SidebarHeader />
         <NavLinks />
         <SidebarFooter />

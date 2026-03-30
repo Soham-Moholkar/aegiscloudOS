@@ -38,7 +38,7 @@ class Settings(BaseSettings):
         "http://localhost:3210,"
         "https://aegiscloud.example"
     )
-    trusted_hosts: str = "127.0.0.1,localhost,testserver"
+    trusted_hosts: str = "127.0.0.1,localhost,testserver,host.docker.internal"
     max_request_body_bytes: int = 1_048_576
     sql_echo: bool = False
 

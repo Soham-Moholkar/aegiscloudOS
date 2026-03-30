@@ -11,7 +11,7 @@ const ChartWrapper = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-[1.75rem] border border-border/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.015),rgba(0,0,0,0.18))] p-4 shadow-panel",
+      "rounded-[1.4rem] border border-border/60 bg-[linear-gradient(180deg,rgba(255,255,255,0.015),rgba(0,0,0,0.22))] p-4 shadow-panel",
       className,
     )}
     {...props}
@@ -31,9 +31,9 @@ function ChartHeader({
   return (
     <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
       <div>
-        <p className="text-sm font-medium text-foreground">{title}</p>
+        <p className="text-[0.95rem] font-medium text-foreground">{title}</p>
         {description ? (
-          <p className="mt-1 text-xs leading-6 text-muted-foreground">{description}</p>
+          <p className="mt-1 max-w-2xl text-xs leading-6 text-muted-foreground">{description}</p>
         ) : null}
       </div>
       {actions ? <div className="shrink-0">{actions}</div> : null}
