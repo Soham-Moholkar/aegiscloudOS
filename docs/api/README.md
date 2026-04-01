@@ -1,5 +1,7 @@
 # API Docs
 
+For the newer backend walkthrough and grouped endpoint inventory, see [../backend/README.md](../backend/README.md) and [../backend/api-surface.md](../backend/api-surface.md).
+
 ## Run locally
 
 ```bash
@@ -82,6 +84,31 @@ python apps/api/scripts/verify_portal_synthetic_load.py
 - `GET /api/v1/portal-data/integrations`
 - `GET /api/v1/portal-data/communication`
 - `GET /api/v1/portal-data/stream`
+- `GET /api/v1/observe/home`
+- `GET /api/v1/observe/problems`
+- `GET /api/v1/observe/problems/{problem_id}`
+- `GET /api/v1/observe/services`
+- `GET /api/v1/observe/services/{service_id}`
+- `GET /api/v1/observe/traces`
+- `GET /api/v1/observe/traces/{trace_id}`
+- `GET /api/v1/observe/topology`
+- `GET /api/v1/observe/processes`
+- `GET /api/v1/observe/infra`
+- `GET /api/v1/observe/infra/kubernetes`
+- `GET /api/v1/observe/infra/cloud`
+- `GET /api/v1/observe/logs`
+- `GET /api/v1/observe/map`
+- `GET /api/v1/observe/dashboards`
+- `GET /api/v1/observe/dashboards/{dashboard_id}`
+- `POST /api/v1/observe/dashboards`
+- `PATCH /api/v1/observe/dashboards/{dashboard_id}`
+- `POST /api/v1/observe/dashboards/{dashboard_id}/clone`
+- `POST /api/v1/observe/dashboards/{dashboard_id}/widgets`
+- `PATCH /api/v1/observe/dashboards/{dashboard_id}/widgets/{widget_id}`
+- `DELETE /api/v1/observe/dashboards/{dashboard_id}/widgets/{widget_id}`
+- `POST /api/v1/observe/dashboards/{dashboard_id}/pin`
+- `GET /api/v1/observe/notebooks`
+- `GET /api/v1/observe/notebooks/{notebook_id}`
 
 ## Auth expectations
 
@@ -116,3 +143,11 @@ python apps/api/scripts/verify_portal_synthetic_load.py
 2. Read `/api/v1/portal-data/*` for typed overview, operations, finance, orchestration, security, integrations, and communication surfaces.
 3. Subscribe the authenticated app to `/api/v1/portal-data/stream` for live refresh behavior.
 4. Use `/api/v1/portal-data/integrations` together with the public `/api/sdk-bundles/*` downloads to move from evaluation to installation.
+
+## Phase 16 observability flow
+
+1. Log in through `/api/v1/portal-auth/login` with a demo account and capture the session token.
+2. Read `/api/v1/observe/home`, `/api/v1/observe/problems`, `/api/v1/observe/services`, `/api/v1/observe/traces`, `/api/v1/observe/topology`, `/api/v1/observe/processes`, `/api/v1/observe/infra`, `/api/v1/observe/infra/kubernetes`, `/api/v1/observe/infra/cloud`, `/api/v1/observe/logs`, and `/api/v1/observe/map` for the full clone-style observability console.
+3. Use `/api/v1/observe/dashboards` and `/api/v1/observe/dashboards/{dashboard_id}` for saved dashboards, widget-library discovery, and persisted layout state.
+4. Create, clone, pin, and reorder dashboard widgets through the observe dashboard mutation routes.
+5. Use `/api/v1/observe/notebooks` and `/api/v1/observe/notebooks/{notebook_id}` for the read-only investigation notebook surfaces linked from the console.

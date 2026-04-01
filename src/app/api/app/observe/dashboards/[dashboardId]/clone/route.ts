@@ -1,0 +1,31 @@
+import { NextResponse } from "next/server";
+
+import { cloneObserveDashboard } from "@/lib/backend-api";
+import { getAppSessionToken } from "@/lib/app-session";
+import { verifyCsrfRequest } from "@/lib/route-security";
+
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ dashboardId: string }> },
+) {
+  const csrfFailure = verifyCsrfRequest(request);
+  if (csrfFailure) {
+    return csrfFailure;
+  }
+
+  const sessionToken = await getAppSessionToken();
+  if (!sessionToken) {
+    return NextResponse.json({ detail: "Missing portal session." }, { status: 401 });
+  }
+
+  try {
+    const { dashboardId } = await params;
+    const dashboard = await cloneObserveDashboard(sessionToken, dashboardId);
+    return NextResponse.json(dashboard, { status: 201 });
+  } catch (error) {
+    return NextResponse.json(
+      { detail: error instanceof Error ? error.message : "Dashboard clone failed." },
+      { status: 422 },
+    );
+  }
+}

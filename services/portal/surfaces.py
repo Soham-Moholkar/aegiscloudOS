@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+import json
 from collections import Counter
 from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum
-import json
 from statistics import median
 from typing import Any
 
@@ -31,7 +31,8 @@ from services.portal.service import (
     resolve_portal_context,
 )
 from services.telemetry.models import TelemetryEvent
-from sqlalchemy import MetaData, Table, and_, func, inspect as sa_inspect, select
+from sqlalchemy import MetaData, Table, and_, func, select
+from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import Session
 
 PACKAGE_CATALOG = [
@@ -376,9 +377,7 @@ def _build_database_explorer(
                 "description": config["description"],
                 "row_count": total_count,
                 "scoped_row_count": scoped_count,
-                "scope_fields": [
-                    field for field in DATABASE_SCOPE_FIELDS if field in table.c
-                ],
+                "scope_fields": [field for field in DATABASE_SCOPE_FIELDS if field in table.c],
             }
         )
 
@@ -427,7 +426,9 @@ def _build_database_explorer(
     indexed_columns = set()
     for index in inspector.get_indexes(selected_name):
         indexed_columns.update(index.get("column_names") or [])
-    indexed_columns.update(inspector.get_pk_constraint(selected_name).get("constrained_columns") or [])
+    indexed_columns.update(
+        inspector.get_pk_constraint(selected_name).get("constrained_columns") or []
+    )
 
     return {
         "title": "Project database explorer",
@@ -1061,8 +1062,7 @@ def _build_cloud_autopilot_surface(context: Any, data: dict[str, Any]) -> dict[s
                         "verification",
                         "Rollback verification",
                         detail=(
-                            f"{orchestration.passed_verifications} passed verifications "
-                            "recorded."
+                            f"{orchestration.passed_verifications} passed verifications recorded."
                         ),
                         status="ready",
                         tone="good",
@@ -1157,8 +1157,7 @@ def _build_ai_surface(context: Any, data: dict[str, Any]) -> dict[str, Any]:
                 "Recommendation funnel",
                 variant="funnel",
                 points=[
-                    _chart_point(label, float(value))
-                    for label, value in funnel_counts.items()
+                    _chart_point(label, float(value)) for label, value in funnel_counts.items()
                 ],
             ),
             _chart(
@@ -1454,19 +1453,14 @@ def _build_orchestration_surface(context: Any, data: dict[str, Any]) -> dict[str
                 "orchestration-runtime-health",
                 "Runtime node health",
                 variant="donut",
-                points=_count_by_labels(
-                    [node.health_status.value for node in runtime_graph.nodes]
-                ),
+                points=_count_by_labels([node.health_status.value for node in runtime_graph.nodes]),
             ),
             _chart(
                 "orchestration-provider-maturity",
                 "Provider and MCP maturity",
                 variant="bar",
                 points=_count_by_labels(
-                    [
-                        capability.maturity.value
-                        for capability in data["capabilities"]
-                    ]
+                    [capability.maturity.value for capability in data["capabilities"]]
                     + [server.status.value for server in data["mcp_servers"]]
                 ),
             ),
@@ -1526,8 +1520,7 @@ def _build_orchestration_surface(context: Any, data: dict[str, Any]) -> dict[str
                 "agent-health",
                 "Agent health",
                 detail=(
-                    "Planner, executor, and verifier roles remain visible in "
-                    "the queue lifecycle."
+                    "Planner, executor, and verifier roles remain visible in the queue lifecycle."
                 ),
                 status="healthy",
             ),
@@ -1592,7 +1585,9 @@ def _build_database_surface(
             "column metadata, and sample rows that line up with the live portal surfaces."
         ),
         "summary": [
-            _metric("Visible tables", _fmt_number(len(table_counts)), detail="Curated explorer scope"),
+            _metric(
+                "Visible tables", _fmt_number(len(table_counts)), detail="Curated explorer scope"
+            ),
             _metric(
                 "Selected table",
                 selected_table["label"] if selected_table else "Unavailable",
@@ -1710,7 +1705,9 @@ def _build_database_surface(
                     _item(
                         "database-selected",
                         "Current focus",
-                        detail=selected_table["description"] if selected_table else "No table available.",
+                        detail=selected_table["description"]
+                        if selected_table
+                        else "No table available.",
                         status=selected_table["label"] if selected_table else "n/a",
                     ),
                 ],
@@ -1782,9 +1779,7 @@ def _build_security_surface(context: Any, data: dict[str, Any]) -> dict[str, Any
                 "security-key-kinds",
                 "Key kind distribution",
                 variant="donut",
-                points=_count_by_labels(
-                    [key.key_kind.value for key in data["api_keys"]]
-                ),
+                points=_count_by_labels([key.key_kind.value for key in data["api_keys"]]),
             ),
             _chart(
                 "security-session-state",
@@ -1797,9 +1792,7 @@ def _build_security_surface(context: Any, data: dict[str, Any]) -> dict[str, Any
                     ),
                     _chart_point(
                         "Inactive sessions",
-                        float(
-                            len([row for row in data["auth_sessions"] if not row.is_active])
-                        ),
+                        float(len([row for row in data["auth_sessions"] if not row.is_active])),
                     ),
                     _chart_point(
                         "Access changes",
@@ -1865,8 +1858,7 @@ def _build_security_surface(context: Any, data: dict[str, Any]) -> dict[str, Any
                 "permission-changes",
                 "Permission changes",
                 detail=(
-                    "Access and policy reviews remain attached to audit "
-                    "context for investigation."
+                    "Access and policy reviews remain attached to audit context for investigation."
                 ),
                 status="tracked",
             ),
@@ -1957,9 +1949,7 @@ def _build_audit_surface(
                 "audit-actors",
                 "Actor and source tags",
                 variant="bar",
-                points=_count_by_labels(
-                    [audit.actor_type for audit in audits]
-                ),
+                points=_count_by_labels([audit.actor_type for audit in audits]),
             ),
         ],
         "tables": [
@@ -1969,8 +1959,7 @@ def _build_audit_surface(
                 columns=["Title", "Actor", "Detail", "Timestamp"],
                 rows=_audit_items(audits, limit=40),
                 description=(
-                    "Use filters and export to move from recent change review "
-                    "into investigation."
+                    "Use filters and export to move from recent change review into investigation."
                 ),
             )
         ],
@@ -2085,8 +2074,7 @@ def _build_integrations_surface(context: Any, data: dict[str, Any]) -> dict[str,
                 "bundle-surface",
                 "Starter bundles",
                 detail=(
-                    "Every package has a real bundle download with example "
-                    "files and env templates."
+                    "Every package has a real bundle download with example files and env templates."
                 ),
                 status="available",
             ),

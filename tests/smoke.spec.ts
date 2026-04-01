@@ -141,27 +141,53 @@ test("security headers and CSRF protections are enforced", async ({ request }) =
   expect(blocked.status()).toBe(403);
 });
 
-test("authenticated portal login, integrations, and communication flows work", async ({ page }) => {
+test("authenticated observability console routes and builder flows work", async ({ page }) => {
   await page.goto("/login");
 
   await page.getByLabel("Email").fill("client@acme.demo");
   await page.getByLabel("Password").fill("demo-client-123");
   await page.getByRole("button", { name: /Open authenticated app/i }).click();
 
-  await page.waitForURL("**/app/overview");
-  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
-  await expect(page.getByText(/Operator attention required/i)).toBeVisible();
+  await page.waitForURL("**/app");
+  await expect(page.getByText("Quick overview", { exact: true })).toBeVisible();
+  await expect(page.getByText("Cloud & infrastructure", { exact: true })).toBeVisible();
+  await expect(page.getByText("Service inventory", { exact: true })).toBeVisible();
 
-  await page.locator('a[href="/app/integrations"]').click();
-  await page.waitForURL("**/app/integrations");
+  await page.goto("/app/problems");
+  await expect(page.getByRole("heading", { level: 1, name: "Problems" })).toBeVisible();
+  await expect(page.getByText(/Active problems/i).first()).toBeVisible();
+
+  await page.goto("/app/services");
+  await expect(page.getByRole("heading", { level: 1, name: "Services" })).toBeVisible();
+  await expect(page.getByText("Service inventory", { exact: true })).toBeVisible();
+
+  await page.goto("/app/map");
+  await expect(page.getByRole("heading", { level: 1, name: "Global map" })).toBeVisible();
+  await expect(page.getByText(/Global activity map/i)).toBeVisible();
+
+  await page.goto("/app/dashboards");
+  await expect(page.getByRole("heading", { level: 1, name: "Dashboards" })).toBeVisible();
+
+  const dashboardTitle = `Playwright board ${Date.now()}`;
+  await page.getByLabel("Title").fill(dashboardTitle);
+  const dashboardResponse = page.waitForResponse(
+    (response) =>
+      response.url().includes("/api/app/observe/dashboards") &&
+      response.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: /Create dashboard/i }).click();
+  expect((await dashboardResponse).status()).toBe(201);
+  await expect(page.getByRole("heading", { level: 1, name: dashboardTitle })).toBeVisible();
+  await expect(page.getByText(/Dashboard builder/i)).toBeVisible();
+
+  await page.goto("/app/tools/integrations");
   await expect(page.getByRole("heading", { level: 1, name: "Integrations" })).toBeVisible();
 
   await page.getByLabel("Label").fill("Playwright created key");
   await page.getByRole("button", { name: /Create API key/i }).click();
   await expect(page.getByText(/Raw key/i)).toBeVisible();
 
-  await page.locator('a[href="/app/communication"]').click();
-  await page.waitForURL("**/app/communication");
+  await page.goto("/app/tools/communication");
   await expect(page.getByRole("heading", { level: 1, name: "Communication" })).toBeVisible();
 
   const threadTitle = `Playwright approval ${Date.now()}`;
@@ -184,8 +210,7 @@ test("authenticated portal login, integrations, and communication flows work", a
   expect((await messageResponse).status()).toBe(201);
   await expect(page.getByText(messageBody).first()).toBeVisible();
 
-  await page.locator('a[href="/app/database"]').click();
-  await page.waitForURL("**/app/database");
+  await page.goto("/app/tools/database");
   await expect(page.getByRole("heading", { level: 1, name: "Database" })).toBeVisible();
   await expect(page.getByText(/Project database explorer/i)).toBeVisible();
 });

@@ -6,6 +6,7 @@
     "dev": "set NEXT_DIST_DIR=.next-web-dev&& next dev",
     "build": "set NEXT_DIST_DIR=.next-web&& next build",
     "start": "set NEXT_DIST_DIR=.next-web&& next start",
+    "run:local": "powershell -ExecutionPolicy Bypass -NoProfile -File scripts/run-project.ps1",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "sdk:build": "pnpm -r --filter \"@aegiscloud/*\" build",

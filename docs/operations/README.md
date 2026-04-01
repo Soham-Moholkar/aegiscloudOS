@@ -6,6 +6,26 @@
 python -m uvicorn app.main:app --app-dir apps/api --host 127.0.0.1 --port 8100
 ```
 
+## Local launcher
+
+One-command local startup:
+
+```bash
+pnpm run:local
+```
+
+Windows wrapper:
+
+```bash
+Run-AegisCloud.cmd
+```
+
+The launcher:
+- starts both the FastAPI backend and Next.js frontend in the background
+- chooses the next free ports when `8100` or `3001` are already occupied
+- writes timestamped logs to `logs/servers`
+- writes the current runtime metadata to `.runtime/current-runtime.json`
+
 Security-sensitive setup flows:
 - `AEGISCLOUD_SETUP_MODE=true`
 - `AEGISCLOUD_SETUP_TOKEN=<token>`
@@ -15,9 +35,25 @@ Security-sensitive setup flows:
 
 - Public site stays on the Next.js app routes outside `/app/*`.
 - Portal entry point is `/login`.
-- Authenticated product routes live under `/app/overview`, `/app/operations`, `/app/cloud-autopilot`, `/app/ai-intelligence`, `/app/finance`, `/app/orchestration`, `/app/security`, `/app/audit`, `/app/integrations`, and `/app/communication`.
-- Typed section data now comes from `/api/v1/portal-data/*`, and live refresh uses `/api/v1/portal-data/stream`.
+- The primary authenticated observability routes now live under `/app`, `/app/problems`, `/app/services`, `/app/traces`, `/app/topology`, `/app/infra`, `/app/logs`, `/app/dashboards`, and `/app/notebooks`.
+- AegisCloud-specific operational tools now live under `/app/tools/automation`, `/app/tools/ai`, `/app/tools/finance`, `/app/tools/orchestration`, `/app/tools/integrations`, `/app/tools/database`, `/app/tools/security`, `/app/tools/audit`, and `/app/tools/communication`.
+- Older authenticated routes such as `/app/overview`, `/app/operations`, `/app/cloud-autopilot`, `/app/finance`, `/app/orchestration`, and `/app/database` remain reachable through redirects only.
+- Typed observability data now comes from `/api/v1/observe/*`.
+- The tools area continues to use `/api/v1/portal-data/*`, and live refresh still uses `/api/v1/portal-data/stream`.
 - Demo accounts still work, but they now resolve to real identity, role, and workspace-membership records inside isolated demo tenant data.
+
+### Route map
+
+- `/app`: observability home
+- `/app/problems`: problem list and investigation entry
+- `/app/services` and `/app/services/{serviceId}`: service inventory and service detail
+- `/app/traces` and `/app/traces/{traceId}`: trace explorer and trace detail
+- `/app/topology`: dependency graph
+- `/app/infra`: hosts, Kubernetes, and cloud inventory
+- `/app/logs`: query-focused log explorer
+- `/app/dashboards` and `/app/dashboards/{dashboardId}`: saved dashboards and builder
+- `/app/notebooks` and `/app/notebooks/{notebookId}`: read-only investigation notebooks
+- `/app/tools/*`: secondary AegisCloud tools and operational utilities
 
 ## Synthetic load
 

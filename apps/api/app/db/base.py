@@ -13,6 +13,16 @@ from services.billing.models import CostRecord, Invoice, InvoiceLineItem
 from services.communication.models import CommunicationMessage, CommunicationThread
 from services.database import Base
 from services.mcp.models import MCPServerRegistration
+from services.observability.models import (
+    ObserveDashboard,
+    ObserveDashboardWidget,
+    ObserveGraphEdge,
+    ObserveGraphNode,
+    ObserveGraphSnapshot,
+    ObserveNotebook,
+    ObserveProcessLink,
+    ObserveRegionStat,
+)
 from services.orchestration.models import ActionExecution, ActionPlan, ActionVerification
 from services.projects.models import Project, ProjectEnvironment
 from services.providers.models import ProviderDomainCapability
@@ -36,6 +46,14 @@ __all__ = [
     "Invoice",
     "InvoiceLineItem",
     "MCPServerRegistration",
+    "ObserveDashboard",
+    "ObserveDashboardWidget",
+    "ObserveGraphEdge",
+    "ObserveGraphNode",
+    "ObserveGraphSnapshot",
+    "ObserveNotebook",
+    "ObserveProcessLink",
+    "ObserveRegionStat",
     "ActionExecution",
     "ActionPlan",
     "ActionVerification",

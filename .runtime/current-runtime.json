@@ -1,0 +1,31 @@
+﻿{
+    "started_at":  "2026-03-31T21:38:05.5069659+05:30",
+    "frontend":  {
+                     "pid":  49280,
+                     "port":  3001,
+                     "url":  "http://127.0.0.1:3001",
+                     "login_url":  "http://127.0.0.1:3001/login",
+                     "app_url":  "http://127.0.0.1:3001/app",
+                     "log":  "E:\\sem 4 projects\\edi\\final project edi 2\\logs\\servers\\server-web-3001-20260331-213800.log",
+                     "err":  "E:\\sem 4 projects\\edi\\final project edi 2\\logs\\servers\\server-web-3001-20260331-213800.err"
+                 },
+    "backend":  {
+                    "pid":  25976,
+                    "port":  8100,
+                    "url":  "http://127.0.0.1:8100",
+                    "health_url":  "http://127.0.0.1:8100/health",
+                    "docs_url":  "http://127.0.0.1:8100/docs",
+                    "log":  "E:\\sem 4 projects\\edi\\final project edi 2\\logs\\servers\\server-api-8100-20260331-213800.log",
+                    "err":  "E:\\sem 4 projects\\edi\\final project edi 2\\logs\\servers\\server-api-8100-20260331-213800.err"
+                },
+    "demo_accounts":  [
+                          {
+                              "email":  "client@acme.demo",
+                              "password":  "demo-client-123"
+                          },
+                          {
+                              "email":  "ops@aegiscloud.demo",
+                              "password":  "demo-ops-123"
+                          }
+                      ]
+}

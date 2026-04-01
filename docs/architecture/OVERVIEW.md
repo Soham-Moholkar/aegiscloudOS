@@ -1,5 +1,7 @@
 # AegisCloud OS Architecture Overview
 
+For the new subsystem-oriented documentation set, start at [../README.md](../README.md). This file remains useful as a historical architecture note and high-level evolution summary.
+
 ## Intent
 
 This repository now evolves from a website-only codebase into a mixed monorepo that contains:
@@ -81,6 +83,32 @@ This repository now evolves from a website-only codebase into a mixed monorepo t
 - Portal writes and audit export are enforced through backend permission resolution and context checks.
 - Demo logins stay supported, but now resolve into dedicated demo tenant and environment paths rather than blending with general tenant assumptions.
 - `apps/worker` and `apps/agent-runtime` now expose real queue and runtime-cycle contracts instead of type-only placeholders.
+
+## Phase 16 observability console additions
+
+- The authenticated product surface is now observability-first. The main navigation and route family live under `/app`, `/app/problems`, `/app/services`, `/app/traces`, `/app/topology`, `/app/infra`, `/app/logs`, `/app/dashboards`, and `/app/notebooks`.
+- Legacy portal routes still resolve, but only through redirects into the new structure. AegisCloud-specific product areas such as automation, AI intelligence, finance, orchestration, integrations, database, security, audit, and communication now live under `/app/tools/*`.
+- The backend now exposes a typed observability namespace at `/api/v1/observe/*` for home, problems, services, traces, topology, infra, logs, dashboards, and notebooks.
+- Observe dashboards are now persisted entities with their own relational models, widgets, positions, variables, and pin targets. The first-pass mutation surface covers create, update, clone, add widget, reorder or resize metadata, delete widget, and pin-from-app behavior.
+- The frontend no longer treats the primary authenticated experience as one generic dashboard-surface document. Instead, it uses route-specific observability views backed by typed contracts, while the older `portal-data` document model remains in place for the secondary tools area.
+- The new console is intentionally adapter-driven: it reshapes telemetry, runtime-graph, audit, billing, communication, and seeded synthetic data into observability-specific payloads without requiring a full backend domain remap in the same phase.
+- The public marketing and SDK routes remain unchanged in purpose and continue to sit outside the authenticated observability console.
+
+## Phase 16 clone-workbench additions
+
+- The authenticated console is now visually and structurally closer to the Dynatrace-style reference set: the left rail is thinner, the top command bar is denser, and the main working pages favor compact domain-grouped tiles, ranked tables, and full-canvas investigation surfaces over large generic card stacks.
+- The primary route family now expands beyond the first observability pass to include `/app/processes`, `/app/infra/kubernetes`, `/app/infra/cloud`, and `/app/map`, alongside the core home, problems, services, traces, topology, infra, logs, dashboards, and notebooks routes.
+- A second-generation adapter layer in `services/observability/console_service.py` now derives process communication, split infra boards, graph views, regional overlays, and map payloads from the existing observability snapshot plus the broader control-plane records.
+- The graph workbench is now a first-class subsystem rather than a card. It supports system and ML graph modes, selected-node inspection, grouped entity views, relationship highlighting, and cross-links back into services, traces, problems, orchestration, and AI-oriented surfaces.
+- Persisted graph and geography foundations now exist through relational models and migrations for graph snapshots, graph nodes, graph edges, region stats, and process links, which gives the console a stable place to grow beyond seeded adapters later.
+- Shared SDK and request-context contracts now carry additive geography, entity-lineage, and topology-tag fields so browser, Node, AI, and recommendation signals can participate in graph- and map-aware analysis without breaking existing SDK consumers.
+- The older tools area remains functional under `/app/tools/*`, but the main authenticated experience is now a dense observability clone rather than a generic portal.
+
+## Phase 16 exact-match density additions
+
+- The cloned shell now uses a much slimmer icon rail, flatter toolbar groups, tighter page gutters, and denser route headers so the authenticated app behaves more like an operator console and less like a generic SaaS dashboard.
+- Dashboards and notebooks are now surfaced through the clone-workbench layer instead of relying only on the older observability UI, which keeps those routes aligned with the rest of the authenticated console while preserving current creation and builder behavior.
+- Local backend resolution now prefers the active runtime manifest when available, which prevents the frontend from drifting onto stale local FastAPI instances during multi-port development and keeps new observe routes such as the global map bound to the correct backend.
 
 ## Storage direction
 

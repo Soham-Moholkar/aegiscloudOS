@@ -1,5 +1,7 @@
 # AegisCloud SDK Overview
 
+For the newer package-by-package SDK report, see [../sdk-modules/README.md](../sdk-modules/README.md).
+
 ## Package family
 
 - `@aegiscloud/sdk-web`: publishable-key browser client with batching, retries, page-view capture, route instrumentation helpers, route-performance markers, browser-error markers, session summaries, funnel helpers, and debug logging.

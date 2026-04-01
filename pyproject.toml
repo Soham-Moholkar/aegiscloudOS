@@ -48,7 +48,10 @@ select = ["E", "F", "I", "B", "UP", "N"]
 
 [tool.ruff.lint.per-file-ignores]
 "apps/api/app/api/dependencies.py" = ["B008"]
-"apps/api/app/api/routers/*.py" = ["B008"]
+"apps/api/app/api/routers/*.py" = ["B008", "E501"]
+"apps/api/alembic/versions/*.py" = ["E501"]
+"services/observability/service.py" = ["E501"]
+"services/portal/surfaces.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"

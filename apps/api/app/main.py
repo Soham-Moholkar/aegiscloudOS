@@ -11,6 +11,7 @@ from app.api.routers import (
     foundation,
     health,
     mcp,
+    observe,
     orchestration,
     portal,
     portal_auth,
@@ -58,6 +59,7 @@ def create_app() -> FastAPI:
     app.include_router(portal_auth.router, prefix=settings.api_v1_prefix)
     app.include_router(portal.router, prefix=settings.api_v1_prefix)
     app.include_router(portal_data.router, prefix=settings.api_v1_prefix)
+    app.include_router(observe.router, prefix=settings.api_v1_prefix)
 
     return app
 

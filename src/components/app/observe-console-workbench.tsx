@@ -1,0 +1,2415 @@
+"use client";
+
+import { startTransition, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  Boxes,
+  BookOpenText,
+  ChevronRight,
+  Clock3,
+  Compass,
+  CopyPlus,
+  DatabaseZap,
+  Focus,
+  GitBranch,
+  Globe2,
+  Layers3,
+  LayoutGrid,
+  LocateFixed,
+  Minus,
+  Network,
+  Plus,
+  Radar,
+  Search,
+  Server,
+  Sparkles,
+} from "lucide-react";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+
+import type {
+  ObserveActivityItem,
+  ObserveChart,
+  ObserveDashboardDetailResponse,
+  ObserveDashboardsResponse,
+  ObserveGraphView,
+  ObserveHealthCell,
+  ObserveHomeResponse,
+  ObserveInfraCloudResponse,
+  ObserveInfraGroup,
+  ObserveInfraKubernetesResponse,
+  ObserveInfraResponse,
+  ObserveLogsResponse,
+  ObserveMapResponse,
+  ObserveNotebookDetailResponse,
+  ObserveNotebooksResponse,
+  ObserveProblem,
+  ObserveProblemDetailResponse,
+  ObserveProblemsResponse,
+  ObserveProcessesResponse,
+  ObserveRegionStat,
+  ObserveService,
+  ObserveServiceDetailResponse,
+  ObserveServicesResponse,
+  ObserveTopologyEdge,
+  ObserveTopologyNode,
+  ObserveTopologyResponse,
+  ObserveTrace,
+  ObserveTraceDetailResponse,
+  ObserveTracesResponse,
+} from "@/lib/observe-types";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+import { csrfFetch } from "@/lib/browser-csrf";
+import { PortalInlinePending } from "@/components/app/portal-state";
+import {
+  ObserveDashboardDetailView as LegacyObserveDashboardDetailView,
+} from "@/components/app/observe-console";
+
+const pieColors = ["#88a9cc", "#6fb9b0", "#d3a36f", "#72879c", "#e5edf5"];
+
+function asArray<T>(value: T[] | null | undefined): T[] {
+  return Array.isArray(value) ? value : [];
+}
+
+function valueClass(tone: string) {
+  if (tone.includes("critical") || tone.includes("failed")) {
+    return "border-rose-500/30 bg-rose-500/10 text-rose-100";
+  }
+  if (tone.includes("warning") || tone.includes("watch")) {
+    return "border-amber-500/30 bg-amber-500/10 text-amber-100";
+  }
+  if (tone.includes("healthy") || tone.includes("stable")) {
+    return "border-emerald-500/30 bg-emerald-500/10 text-emerald-100";
+  }
+  return "border-border/70 bg-background/70 text-muted-foreground";
+}
+
+function formatMetric(value: number | string | null | undefined, unit?: string | null) {
+  if (value === null || value === undefined) {
+    return "-";
+  }
+  if (typeof value === "string") {
+    return value;
+  }
+  const formatted = new Intl.NumberFormat("en-US", {
+    notation: Math.abs(value) >= 1000 ? "compact" : "standard",
+    maximumFractionDigits: Math.abs(value) >= 100 ? 0 : 1,
+  }).format(value);
+  if (unit === "USD") return `$${formatted}`;
+  if (unit === "ms") return `${formatted} ms`;
+  if (unit) return `${formatted} ${unit}`;
+  return formatted;
+}
+
+function SurfaceTooltip() {
+  return (
+    <Tooltip
+      contentStyle={{
+        borderRadius: 16,
+        border: "1px solid rgba(255,255,255,0.08)",
+        background: "rgba(4, 7, 11, 0.97)",
+        boxShadow: "0 20px 60px rgba(0,0,0,0.55)",
+      }}
+    />
+  );
+}
+
+function Panel({
+  title,
+  description,
+  icon,
+  children,
+  action,
+  className,
+}: {
+  title: string;
+  description?: string;
+  icon?: React.ReactNode;
+  children: React.ReactNode;
+  action?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <Card
+      className={cn(
+        "rounded-[0.35rem] border border-white/6 bg-[#2d2f33] shadow-[0_14px_40px_rgba(0,0,0,0.28)]",
+        className,
+      )}
+    >
+      <CardHeader className="space-y-2 pb-2.5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            {icon ? (
+              <div className="rounded-[0.3rem] border border-white/10 bg-black/25 p-1.5 text-[#88a9cc]">
+                {icon}
+              </div>
+            ) : null}
+            <div>
+              <CardTitle className="text-base text-[#eef1f3]">{title}</CardTitle>
+              {description ? (
+                <CardDescription className="mt-1 text-sm text-[#c7ccd2]">
+                  {description}
+                </CardDescription>
+              ) : null}
+            </div>
+          </div>
+          {action}
+        </div>
+      </CardHeader>
+      <CardContent>{children}</CardContent>
+    </Card>
+  );
+}
+
+function BoardSectionLabel({ title }: { title: string }) {
+  return (
+    <div className="px-1">
+      <p className="text-[11px] font-medium tracking-[0.02em] text-[#d4d8de]">{title}</p>
+    </div>
+  );
+}
+
+function HoneycombCluster({
+  count,
+  tone = "healthy",
+}: {
+  count: number;
+  tone?: string;
+}) {
+  const cells = Array.from({ length: Math.max(6, Math.min(18, count || 6)) });
+  const toneClass =
+    tone.includes("critical") || tone.includes("failed")
+      ? "bg-[#cf5353]"
+      : tone.includes("warning")
+        ? "bg-[#d7b15f]"
+        : "bg-[#8fd13c]";
+
+  return (
+    <div className="grid w-[6.25rem] grid-cols-4 gap-1">
+      {cells.map((_, index) => (
+        <div
+          key={`hex-${index}`}
+          className={cn("h-4 w-4", toneClass)}
+          style={{ clipPath: "polygon(25% 6%,75% 6%,100% 50%,75% 94%,25% 94%,0 50%)" }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function SmartscapeGlyph() {
+  return (
+    <div className="relative h-12 w-16">
+      <div className="absolute inset-x-2 top-1 h-2 skew-x-[-32deg] rounded-sm bg-white/70" />
+      <div className="absolute inset-x-3 top-4 h-2 skew-x-[-32deg] rounded-sm bg-white/45" />
+      <div className="absolute inset-x-4 top-7 h-2 skew-x-[-32deg] rounded-sm bg-[var(--chart-1)]" />
+      <div className="absolute inset-x-5 top-10 h-2 skew-x-[-32deg] rounded-sm bg-white/35" />
+    </div>
+  );
+}
+
+function CloneMiniTile({
+  title,
+  value,
+  footer,
+  accent = "neutral",
+  cluster,
+  wide = false,
+  glyph,
+}: {
+  title: string;
+  value: string;
+  footer: string;
+  accent?: "neutral" | "critical" | "healthy";
+  cluster?: React.ReactNode;
+  wide?: boolean;
+  glyph?: React.ReactNode;
+}) {
+  const valueTone =
+    accent === "critical"
+      ? "text-[#f04a4a]"
+      : accent === "healthy"
+        ? "text-[#dbe8f3]"
+        : "text-[#dbe8f3]";
+
+  return (
+    <div
+      className={cn(
+        "rounded-[0.35rem] border border-white/6 bg-[#343434] px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]",
+        wide ? "col-span-2 min-h-[7.5rem]" : "min-h-[9rem]",
+      )}
+    >
+      <div className="flex h-full flex-col">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-[12px] font-medium text-[#f0f2f4]">{title}</p>
+            <div className="mt-1 h-px w-14 bg-white/10" />
+          </div>
+          {glyph}
+        </div>
+        <div className="mt-auto flex items-end justify-between gap-4">
+          {cluster ? <div className="pb-1">{cluster}</div> : null}
+          <div className="ml-auto text-right">
+            <p className={cn("text-[2.2rem] leading-none", valueTone)}>{value}</p>
+            <p className="mt-2 text-[12px] text-[#d0d3d7]">{footer}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CloneWideTile({
+  title,
+  subtitle,
+  stats,
+}: {
+  title: string;
+  subtitle: string;
+  stats: Array<{ value: string; label: string; accent?: boolean }>;
+}) {
+  return (
+    <div className="rounded-[0.35rem] border border-white/6 bg-[#343434] px-5 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+      <div>
+        <p className="text-[13px] font-medium text-[#eceff3]">{title}</p>
+        <p className="mt-1 text-[11px] text-[#c7ccd2]">{subtitle}</p>
+      </div>
+      <div className="mt-4 flex items-end gap-5 border-t border-white/8 pt-4">
+        {stats.map((stat) => (
+          <div key={`${title}-${stat.label}`} className="min-w-0 flex-1">
+            <p className={cn("text-[2rem] leading-none text-[#dfe8f1]", stat.accent && "text-[#59a9ff]")}>
+              {stat.value}
+            </p>
+            <p className="mt-2 text-[11px] leading-4 text-[#b8bec5]">{stat.label}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function WorldMapTile({
+  title,
+  subtitle,
+  regions,
+  mode = "latency",
+  light = false,
+}: {
+  title: string;
+  subtitle: string;
+  regions?: ObserveRegionStat[] | null;
+  mode?: "latency" | "apdex";
+  light?: boolean;
+}) {
+  const resolvedRegions = asArray(regions);
+  const continentClass = light ? "bg-[#8f95a0]/80" : "bg-[#56505f]/82";
+  const dotClass = (region: ObserveRegionStat) => {
+    if (mode === "apdex") {
+      if (region.error_rate >= 0.06 || region.problem_count >= 3) return "bg-[#ea3f2d]";
+      if (region.error_rate >= 0.035 || region.problem_count >= 1) return "bg-[#f0b61e]";
+      return "bg-[#67d296]";
+    }
+    if (region.latency_ms >= 450) return "bg-[#d59af7]";
+    if (region.latency_ms >= 280) return "bg-[#a68af4]";
+    return "bg-[#8f8bf0]";
+  };
+
+  return (
+    <div className={cn("rounded-[0.35rem] border border-white/6 px-4 py-4", light ? "bg-[#f5f7f9] text-slate-900" : "bg-[#343434] text-white")}>
+      <div>
+        <p className={cn("text-[12px] font-medium", light ? "text-slate-800" : "text-[#eef1f3]")}>{title}</p>
+        <p className={cn("mt-1 text-[11px]", light ? "text-slate-500" : "text-[#c7ccd2]")}>{subtitle}</p>
+      </div>
+      <div className={cn("relative mt-4 h-[15rem] overflow-hidden rounded-[0.3rem]", light ? "bg-[#eef2f5]" : "bg-[#2f2f34]")}>
+        <div className={cn("absolute left-[4%] top-[28%] h-[22%] w-[18%] rounded-[45%_55%_60%_40%/55%_45%_55%_45%]", continentClass)} />
+        <div className={cn("absolute left-[23%] top-[35%] h-[12%] w-[10%] rounded-[50%_50%_45%_55%/40%_60%_40%_60%]", continentClass)} />
+        <div className={cn("absolute left-[38%] top-[24%] h-[18%] w-[13%] rounded-[45%_55%_45%_55%/55%_45%_55%_45%]", continentClass)} />
+        <div className={cn("absolute left-[48%] top-[23%] h-[19%] w-[25%] rounded-[52%_48%_44%_56%/40%_56%_44%_60%]", continentClass)} />
+        <div className={cn("absolute left-[72%] top-[36%] h-[12%] w-[10%] rounded-[40%_60%_45%_55%/50%_45%_55%_50%]", continentClass)} />
+        <div className={cn("absolute left-[76%] top-[58%] h-[18%] w-[12%] rounded-[45%_55%_35%_65%/55%_45%_55%_45%]", continentClass)} />
+        {resolvedRegions.map((region) => (
+          <div
+            key={region.id}
+            className={cn("absolute rounded-full shadow-[0_0_18px_rgba(0,0,0,0.25)]", dotClass(region))}
+            style={{
+              left: `${region.x}%`,
+              top: `${region.y}%`,
+              width: `${Math.max(10, Math.min(28, 10 + region.problem_count * 2 + region.error_rate * 100))}px`,
+              height: `${Math.max(10, Math.min(28, 10 + region.problem_count * 2 + region.error_rate * 100))}px`,
+              transform: "translate(-50%, -50%)",
+            }}
+            title={`${region.label}: ${formatMetric(mode === "apdex" ? 100 - region.error_rate * 100 : region.latency_ms, mode === "apdex" ? "%" : "ms")}`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RankedBarsTile({
+  title,
+  subtitle,
+  entries,
+  tone = "violet",
+}: {
+  title: string;
+  subtitle: string;
+  entries: Array<{ label: string; value: number; secondary?: string }>;
+  tone?: "violet" | "blue";
+}) {
+  const color = tone === "blue" ? "bg-[#6d89ef]" : "bg-[#a181dc]";
+  const mutedColor = tone === "blue" ? "bg-[#4f67b9]" : "bg-[#6c479f]";
+  const max = Math.max(...entries.map((entry) => entry.value), 1);
+
+  return (
+    <div className="rounded-[0.35rem] border border-white/6 bg-[#343434] px-4 py-4">
+      <div>
+        <p className="text-[12px] font-medium text-[#eef1f3]">{title}</p>
+        <p className="mt-1 text-[11px] text-[#c7ccd2]">{subtitle}</p>
+      </div>
+      <div className="mt-5 grid gap-3">
+        {entries.map((entry, index) => (
+          <div key={`${title}-${entry.label}-${index}`}>
+            <div className="mb-1 flex items-center justify-between gap-3 text-[11px] text-[#cfd4dc]">
+              <span className="truncate">{entry.label}</span>
+              <span>{entry.secondary ?? formatMetric(entry.value)}</span>
+            </div>
+            <div className="flex h-16 items-end gap-1 rounded-[0.25rem] bg-black/15 px-2 pb-2 pt-3">
+              {Array.from({ length: 16 }).map((_, barIndex) => {
+                const factor = ((barIndex + 3 + index) % 6) / 10 + 0.4;
+                const height = Math.max(10, Math.round((entry.value / max) * 42 * factor));
+                return (
+                  <div key={`${entry.label}-bar-${barIndex}`} className="flex-1">
+                    <div className={cn("w-full rounded-sm", barIndex % 3 === 0 ? mutedColor : color)} style={{ height }} />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function DenseHomeBoard({ data }: { data: ObserveHomeResponse }) {
+  const infraGroups = asArray(data.highlights?.infra);
+  const hosts = asArray(infraGroups.find((group) => group.key === "hosts")?.items);
+  const kubernetes = asArray(infraGroups.find((group) => group.key === "k8s")?.items);
+  const cloud = asArray(infraGroups.find((group) => group.key === "cloud")?.items);
+  const databases = cloud.filter((item) => item.kind.includes("database"));
+  const loadBalancers = cloud.filter((item) => item.kind.includes("load"));
+  const problemRegions = asArray(data.problem_regions);
+  const serviceLatencyPoints = asArray(data.charts[0]?.points);
+  const serviceBars = (serviceLatencyPoints.length ? serviceLatencyPoints : asArray(data.services).map((service) => ({
+    label: service.title,
+    value: service.avg_latency_ms,
+  }))).slice(0, 6);
+  const providerEntries =
+    (problemRegions.length ? problemRegions : [
+      { id: "fallback-1", label: "aws", sessions: 88, traffic: 88, latency_ms: 260, error_rate: 0.01 },
+      { id: "fallback-2", label: "mcp", sessions: 74, traffic: 74, latency_ms: 230, error_rate: 0.02 },
+      { id: "fallback-3", label: "recsys", sessions: 73, traffic: 73, latency_ms: 210, error_rate: 0.03 },
+    ]).slice(0, 3).map((region) => ({
+      label: region.label,
+      value: region.sessions || region.traffic,
+      secondary: `${formatMetric(region.sessions || region.traffic)}/min`,
+    }));
+
+  const smartscapeCount =
+    asArray(data.services).length +
+    hosts.length +
+    kubernetes.length +
+    cloud.length +
+    asArray(data.problems).length;
+
+  return (
+    <div className="rounded-[0.45rem] border border-white/6 bg-[#2b2b2b] p-4 shadow-[0_18px_60px_rgba(0,0,0,0.35)]">
+      <div className="grid gap-4 xl:grid-cols-[1.02fr_1.16fr_0.95fr_0.95fr]">
+        <div className="space-y-3">
+          <BoardSectionLabel title="Quick overview" />
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-2">
+            <CloneMiniTile
+              title="Problems"
+              value={`${asArray(data.problems).length}`}
+              footer={`${Math.max(12, asArray(data.problems).length)} active`}
+              accent="critical"
+            />
+            <CloneMiniTile title="Hosts" value={`${hosts.length}`} footer={`${Math.max(2, hosts.length)} observed`} />
+            <CloneMiniTile
+              title="Web checks"
+              value={`${Math.max(8, problemRegions.length * 3 || 8)}`}
+              footer="All fine"
+              accent="healthy"
+            />
+            <CloneMiniTile
+              title="Applications"
+              value={`${Math.max(1, asArray(data.services).length + kubernetes.length)}`}
+              footer="Observed"
+              accent="healthy"
+            />
+            <CloneMiniTile
+              title="Services"
+              value={`${Math.max(1, asArray(data.services).length)}`}
+              footer="All fine"
+              accent="healthy"
+              cluster={<HoneycombCluster count={Math.max(7, asArray(data.services).length * 4)} />}
+            />
+            <CloneMiniTile
+              title="Databases"
+              value={`${Math.max(1, databases.length)}`}
+              footer="All fine"
+              accent="healthy"
+              cluster={<HoneycombCluster count={Math.max(6, databases.length * 5)} />}
+            />
+            <CloneMiniTile
+              title="Smartscape"
+              value={`${smartscapeCount}`}
+              footer="Processes"
+              wide
+              glyph={<SmartscapeGlyph />}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          <BoardSectionLabel title="Cloud & infrastructure" />
+          <div className="grid gap-3">
+            <CloneWideTile
+              title="AWS account"
+              subtitle="demo environment"
+              stats={[
+                { value: `${Math.max(1, databases.length)}`, label: "RDS instances" },
+                { value: `${Math.max(1, loadBalancers.length)}`, label: "Load balancers" },
+                { value: `${Math.max(2, hosts.length)}`, label: "EC2 instances" },
+              ]}
+            />
+            <CloneWideTile
+              title="Kubernetes"
+              subtitle="storefront-pulse-cluster"
+              stats={[
+                { value: `${Math.max(1, kubernetes.length)}`, label: "Namespaces" },
+                { value: `${Math.max(2, kubernetes.length * 2)}`, label: "Workloads" },
+                { value: `${Math.max(6, kubernetes.length * 5)}`, label: "Pods" },
+              ]}
+            />
+            <CloneWideTile
+              title="Database"
+              subtitle={databases[0]?.label ?? "catalog datastore"}
+              stats={[
+                { value: formatMetric((databases[0]?.cpu ?? 34) * 3, null), label: "Transactions / min" },
+                { value: formatMetric((databases[0]?.memory ?? 43) * 9, null), label: "Statements / min" },
+                { value: `${Math.max(1, Math.round((databases[0]?.cpu ?? 34) / 18))}`, label: "Response time ms", accent: true },
+              ]}
+            />
+            <CloneWideTile
+              title="Container platform"
+              subtitle="runtime estate"
+              stats={[
+                { value: `${Math.max(2, hosts.length)}`, label: "Container hosts" },
+                { value: `${Math.max(12, kubernetes.length * 6)}`, label: "Containers" },
+                { value: `${Math.max(8, cloud.length * 4)}`, label: "Images" },
+              ]}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          <BoardSectionLabel title="Application health" />
+          <WorldMapTile
+            title="Action duration"
+            subtitle={asArray(data.services)[0]?.title ?? "Storefront Pulse API"}
+            regions={problemRegions}
+            mode="latency"
+          />
+          <RankedBarsTile
+            title="Services"
+            subtitle={asArray(data.services)[0]?.title ?? "Observed workload"}
+            entries={serviceBars.map((point) => ({
+              label: point.label,
+              value: point.value || 12,
+              secondary: `${formatMetric(point.value || 12, "ms")}`,
+            }))}
+            tone="blue"
+          />
+        </div>
+
+        <div className="space-y-3">
+          <BoardSectionLabel title="User experience" />
+          <WorldMapTile
+            title="Apdex"
+            subtitle={asArray(data.services)[0]?.title ?? "Storefront Pulse API"}
+            regions={problemRegions}
+            mode="apdex"
+          />
+          <RankedBarsTile
+            title="Most active providers"
+            subtitle="Current environment"
+            entries={providerEntries}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProcessConnectionsBoard({ data }: { data: ObserveProcessesResponse }) {
+  const flows = asArray(data.flows);
+  const [selectedFlowId, setSelectedFlowId] = useState<string | null>(flows[0]?.id ?? null);
+  const selectedFlow =
+    flows.find((flow) => flow.id === selectedFlowId) ??
+    flows[0] ??
+    null;
+  const centerLabel = selectedFlow?.source_label ?? "storefront-pulse-api";
+  const incomingLabels = Array.from(new Set(flows.slice(0, 3).map((flow) => flow.source_label))).slice(0, 3);
+  const outgoingLabels = Array.from(new Set(flows.map((flow) => flow.target_label))).slice(0, 6);
+
+  return (
+    <div className="overflow-hidden rounded-[0.45rem] border border-[#93d6ff]/40 bg-[#eef2f6] text-slate-900 shadow-[0_18px_60px_rgba(0,0,0,0.28)]">
+      <div className="flex items-center gap-1 border-b border-[#8acdf4] bg-[#19a8ff] px-4 py-2 text-sm font-medium text-white">
+        <span>Home</span>
+        <ChevronRight className="size-4" />
+        <span>Hosts</span>
+        <ChevronRight className="size-4" />
+        <span>{centerLabel}</span>
+        <ChevronRight className="size-4" />
+        <span>Process connections</span>
+      </div>
+      <div className="grid gap-0 xl:grid-cols-[minmax(0,1fr)_25rem]">
+        <div className="border-r border-slate-200 px-6 py-8">
+          <div className="grid grid-cols-[0.8fr_1.3fr_0.8fr] items-start gap-6">
+            <div>
+              <p className="text-[14px] text-slate-700">Incoming connections</p>
+              <p className="mt-2 text-xs text-slate-500">{incomingLabels.length} processes running on 1 host</p>
+            </div>
+            <div className="text-center">
+              <p className="text-[14px] text-slate-700">{centerLabel}</p>
+            </div>
+            <div className="text-right">
+              <p className="text-[14px] text-slate-700">Outgoing connections</p>
+              <p className="mt-2 text-xs text-slate-500">{outgoingLabels.length} processes running on 4 hosts</p>
+            </div>
+          </div>
+          <div className="relative mt-6 h-[28rem] overflow-hidden rounded-[0.35rem] bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.96),rgba(235,239,243,1))]">
+            <svg className="absolute inset-0 h-full w-full">
+              {incomingLabels.map((label, index) => (
+                <path
+                  key={`in-${label}`}
+                  d={`M 90 ${110 + index * 68} C 180 ${110 + index * 68}, 250 210, 360 210`}
+                  fill="none"
+                  stroke={index === 1 ? "#18a7ff" : "#b5bcc4"}
+                  strokeWidth={index === 1 ? 3.5 : 2}
+                />
+              ))}
+              {outgoingLabels.map((label, index) => (
+                <path
+                  key={`out-${label}`}
+                  d={`M 380 210 C 470 210, 560 ${84 + index * 44}, 640 ${84 + index * 44}`}
+                  fill="none"
+                  stroke={index < 4 ? "#18a7ff" : "#b5bcc4"}
+                  strokeWidth={index < 4 ? 3.5 : 2}
+                />
+              ))}
+            </svg>
+            {incomingLabels.map((label, index) => (
+              <button
+                key={`incoming-node-${label}`}
+                type="button"
+                onClick={() => setSelectedFlowId(flows.find((flow) => flow.source_label === label)?.id ?? null)}
+                className={cn(
+                  "absolute flex size-14 items-center justify-center rounded-full border bg-white text-xs shadow-sm",
+                  label === centerLabel ? "border-[#18a7ff] text-[#18a7ff]" : "border-slate-300 text-slate-600",
+                )}
+                style={{ left: `${8 + index * 4}%`, top: `${18 + index * 18}%` }}
+              >
+                <Network className="size-4" />
+              </button>
+            ))}
+            <button
+              type="button"
+              className="absolute left-[44%] top-[48%] flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[3px] border-[#18a7ff] bg-white text-[#18a7ff] shadow-md"
+            >
+              <Compass className="size-5" />
+            </button>
+            {outgoingLabels.map((label, index) => (
+              <button
+                key={`outgoing-node-${label}`}
+                type="button"
+                onClick={() => setSelectedFlowId(flows.find((flow) => flow.target_label === label)?.id ?? null)}
+                className={cn(
+                  "absolute flex size-14 items-center justify-center rounded-full border bg-white text-xs shadow-sm",
+                  selectedFlow?.target_label === label ? "border-[#18a7ff] text-[#18a7ff]" : "border-slate-300 text-slate-600",
+                )}
+                style={{ right: `${10 + (index % 2) * 2}%`, top: `${10 + index * 12}%` }}
+              >
+                <Server className="size-4" />
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="bg-[#f7fafc] px-5 py-6">
+          <p className="text-sm font-medium text-[#1589d6]">{selectedFlow?.target_label ?? "Selected process"}</p>
+          <p className="mt-1 text-xs text-slate-500">on active runtime host</p>
+          <div className="mt-6 grid gap-5">
+            <div className="grid grid-cols-3 gap-3">
+              <div className="rounded-[0.35rem] border border-slate-200 bg-white px-3 py-3">
+                <p className="text-[11px] text-slate-500">Transfer</p>
+                <p className="mt-2 text-2xl text-[#18a7ff]">{formatMetric(selectedFlow?.transfer_kbps ?? 0, "kbps")}</p>
+              </div>
+              <div className="rounded-[0.35rem] border border-slate-200 bg-white px-3 py-3">
+                <p className="text-[11px] text-slate-500">Connectivity</p>
+                <p className="mt-2 text-2xl text-[#18a7ff]">{selectedFlow?.connectivity ?? "100%"}</p>
+              </div>
+              <div className="rounded-[0.35rem] border border-slate-200 bg-white px-3 py-3">
+                <p className="text-[11px] text-slate-500">Retransmissions</p>
+                <p className="mt-2 text-2xl text-[#18a7ff]">{selectedFlow?.retransmits ?? 0}</p>
+              </div>
+            </div>
+            <div className="grid gap-3">
+              {flows.slice(0, 5).map((flow) => (
+                <button
+                  key={`flow-card-${flow.id}`}
+                  type="button"
+                  onClick={() => setSelectedFlowId(flow.id)}
+                  className={cn(
+                    "rounded-[0.35rem] border border-slate-200 bg-white px-3 py-3 text-left",
+                    selectedFlow?.id === flow.id && "border-[#18a7ff] shadow-[0_0_0_1px_rgba(24,167,255,0.18)]",
+                  )}
+                >
+                  <p className="text-sm font-medium text-[#1589d6]">{flow.target_label}</p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {formatMetric(flow.transfer_kbps, "kbps")} · {formatMetric(flow.latency_ms, "ms")} · {flow.retransmits} retransmits
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function InfraCloneBoard({ data }: { data: ObserveInfraResponse }) {
+  const groups = asArray(data.groups);
+  const hosts = asArray(groups.find((group) => group.key === "hosts")?.items);
+  const k8s = asArray(groups.find((group) => group.key === "k8s")?.items);
+  const cloud = asArray(groups.find((group) => group.key === "cloud")?.items);
+  const topApps = [...hosts, ...k8s].slice(0, 5);
+
+  return (
+    <div className="rounded-[0.45rem] border border-white/6 bg-[#2b2b2b] p-4 shadow-[0_18px_60px_rgba(0,0,0,0.35)]">
+      <div className="grid gap-4 xl:grid-cols-[0.95fr_1fr_1fr_1.05fr]">
+        <div className="space-y-3">
+          <BoardSectionLabel title="Quick overview" />
+          <div className="grid gap-3">
+            <CloneMiniTile title="Hosts" value={`${hosts.length}`} footer="Observed" />
+            <CloneMiniTile title="Applications" value={`${topApps.length}`} footer="Healthy" accent="healthy" />
+            <CloneMiniTile title="Databases" value={`${cloud.filter((item) => item.kind.includes("database")).length || 1}`} footer="Healthy" accent="healthy" />
+          </div>
+        </div>
+        <div className="space-y-3">
+          <BoardSectionLabel title="Infrastructure health" />
+          <div className="grid gap-3">
+            <CloneWideTile
+              title="Service health"
+              subtitle="Primary runtime estate"
+              stats={[
+                { value: `${hosts.filter((item) => item.health === "healthy").length}`, label: "Healthy" },
+                { value: `${hosts.length + k8s.length}`, label: "Observed" },
+                { value: `${cloud.length}`, label: "Cloud" },
+              ]}
+            />
+            <CloneWideTile
+              title="Top applications"
+              subtitle="CPU and memory leaders"
+              stats={topApps.slice(0, 3).map((item) => ({
+                value: `${item.cpu}%`,
+                label: item.label,
+              }))}
+            />
+          </div>
+        </div>
+        <div className="space-y-3">
+          <BoardSectionLabel title="Utilization" />
+          <RankedBarsTile
+            title="CPU and memory hotspots"
+            subtitle="Primary and secondary resource pressure"
+            entries={asArray(data.charts[0]?.points).slice(0, 4).map((point) => ({
+              label: point.label,
+              value: point.value,
+              secondary: `${point.value}%`,
+            }))}
+            tone="blue"
+          />
+        </div>
+        <div className="space-y-3">
+          <BoardSectionLabel title="Cloud and containers" />
+          <CloneWideTile
+            title="Container platform"
+            subtitle="Cluster, queue, and cloud posture"
+            stats={[
+              { value: `${Math.max(1, k8s.length)}`, label: "K8s entities" },
+              { value: `${Math.max(1, cloud.length)}`, label: "Cloud services" },
+              { value: `${Math.max(2, hosts.length)}`, label: "Runtime hosts" },
+            ]}
+          />
+          <RegionBoard
+            regions={[
+              {
+                id: "infra-us-east-1",
+                label: "US East",
+                code: "us-east-1",
+                country_code: "US",
+                city: "Ashburn",
+                latitude: 39.04,
+                longitude: -77.48,
+                x: 22,
+                y: 33,
+                traffic: 122,
+                sessions: 84,
+                latency_ms: 214,
+                error_rate: 0.01,
+                problem_count: 1,
+                hosts: hosts.length,
+                clusters: k8s.length,
+                provider: "aws",
+                tone: "healthy",
+                href: "/app/infra/cloud",
+                metadata: {},
+              },
+            ]}
+            title="Regional infrastructure posture"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CloneRouteHeader({
+  eyebrow,
+  title,
+  summary,
+  actions,
+}: {
+  eyebrow: string;
+  title: string;
+  summary: Array<{ label: string; value: string; detail?: string | null; tone?: string }>;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-[0.35rem] border border-white/6 bg-[#2d2f33] px-4 py-3.5 shadow-[0_14px_40px_rgba(0,0,0,0.3)]">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+        <div>
+          <p className="text-[10px] uppercase tracking-[0.22em] text-[#9aa3ad]">{eyebrow}</p>
+          <h1 className="mt-1.5 text-[1.7rem] font-semibold tracking-tight text-[#f1f4f7]">{title}</h1>
+        </div>
+        {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+      </div>
+      <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-4">
+        {summary.map((metric) => (
+          <div
+            key={`${eyebrow}-${metric.label}`}
+            className="rounded-[0.35rem] border border-white/8 bg-black/18 px-3 py-2.5"
+          >
+            <p className="text-[9px] uppercase tracking-[0.2em] text-[#9aa3ad]">{metric.label}</p>
+            <div className="mt-1 flex items-center gap-2">
+              <p className="text-sm font-medium text-[#eef1f3]">{metric.value}</p>
+              {metric.tone ? (
+                <span className={cn("rounded-full border px-2 py-0.5 text-[10px] uppercase", valueClass(metric.tone))}>
+                  {metric.tone}
+                </span>
+              ) : null}
+            </div>
+            {metric.detail ? <p className="mt-1 text-[11px] text-[#c0c7cf]">{metric.detail}</p> : null}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function DenseProblemsBoard({ data }: { data: ObserveProblemsResponse }) {
+  const problems = asArray(data.problems);
+  const criticalCount = problems.filter((problem) => problem.severity.toLowerCase().includes("critical")).length;
+  const warningCount = problems.filter((problem) => problem.severity.toLowerCase().includes("warning")).length;
+  const affectedEntities = Array.from(new Set(problems.map((problem) => problem.entity_name)));
+  const regionEntries = asArray(data.regions)
+    .slice(0, 4)
+    .map((region) => ({
+      label: region.label,
+      value: region.problem_count || region.traffic || 1,
+      secondary: `${region.problem_count} active`,
+    }));
+  const entityEntries = problems.slice(0, 5).map((problem, index) => ({
+    label: problem.entity_name,
+    value: Number(problem.metrics["requests"] ?? problem.metrics["impact"] ?? problems.length - index) || problems.length - index,
+    secondary: problem.severity,
+  }));
+
+  return (
+    <div className="rounded-[0.45rem] border border-white/6 bg-[#2b2b2b] p-4 shadow-[0_18px_60px_rgba(0,0,0,0.35)]">
+      <div className="grid gap-4 xl:grid-cols-[0.9fr_1.15fr_0.95fr_0.95fr]">
+        <div className="space-y-3">
+          <BoardSectionLabel title="Problem posture" />
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-2">
+            <CloneMiniTile title="Active problems" value={`${problems.length}`} footer="Investigation queue" accent="critical" />
+            <CloneMiniTile title="Critical" value={`${criticalCount}`} footer="Immediate response" accent="critical" />
+            <CloneMiniTile title="Warning" value={`${warningCount}`} footer="Watch list" />
+            <CloneMiniTile title="Affected services" value={`${affectedEntities.length}`} footer="Linked entities" accent="healthy" />
+          </div>
+        </div>
+        <div className="space-y-3">
+          <BoardSectionLabel title="Severity and burn" />
+          <Panel
+            title={data.charts[0]?.title ?? "Problem severity"}
+            description={data.charts[0]?.description ?? "Open problem mix and problem-rate posture."}
+            icon={<Radar className="size-4" />}
+          >
+            <CompactChart chart={data.charts[0] ?? { key: "problem-severity-fallback", title: "Problem severity", variant: "bar", points: [] }} height={210} />
+          </Panel>
+          <CloneWideTile
+            title="Active queue"
+            subtitle="Current incident posture"
+            stats={asArray(data.summary).slice(0, 3).map((metric) => ({
+              value: metric.value,
+              label: metric.label,
+              accent: metric.tone?.includes("critical"),
+            }))}
+          />
+        </div>
+        <div className="space-y-3">
+          <BoardSectionLabel title="Regional distribution" />
+          <WorldMapTile
+            title="Problem regions"
+            subtitle="Current operational spread"
+            regions={data.regions}
+            mode="apdex"
+          />
+        </div>
+        <div className="space-y-3">
+          <BoardSectionLabel title="Affected entities" />
+          <RankedBarsTile
+            title="Top impacted entities"
+            subtitle="Highest visible blast radius"
+            entries={entityEntries.length ? entityEntries : regionEntries}
+            tone="violet"
+          />
+          <RankedBarsTile
+            title="Regional pressure"
+            subtitle="Hotspots by active problem count"
+            entries={regionEntries.length ? regionEntries : [{ label: "No hotspot", value: 1, secondary: "0 active" }]}
+            tone="blue"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DenseServicesBoard({ data }: { data: ObserveServicesResponse }) {
+  const services = asArray(data.services);
+  const entrypoints = services.filter((service) => service.entrypoint).length;
+  const degraded = services.filter((service) => service.health !== "healthy").length;
+  const dependencyEntries = services.slice(0, 5).map((service) => ({
+    label: service.title,
+    value: service.dependencies.length || 1,
+    secondary: `${Math.round(service.error_rate * 100)}% error`,
+  }));
+
+  return (
+    <div className="rounded-[0.45rem] border border-white/6 bg-[#2b2b2b] p-4 shadow-[0_18px_60px_rgba(0,0,0,0.35)]">
+      <div className="grid gap-4 xl:grid-cols-[0.9fr_1.12fr_0.95fr_0.95fr]">
+        <div className="space-y-3">
+          <BoardSectionLabel title="Service estate" />
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-2">
+            <CloneMiniTile title="Services" value={`${services.length}`} footer="Observed workloads" accent="healthy" />
+            <CloneMiniTile title="Entrypoints" value={`${entrypoints}`} footer="Public surfaces" />
+            <CloneMiniTile title="Degraded" value={`${degraded}`} footer="Needs attention" accent={degraded ? "critical" : "healthy"} />
+            <CloneMiniTile title="Dependencies" value={`${services.reduce((count, service) => count + service.dependencies.length, 0)}`} footer="Cross-service links" />
+          </div>
+        </div>
+        <div className="space-y-3">
+          <BoardSectionLabel title="Latency and throughput" />
+          <Panel
+            title={data.charts[0]?.title ?? "Latency and throughput"}
+            description={data.charts[0]?.description ?? "Service health across response time and request rate."}
+            icon={<Server className="size-4" />}
+          >
+            <CompactChart chart={data.charts[0] ?? { key: "service-latency-fallback", title: "Service latency", variant: "bar", points: [] }} height={240} />
+          </Panel>
+        </div>
+        <div className="space-y-3">
+          <BoardSectionLabel title="Health field" />
+          <Panel title="Health matrix" description="Entrypoints and critical services." icon={<Focus className="size-4" />}>
+            <HexHealthGrid cells={data.health_cells} />
+          </Panel>
+        </div>
+        <div className="space-y-3">
+          <BoardSectionLabel title="Dependency reach" />
+          <RankedBarsTile
+            title="Dependency spread"
+            subtitle="Service fan-out and error posture"
+            entries={dependencyEntries}
+            tone="blue"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DenseTracesBoard({ data }: { data: ObserveTracesResponse }) {
+  const traces = asArray(data.traces);
+  const slowTraces = traces.filter((trace) => trace.latency_ms >= 400).length;
+  const servicesTouched = Array.from(new Set(traces.map((trace) => trace.service_name))).length;
+  const topRoutes = traces.slice(0, 5).map((trace) => ({
+    label: trace.route,
+    value: trace.latency_ms,
+    secondary: `${trace.span_count} spans`,
+  }));
+
+  return (
+    <div className="rounded-[0.45rem] border border-white/6 bg-[#2b2b2b] p-4 shadow-[0_18px_60px_rgba(0,0,0,0.35)]">
+      <div className="grid gap-4 xl:grid-cols-[0.9fr_1fr_1fr_0.95fr]">
+        <div className="space-y-3">
+          <BoardSectionLabel title="Trace posture" />
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-2">
+            <CloneMiniTile title="Visible traces" value={`${traces.length}`} footer="Current dataset" accent="healthy" />
+            <CloneMiniTile title="Slow traces" value={`${slowTraces}`} footer="Latency above threshold" accent={slowTraces ? "critical" : "healthy"} />
+            <CloneMiniTile title="Services touched" value={`${servicesTouched}`} footer="Unique service paths" />
+            <CloneMiniTile title="Avg spans" value={`${Math.round(traces.reduce((sum, trace) => sum + trace.span_count, 0) / Math.max(traces.length, 1))}`} footer="Per trace" />
+          </div>
+        </div>
+        <div className="space-y-3">
+          <BoardSectionLabel title="Latency trend" />
+          <Panel title={data.charts[0]?.title ?? "Trace latency"} description={data.charts[0]?.description ?? "Trace latency trend over the selected range."} icon={<GitBranch className="size-4" />}>
+            <CompactChart chart={data.charts[0] ?? { key: "trace-latency-fallback", title: "Trace latency", variant: "line", points: [] }} height={230} />
+          </Panel>
+        </div>
+        <div className="space-y-3">
+          <BoardSectionLabel title="Distribution" />
+          <Panel
+            title={data.distribution_chart?.title ?? "Latency distribution"}
+            description={data.distribution_chart?.description ?? "Trace spread across the active sample."}
+            icon={<Radar className="size-4" />}
+          >
+            <CompactChart chart={data.distribution_chart ?? { key: "trace-dist-fallback", title: "Trace distribution", variant: "bar", points: [] }} height={230} />
+          </Panel>
+        </div>
+        <div className="space-y-3">
+          <BoardSectionLabel title="Top routes" />
+          <RankedBarsTile
+            title="Slowest routes"
+            subtitle="Latency and span fan-out"
+            entries={topRoutes.length ? topRoutes : [{ label: "No routes", value: 1, secondary: "0 spans" }]}
+            tone="violet"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DenseLogsBoard({ data }: { data: ObserveLogsResponse }) {
+  const records = asArray(data.records);
+  const services = Array.from(new Set(records.map((record) => record.service)));
+  const errorCount = records.filter((record) => record.level.toLowerCase().includes("error")).length;
+  const levelEntries = asArray(data.facets.level)
+    .slice(0, 5)
+    .map((facet) => ({ label: facet.label, value: facet.value, secondary: facet.tone }));
+  const serviceEntries = asArray(data.facets.service)
+    .slice(0, 5)
+    .map((facet) => ({ label: facet.label, value: facet.value, secondary: `${facet.value} records` }));
+
+  return (
+    <div className="rounded-[0.45rem] border border-white/6 bg-[#2b2b2b] p-4 shadow-[0_18px_60px_rgba(0,0,0,0.35)]">
+      <div className="grid gap-4 xl:grid-cols-[0.9fr_1.15fr_0.95fr_0.95fr]">
+        <div className="space-y-3">
+          <BoardSectionLabel title="Log posture" />
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-2">
+            <CloneMiniTile title="Visible records" value={`${records.length}`} footer="Current query" accent="healthy" />
+            <CloneMiniTile title="Errors" value={`${errorCount}`} footer="High-priority lines" accent={errorCount ? "critical" : "healthy"} />
+            <CloneMiniTile title="Services" value={`${services.length}`} footer="Active sources" />
+            <CloneMiniTile title="Saved filters" value={`${asArray(data.saved_filters).length}`} footer="Reusable views" />
+          </div>
+        </div>
+        <div className="space-y-3">
+          <BoardSectionLabel title="Volume" />
+          <Panel title={data.charts[0]?.title ?? "Log volume"} description={data.charts[0]?.description ?? "Log volume over time for the active filter set."} icon={<DatabaseZap className="size-4" />}>
+            <CompactChart chart={data.charts[0] ?? { key: "logs-volume-fallback", title: "Log volume", variant: "bar", points: [] }} height={230} />
+          </Panel>
+        </div>
+        <div className="space-y-3">
+          <BoardSectionLabel title="Facets" />
+          <RankedBarsTile
+            title="Log levels"
+            subtitle="Current query distribution"
+            entries={levelEntries.length ? levelEntries : [{ label: "INFO", value: 1, secondary: "healthy" }]}
+            tone="blue"
+          />
+        </div>
+        <div className="space-y-3">
+          <BoardSectionLabel title="Saved views" />
+          <RankedBarsTile
+            title="Service concentration"
+            subtitle={data.query_hint ?? "Top services in the current result set"}
+            entries={serviceEntries.length ? serviceEntries : [{ label: "No service facet", value: 1, secondary: "0 records" }]}
+            tone="violet"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CompactChart({ chart, height = 240 }: { chart: ObserveChart; height?: number }) {
+  const points = asArray(chart.points);
+  const hasCompare = points.some((point) => point.compare_value !== undefined && point.compare_value !== null);
+  const hasSecondary = points.some((point) => point.secondary_value !== undefined && point.secondary_value !== null);
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-medium text-foreground">{chart.title}</p>
+          {chart.description ? (
+            <p className="mt-1 text-xs text-muted-foreground">{chart.description}</p>
+          ) : null}
+        </div>
+        <Badge variant="outline">{chart.variant}</Badge>
+      </div>
+      {chart.variant === "donut" ? (
+        <ResponsiveContainer width="100%" height={height}>
+          <PieChart>
+            <Pie data={points} dataKey="value" nameKey="label" innerRadius={54} outerRadius={92}>
+              {points.map((point, index) => (
+                <Cell key={point.label} fill={pieColors[index % pieColors.length]} />
+              ))}
+            </Pie>
+            <SurfaceTooltip />
+          </PieChart>
+        </ResponsiveContainer>
+      ) : chart.variant === "bar" || chart.variant === "stacked-bar" ? (
+        <ResponsiveContainer width="100%" height={height}>
+          <BarChart data={points}>
+            <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
+            <XAxis dataKey="label" tick={{ fill: "rgba(214,225,236,0.68)", fontSize: 12 }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fill: "rgba(214,225,236,0.68)", fontSize: 12 }} axisLine={false} tickLine={false} />
+            <SurfaceTooltip />
+            <Bar dataKey="value" fill="var(--chart-1)" radius={[9, 9, 0, 0]} />
+            {hasSecondary ? <Bar dataKey="secondary_value" fill="var(--chart-2)" radius={[9, 9, 0, 0]} /> : null}
+          </BarChart>
+        </ResponsiveContainer>
+      ) : chart.variant === "area" ? (
+        <ResponsiveContainer width="100%" height={height}>
+          <AreaChart data={points}>
+            <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
+            <XAxis dataKey="label" tick={{ fill: "rgba(214,225,236,0.68)", fontSize: 12 }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fill: "rgba(214,225,236,0.68)", fontSize: 12 }} axisLine={false} tickLine={false} />
+            <SurfaceTooltip />
+            {hasCompare ? <Area type="monotone" dataKey="compare_value" stroke="var(--chart-4)" fill="var(--chart-4)" fillOpacity={0.08} strokeWidth={1.5} /> : null}
+            <Area type="monotone" dataKey="value" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.24} strokeWidth={2.3} />
+          </AreaChart>
+        </ResponsiveContainer>
+      ) : (
+        <ResponsiveContainer width="100%" height={height}>
+          <LineChart data={points}>
+            <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
+            <XAxis dataKey="label" tick={{ fill: "rgba(214,225,236,0.68)", fontSize: 12 }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fill: "rgba(214,225,236,0.68)", fontSize: 12 }} axisLine={false} tickLine={false} />
+            <SurfaceTooltip />
+            {hasCompare ? <Line type="monotone" dataKey="compare_value" stroke="var(--chart-4)" strokeWidth={1.5} dot={false} /> : null}
+            {hasSecondary ? <Line type="monotone" dataKey="secondary_value" stroke="var(--chart-2)" strokeWidth={1.5} dot={false} /> : null}
+            <Line type="monotone" dataKey="value" stroke="var(--chart-1)" strokeWidth={2.5} dot={false} />
+          </LineChart>
+        </ResponsiveContainer>
+      )}
+    </div>
+  );
+}
+
+function HexHealthGrid({ cells }: { cells?: ObserveHealthCell[] | null }) {
+  const resolvedCells = asArray(cells);
+
+  if (resolvedCells.length === 0) {
+    return (
+      <div className="rounded-[1.2rem] border border-dashed border-border/70 bg-background/50 px-4 py-10 text-sm text-muted-foreground">
+        Health tiles will appear here when the active backend provides extended observe health data.
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+      {resolvedCells.map((cell) => (
+        <Link
+          key={cell.id}
+          href={cell.href ?? "/app"}
+          className={cn(
+            "relative overflow-hidden rounded-[1.2rem] border border-border/70 bg-background/65 p-4 transition hover:border-primary/35 hover:shadow-[0_14px_40px_rgba(0,0,0,0.3)]",
+            "before:absolute before:inset-x-4 before:top-0 before:h-px before:bg-white/10",
+          )}
+          style={{ clipPath: "polygon(18% 0,82% 0,100% 50%,82% 100%,18% 100%,0 50%)" }}
+        >
+          <div className="space-y-2">
+            <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">{cell.kind}</p>
+            <p className="text-sm font-medium text-foreground">{cell.label}</p>
+            <p className="text-lg font-semibold text-foreground">{cell.value}</p>
+            {cell.detail ? <p className="text-xs text-muted-foreground">{cell.detail}</p> : null}
+            <span className={cn("inline-flex rounded-full border px-2 py-0.5 text-[10px] uppercase", valueClass(cell.tone))}>
+              {cell.tone}
+            </span>
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function ActivityFeed({ items, title }: { items: ObserveActivityItem[]; title: string }) {
+  return (
+    <Panel title={title} description="Linked actions, changes, and investigation flow." icon={<Clock3 className="size-4" />}>
+      <div className="grid gap-3">
+        {items.map((item) => (
+          <div key={item.id} className="rounded-[1.1rem] border border-border/70 bg-background/65 p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-medium text-foreground">{item.title}</p>
+                {item.subtitle ? <p className="mt-1 text-xs text-muted-foreground">{item.subtitle}</p> : null}
+              </div>
+              <Badge className={valueClass(item.tone)}>{item.tone}</Badge>
+            </div>
+            {item.detail ? <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.detail}</p> : null}
+            {item.href ? (
+              <Link href={item.href} className="mt-3 inline-flex items-center gap-2 text-xs text-primary">
+                Open related view
+                <ArrowRight className="size-3.5" />
+              </Link>
+            ) : null}
+          </div>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
+function ProblemTable({ problems }: { problems: ObserveProblem[] }) {
+  return (
+    <Panel title="Active problems" description="Severity, affected entity, and investigation shortcuts." icon={<Radar className="size-4" />}>
+      <Table>
+        <TableHeader>
+          <TableRow className="border-border/60">
+            <TableHead>Problem</TableHead>
+            <TableHead>Severity</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Entity</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {problems.map((problem) => (
+            <TableRow key={problem.id} className="border-border/60">
+              <TableCell className="min-w-[220px]">
+                <Link href={`/app/problems/${problem.id}`} className="font-medium text-foreground hover:text-primary">
+                  {problem.title}
+                </Link>
+                <p className="mt-1 text-xs text-muted-foreground">{problem.summary}</p>
+              </TableCell>
+              <TableCell><Badge className={valueClass(problem.severity)}>{problem.severity}</Badge></TableCell>
+              <TableCell><Badge variant="outline">{problem.status}</Badge></TableCell>
+              <TableCell className="text-muted-foreground">{problem.entity_name}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Panel>
+  );
+}
+
+function ServiceTable({ services }: { services: ObserveService[] }) {
+  return (
+    <Panel title="Service inventory" description="Latency, throughput, error rate, and deployment posture." icon={<Server className="size-4" />}>
+      <Table>
+        <TableHeader>
+          <TableRow className="border-border/60">
+            <TableHead>Service</TableHead>
+            <TableHead>Health</TableHead>
+            <TableHead>Latency</TableHead>
+            <TableHead>Throughput</TableHead>
+            <TableHead>Error</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {services.map((service) => (
+            <TableRow key={service.id} className="border-border/60">
+              <TableCell className="min-w-[220px]">
+                <Link href={service.href} className="font-medium text-foreground hover:text-primary">
+                  {service.title}
+                </Link>
+                <p className="mt-1 text-xs text-muted-foreground">{service.category} · {service.provider}</p>
+              </TableCell>
+              <TableCell><Badge className={valueClass(service.health)}>{service.health}</Badge></TableCell>
+              <TableCell className="text-muted-foreground">{formatMetric(service.avg_latency_ms, "ms")}</TableCell>
+              <TableCell className="text-muted-foreground">{formatMetric(service.throughput, "rpm")}</TableCell>
+              <TableCell className="text-muted-foreground">{(service.error_rate * 100).toFixed(1)}%</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Panel>
+  );
+}
+
+function TraceTable({ traces }: { traces: ObserveTrace[] }) {
+  return (
+    <Panel title="Trace explorer" description="Latency-ranked traces linked to waterfall detail." icon={<GitBranch className="size-4" />}>
+      <Table>
+        <TableHeader>
+          <TableRow className="border-border/60">
+            <TableHead>Trace</TableHead>
+            <TableHead>Service</TableHead>
+            <TableHead>Route</TableHead>
+            <TableHead>Latency</TableHead>
+            <TableHead>Spans</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {traces.map((trace) => (
+            <TableRow key={trace.id} className="border-border/60">
+              <TableCell className="min-w-[220px]">
+                <Link href={trace.href} className="font-medium text-foreground hover:text-primary">
+                  {trace.title}
+                </Link>
+              </TableCell>
+              <TableCell className="text-muted-foreground">{trace.service_name}</TableCell>
+              <TableCell className="font-mono text-xs text-muted-foreground">{trace.route}</TableCell>
+              <TableCell className="text-muted-foreground">{formatMetric(trace.latency_ms, "ms")}</TableCell>
+              <TableCell className="text-muted-foreground">{trace.span_count}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Panel>
+  );
+}
+
+function RegionBoard({ regions, title }: { regions?: ObserveRegionStat[] | null; title: string }) {
+  const resolvedRegions = asArray(regions);
+
+  if (resolvedRegions.length === 0) {
+    return (
+      <Panel title={title} description="Regional overlays for traffic, latency, and problem hotspots." icon={<LocateFixed className="size-4" />}>
+        <p className="rounded-[1rem] border border-dashed border-border/70 bg-background/50 px-4 py-8 text-sm text-muted-foreground">
+          Regional overlays will appear here when geo-aware observe data is available.
+        </p>
+      </Panel>
+    );
+  }
+
+  return (
+    <Panel title={title} description="Regional overlays for traffic, latency, and problem hotspots." icon={<LocateFixed className="size-4" />}>
+      <div className="grid gap-3">
+        {resolvedRegions.map((region) => (
+          <Link key={region.id} href={region.href ?? "/app/map"} className="rounded-[1.1rem] border border-border/70 bg-background/65 p-4 transition hover:border-primary/35">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-medium text-foreground">{region.label}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{region.city} · {region.code}</p>
+              </div>
+              <Badge className={valueClass(region.tone)}>{region.problem_count} issues</Badge>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
+              <span>{formatMetric(region.traffic)} traffic</span>
+              <span>{formatMetric(region.sessions)} sessions</span>
+              <span>{formatMetric(region.latency_ms, "ms")} latency</span>
+              <span>{(region.error_rate * 100).toFixed(1)}% error</span>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
+function GraphWorkbench({
+  graph,
+  title,
+  taxonomy,
+}: {
+  graph: { views?: ObserveGraphView[] | null; nodes?: ObserveTopologyNode[] | null; edges?: ObserveTopologyEdge[] | null; focus_node_id?: string | null };
+  title: string;
+  taxonomy?: Array<{ label: string; value: string; detail?: string | null; tone: string }>;
+}) {
+  const views = asArray(graph.views);
+  const initialViewKey = views[0]?.key ?? "system";
+  const [selectedViewKey, setSelectedViewKey] = useState(initialViewKey);
+  const selectedView = useMemo(
+    () => views.find((view) => view.key === selectedViewKey) ?? views[0],
+    [views, selectedViewKey],
+  );
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const resolvedSelectedNodeId =
+    selectedNodeId && selectedView?.nodes.some((node) => node.id === selectedNodeId)
+      ? selectedNodeId
+      : selectedView?.focus_node_id ?? selectedView?.nodes[0]?.id ?? null;
+  const selectedNode =
+    selectedView?.nodes.find((node) => node.id === resolvedSelectedNodeId) ??
+    selectedView?.nodes[0] ??
+    null;
+  const connectedEdges = selectedView?.edges.filter(
+    (edge) => edge.source === selectedNode?.id || edge.target === selectedNode?.id,
+  ) ?? [];
+
+  if (views.length === 0) {
+    return (
+      <Panel title={title} description="Graph data will render here once topology snapshots are available." icon={<Network className="size-4" />}>
+        <p className="rounded-[1rem] border border-dashed border-border/70 bg-background/50 px-4 py-10 text-sm text-muted-foreground">
+          No graph view is available for the current backend response.
+        </p>
+      </Panel>
+    );
+  }
+
+  return (
+    <div className="grid gap-4 2xl:grid-cols-[13rem_minmax(0,1fr)_19rem]">
+      <Panel title={title} description="Entity taxonomy, graph modes, and graph filters." icon={<Network className="size-4" />} className="2xl:h-[42rem]">
+        <div className="grid gap-3">
+          <div className="grid gap-2">
+            {views.map((view) => (
+              <button
+                key={view.key}
+                type="button"
+                onClick={() => setSelectedViewKey(view.key)}
+                className={cn(
+                  "rounded-[1rem] border px-3 py-2 text-left transition",
+                  view.key === selectedViewKey
+                    ? "border-primary/35 bg-primary/10 text-foreground"
+                    : "border-border/70 bg-background/65 text-muted-foreground hover:border-primary/25 hover:text-foreground",
+                )}
+              >
+                <p className="text-sm font-medium">{view.label}</p>
+                {view.description ? <p className="mt-1 text-xs">{view.description}</p> : null}
+              </button>
+            ))}
+          </div>
+          {taxonomy?.length ? (
+            <div className="rounded-[0.35rem] border border-white/6 bg-[#353535] p-0">
+              <div className="border-b border-white/6 px-4 py-3">
+                <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Taxonomy</p>
+              </div>
+              <div className="grid gap-px bg-white/6">
+                {taxonomy.map((item) => (
+                  <div key={item.label} className="bg-[#353535] px-4 py-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-sm text-[#d8dde4]">{item.label}</p>
+                      <span className="text-base font-medium text-foreground">{item.value}</span>
+                    </div>
+                    {item.detail ? <p className="mt-1 text-[11px] text-muted-foreground">{item.detail}</p> : null}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          <div className="rounded-[1rem] border border-border/70 bg-background/65 p-3">
+            <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Filters</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {asArray(selectedView?.filters).map((filter) => (
+                <Badge key={filter} variant="outline">{filter}</Badge>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Panel>
+
+      <Panel title={selectedView?.label ?? title} description={selectedView?.description ?? "Graph canvas"} icon={<Focus className="size-4" />} className="overflow-hidden border-white/6 bg-[#2b2b2b] 2xl:h-[42rem]">
+        <div className="mb-3 flex items-center justify-end gap-2">
+          <button type="button" className="rounded-md border border-white/8 bg-black/20 p-2 text-muted-foreground hover:text-foreground">
+            <Plus className="size-4" />
+          </button>
+          <button type="button" className="rounded-md border border-white/8 bg-black/20 p-2 text-muted-foreground hover:text-foreground">
+            <Minus className="size-4" />
+          </button>
+          <button type="button" className="rounded-md border border-white/8 bg-black/20 p-2 text-muted-foreground hover:text-foreground">
+            <Focus className="size-4" />
+          </button>
+        </div>
+        <div className="relative h-[32rem] overflow-hidden rounded-[0.35rem] border border-white/6 bg-[radial-gradient(circle_at_top_left,rgba(124,158,196,0.12),transparent_20%),radial-gradient(circle_at_85%_15%,rgba(102,174,166,0.10),transparent_18%),linear-gradient(180deg,#171717,#111)]">
+          <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:48px_48px]" />
+          <svg className="absolute inset-0 h-full w-full">
+            {asArray(selectedView?.edges).map((edge) => {
+              const source = asArray(selectedView?.nodes).find((node) => node.id === edge.source);
+              const target = asArray(selectedView?.nodes).find((node) => node.id === edge.target);
+              if (!source || !target) return null;
+              const active = selectedNode ? edge.source === selectedNode.id || edge.target === selectedNode.id : false;
+              return (
+                <g key={edge.id}>
+                  <line
+                    x1={`${source.x}%`}
+                    y1={`${source.y}%`}
+                    x2={`${target.x}%`}
+                    y2={`${target.y}%`}
+                    stroke={active ? "rgba(136,169,204,0.9)" : "rgba(255,255,255,0.14)"}
+                    strokeWidth={active ? Math.max(2, edge.weight * 2.4) : Math.max(1, edge.weight * 1.5)}
+                    strokeLinecap="round"
+                  />
+                </g>
+              );
+            })}
+          </svg>
+          {asArray(selectedView?.nodes).map((node) => {
+            const active = node.id === selectedNode?.id;
+            return (
+              <button
+                key={node.id}
+                type="button"
+                onClick={() => setSelectedNodeId(node.id)}
+                className={cn(
+                  "absolute -translate-x-1/2 -translate-y-1/2 rounded-[1.1rem] border px-3 py-2 text-left shadow-[0_14px_40px_rgba(0,0,0,0.35)] transition",
+                  active
+                    ? "border-primary/50 bg-[#2f3845] text-foreground"
+                    : "border-white/10 bg-[#3a3a3a]/88 text-muted-foreground hover:border-primary/25 hover:text-foreground",
+                )}
+                style={{
+                  left: `${node.x}%`,
+                  top: `${node.y}%`,
+                  minWidth: node.size === "lg" ? 168 : node.size === "md" ? 138 : 112,
+                }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="truncate text-sm font-medium">{node.label}</p>
+                  <span className={cn("rounded-full border px-2 py-0.5 text-[10px] uppercase", valueClass(node.health))}>
+                    {node.health}
+                  </span>
+                </div>
+                <div className="mt-1 flex flex-wrap gap-2">
+                  <Badge variant="outline">{node.kind}</Badge>
+                  {node.tags.slice(0, 1).map((tag) => (
+                    <Badge key={`${node.id}-${tag}`} variant="secondary">{tag}</Badge>
+                  ))}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </Panel>
+
+      <Panel title={selectedNode?.label ?? "Inspector"} description="Selected entity health, metrics, and related relationships." icon={<Layers3 className="size-4" />} className="border-white/6 bg-[#2b2b2b] 2xl:h-[42rem]">
+        {selectedNode ? (
+          <div className="grid gap-4">
+            <div className="rounded-[1rem] border border-border/70 bg-background/65 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-medium text-foreground">{selectedNode.label}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{selectedNode.kind}</p>
+                </div>
+                <Badge className={valueClass(selectedNode.health)}>{selectedNode.health}</Badge>
+              </div>
+            </div>
+            <div className="grid gap-2">
+              {Object.entries(selectedNode.metrics).map(([key, value]) => (
+                <div key={key} className="rounded-xl border border-border/70 bg-background/65 px-3 py-2">
+                  <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">{key.replaceAll("_", " ")}</p>
+                  <p className="mt-1 text-sm font-medium text-foreground">{String(value)}</p>
+                </div>
+              ))}
+            </div>
+            <div className="rounded-[1rem] border border-border/70 bg-background/65 p-3">
+              <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Connected relationships</p>
+              <div className="mt-3 grid gap-2">
+                {connectedEdges.map((edge) => (
+                  <div key={edge.id} className="rounded-xl border border-border/70 bg-black/20 px-3 py-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-xs text-foreground">{edge.relationship}</p>
+                      <Badge className={valueClass(edge.health)}>{edge.health}</Badge>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            {selectedNode.href ? (
+              <Link href={selectedNode.href} className={buttonVariants({ variant: "outline" })}>
+                Open related page
+              </Link>
+            ) : null}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">Select a node to inspect it.</p>
+        )}
+      </Panel>
+    </div>
+  );
+}
+
+function GlobalMapWorkbench({ data }: { data: ObserveMapResponse }) {
+  const modes = asArray(data.modes);
+  const [modeKey, setModeKey] = useState(data.default_mode);
+  const mode = modes.find((item) => item.key === modeKey) ?? modes[0];
+  const secondaryMode = modes.find((item) => item.key !== mode?.key) ?? modes[1] ?? null;
+  const selectedRegion = mode?.regions[0] ?? null;
+
+  if (modes.length === 0) {
+    return (
+      <Panel title="Global activity map" description="Dual-mode world view for user experience and infrastructure footprint." icon={<Globe2 className="size-4" />}>
+        <p className="rounded-[1rem] border border-dashed border-border/70 bg-background/50 px-4 py-10 text-sm text-muted-foreground">
+          Map overlays will appear here when region-aware observe data is available.
+        </p>
+      </Panel>
+    );
+  }
+
+  return (
+    <div className="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <Panel title="Global activity map" description="Dual-mode world view for user experience and infrastructure footprint." icon={<Globe2 className="size-4" />} className="overflow-hidden border-white/6 bg-[#2b2b2b]">
+        <div className="flex flex-wrap gap-2">
+          {modes.map((item) => (
+            <Button
+              key={item.key}
+              variant={item.key === modeKey ? "default" : "outline"}
+              onClick={() => setModeKey(item.key)}
+            >
+              {item.label}
+            </Button>
+          ))}
+        </div>
+        <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_16rem]">
+          <div className="grid gap-4">
+            <div className="grid gap-4 xl:grid-cols-2">
+              <WorldMapTile
+                title={mode?.label ?? "Primary map"}
+                subtitle="Selected mode"
+                regions={mode?.regions}
+                mode={mode?.key === "user" ? "apdex" : "latency"}
+              />
+              <WorldMapTile
+                title={secondaryMode?.label ?? "Secondary map"}
+                subtitle="Comparison mode"
+                regions={secondaryMode?.regions ?? mode?.regions}
+                mode={secondaryMode?.key === "user" ? "apdex" : "latency"}
+              />
+            </div>
+            <RankedBarsTile
+              title="Regional activity"
+              subtitle="Traffic and session density"
+              entries={asArray(mode?.regions).map((region) => ({
+                label: region.label,
+                value: region.sessions || region.traffic,
+                secondary: `${formatMetric(region.sessions || region.traffic)}/min`,
+              }))}
+              tone="blue"
+            />
+          </div>
+          <div className="grid gap-3">
+            {asArray(mode?.summary).map((item) => (
+              <div key={item.label} className="rounded-[1rem] border border-border/70 bg-background/65 px-4 py-3">
+                <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">{item.label}</p>
+                <p className="mt-2 text-lg font-semibold text-foreground">{item.value}</p>
+                {item.detail ? <p className="mt-1 text-xs text-muted-foreground">{item.detail}</p> : null}
+              </div>
+            ))}
+            <div className="rounded-[1rem] border border-border/70 bg-background/65 p-3">
+              <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Legend</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {asArray(data.legend).map((item) => (
+                  <Badge key={item} variant="outline">{item}</Badge>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </Panel>
+
+      <Panel title={selectedRegion?.label ?? "Region"} description="Selected region detail and drill-down links." icon={<Compass className="size-4" />} className="border-white/6 bg-[#2b2b2b]">
+        {selectedRegion ? (
+          <div className="grid gap-3">
+            <div className="rounded-[1rem] border border-border/70 bg-background/65 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-medium text-foreground">{selectedRegion.label}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{selectedRegion.city} · {selectedRegion.code}</p>
+                </div>
+                <Badge className={valueClass(selectedRegion.tone)}>{selectedRegion.tone}</Badge>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-xl border border-border/70 bg-background/65 px-3 py-2">
+                <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Traffic</p>
+                <p className="mt-1 text-sm font-medium text-foreground">{formatMetric(selectedRegion.traffic)}</p>
+              </div>
+              <div className="rounded-xl border border-border/70 bg-background/65 px-3 py-2">
+                <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Latency</p>
+                <p className="mt-1 text-sm font-medium text-foreground">{formatMetric(selectedRegion.latency_ms, "ms")}</p>
+              </div>
+              <div className="rounded-xl border border-border/70 bg-background/65 px-3 py-2">
+                <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Problems</p>
+                <p className="mt-1 text-sm font-medium text-foreground">{selectedRegion.problem_count}</p>
+              </div>
+              <div className="rounded-xl border border-border/70 bg-background/65 px-3 py-2">
+                <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Provider</p>
+                <p className="mt-1 text-sm font-medium text-foreground">{selectedRegion.provider}</p>
+              </div>
+            </div>
+            {selectedRegion.href ? (
+              <Link href={selectedRegion.href} className={buttonVariants({ variant: "outline" })}>
+                Open regional drill-down
+              </Link>
+            ) : null}
+          </div>
+        ) : null}
+      </Panel>
+    </div>
+  );
+}
+
+function InfraGroupsPanel({ groups }: { groups?: ObserveInfraGroup[] | null }) {
+  const resolvedGroups = asArray(groups);
+
+  if (resolvedGroups.length === 0) {
+    return (
+      <Panel title="Infrastructure groups" description="Host, cluster, and workload summaries." icon={<Boxes className="size-4" />}>
+        <p className="rounded-[1rem] border border-dashed border-border/70 bg-background/50 px-4 py-10 text-sm text-muted-foreground">
+          Infrastructure groups will appear here when the active backend provides grouped infra entities.
+        </p>
+      </Panel>
+    );
+  }
+
+  return (
+    <div className="grid gap-4 xl:grid-cols-3">
+      {resolvedGroups.map((group) => (
+        <Panel key={group.key} title={group.title} description="Health, capacity, and zone posture." icon={<Boxes className="size-4" />}>
+          <div className="grid gap-3">
+            {group.items.map((item) => (
+              <div key={item.id} className="rounded-[1rem] border border-border/70 bg-background/65 p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-medium text-foreground">{item.label}</p>
+                  <Badge className={valueClass(item.health)}>{item.health}</Badge>
+                </div>
+                <div className="mt-2 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
+                  <span>{item.kind}</span>
+                  <span>{item.cpu}% cpu</span>
+                  <span>{item.memory}% mem</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Panel>
+      ))}
+    </div>
+  );
+}
+
+function LogsWorkbench({ data }: { data: ObserveLogsResponse }) {
+  const [selectedId, setSelectedId] = useState<string | null>(data.records[0]?.id ?? null);
+  const selectedRecord = data.records.find((record) => record.id === selectedId) ?? data.records[0];
+
+  return (
+    <div className="grid gap-4 2xl:grid-cols-[16rem_minmax(0,1fr)_18rem]">
+      <Panel title="Facets" description={data.query_hint ?? "Scoped log facets and saved filters."} icon={<Search className="size-4" />}>
+        <div className="grid gap-3">
+          {data.saved_filters.length ? (
+            <div className="rounded-[1rem] border border-border/70 bg-background/65 p-3">
+              <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Saved filters</p>
+              <div className="mt-3 grid gap-2">
+                {data.saved_filters.map((filter) => (
+                  <div key={filter.label} className="rounded-xl border border-border/70 bg-black/20 px-3 py-2">
+                    <p className="text-xs font-medium text-foreground">{filter.label}</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">{filter.query}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          {Object.entries(data.facets).map(([facet, values]) => (
+            <div key={facet} className="rounded-[1rem] border border-border/70 bg-background/65 p-3">
+              <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">{facet}</p>
+              <div className="mt-3 grid gap-2">
+                {values.map((value) => (
+                  <div key={`${facet}-${value.label}`} className="flex items-center justify-between rounded-xl border border-border/70 bg-black/20 px-3 py-2">
+                    <span className="text-xs text-foreground">{value.label}</span>
+                    <Badge className={valueClass(value.tone)}>{value.value}</Badge>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </Panel>
+
+      <Panel title="Log records" description="Query results, severity, route, and correlated traces." icon={<DatabaseZap className="size-4" />}>
+        <ScrollArea className="h-[30rem]">
+          <div className="grid gap-3 pr-4">
+            {data.records.map((record) => (
+              <button
+                key={record.id}
+                type="button"
+                onClick={() => setSelectedId(record.id)}
+                className={cn(
+                  "rounded-[1rem] border px-4 py-3 text-left transition",
+                  record.id === selectedRecord?.id
+                    ? "border-primary/35 bg-primary/10"
+                    : "border-border/70 bg-background/65 hover:border-primary/25",
+                )}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-medium text-foreground">{record.message}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{record.route} · {record.service}</p>
+                  </div>
+                  <Badge className={valueClass(record.level)}>{record.level}</Badge>
+                </div>
+                <p className="mt-2 text-[11px] text-muted-foreground">{record.timestamp}</p>
+              </button>
+            ))}
+          </div>
+        </ScrollArea>
+      </Panel>
+
+      <Panel title="Inspector" description="Structured metadata for the selected log record." icon={<Layers3 className="size-4" />}>
+        {selectedRecord ? (
+          <div className="grid gap-3">
+            <div className="rounded-[1rem] border border-border/70 bg-background/65 p-4">
+              <p className="text-sm font-medium text-foreground">{selectedRecord.message}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{selectedRecord.timestamp}</p>
+            </div>
+            <div className="grid gap-2">
+              {Object.entries(selectedRecord.attributes).map(([key, value]) => (
+                <div key={key} className="rounded-xl border border-border/70 bg-background/65 px-3 py-2">
+                  <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">{key}</p>
+                  <p className="mt-1 text-sm text-foreground">{String(value)}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </Panel>
+    </div>
+  );
+}
+
+export function ObserveHomeView({ data }: { data: ObserveHomeResponse }) {
+  return (
+    <div className="space-y-4">
+      <DenseHomeBoard data={data} />
+      <div className="grid gap-4 2xl:grid-cols-[1.15fr_1fr_0.85fr]">
+        <ProblemTable problems={data.problems.slice(0, 6)} />
+        <ServiceTable services={data.services.slice(0, 8)} />
+        <ActivityFeed items={data.activity.slice(0, 6)} title="Investigation timeline" />
+      </div>
+    </div>
+  );
+}
+
+export function ObserveProblemsView({ data }: { data: ObserveProblemsResponse }) {
+  return (
+    <div className="space-y-4">
+      <CloneRouteHeader eyebrow="Observe / Problems" title={data.title} summary={data.summary} />
+      <DenseProblemsBoard data={data} />
+      <div className="grid gap-4 2xl:grid-cols-[1.2fr_0.8fr]">
+        <ProblemTable problems={data.problems} />
+        <div className="space-y-4">
+          <RegionBoard regions={data.regions} title="Regional distribution" />
+          <ActivityFeed items={data.activity} title="Remediation activity" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ObserveProblemDetailView({ data }: { data: ObserveProblemDetailResponse }) {
+  return (
+    <div className="space-y-4">
+      <CloneRouteHeader
+        eyebrow="Observe / Problem"
+        title={data.problem.title}
+        summary={data.summary}
+        actions={<Link href="/app/problems" className={buttonVariants({ variant: "outline" })}>Back to problems</Link>}
+      />
+      <div className="grid gap-4 2xl:grid-cols-[1fr_0.9fr_0.8fr]">
+        <ProblemTable problems={[data.problem]} />
+        <Panel title="Troubleshooting guide" description="Suggested operator sequence." icon={<Compass className="size-4" />}>
+          <div className="grid gap-3">
+            {data.guides.map((guide, index) => (
+              <div key={`${guide}-${index}`} className="rounded-[1rem] border border-border/70 bg-background/65 p-4 text-sm text-muted-foreground">
+                {guide}
+              </div>
+            ))}
+          </div>
+        </Panel>
+        <RegionBoard regions={data.regions} title="Regional impact" />
+      </div>
+      <div className="grid gap-4 2xl:grid-cols-[1fr_1fr_0.9fr]">
+        <ServiceTable services={data.related_services} />
+        <TraceTable traces={data.related_traces} />
+        <ActivityFeed items={data.timeline} title="Problem timeline" />
+      </div>
+    </div>
+  );
+}
+
+export function ObserveServicesView({ data }: { data: ObserveServicesResponse }) {
+  return (
+    <div className="space-y-4">
+      <CloneRouteHeader eyebrow="Observe / Services" title={data.title} summary={data.summary} />
+      <DenseServicesBoard data={data} />
+      <ServiceTable services={data.services} />
+    </div>
+  );
+}
+
+export function ObserveServiceDetailView({ data }: { data: ObserveServiceDetailResponse }) {
+  return (
+    <div className="space-y-4">
+      <CloneRouteHeader
+        eyebrow="Observe / Service"
+        title={data.service.title}
+        summary={data.summary}
+        actions={
+          <>
+            <Link href="/app/services" className={buttonVariants({ variant: "outline" })}>Back</Link>
+            {data.topology_href ? <Link href={data.topology_href} className={buttonVariants({ variant: "outline" })}>Topology</Link> : null}
+          </>
+        }
+      />
+      <div className="grid gap-4 2xl:grid-cols-[1.15fr_0.85fr]">
+        <Panel title={data.charts[0].title} description={data.charts[0].description ?? undefined} icon={<Sparkles className="size-4" />}>
+          <CompactChart chart={data.charts[0]} />
+        </Panel>
+        <Panel title="Dependencies" description="Downstream services and data-plane links." icon={<Network className="size-4" />}>
+          <div className="grid gap-3">
+            {data.dependencies.map((dependency) => (
+              <Link key={dependency.id} href={dependency.href} className="rounded-[1rem] border border-border/70 bg-background/65 p-3 transition hover:border-primary/35">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-medium text-foreground">{dependency.label}</p>
+                  <Badge variant="outline">{dependency.relationship}</Badge>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </Panel>
+      </div>
+      <div className="grid gap-4 2xl:grid-cols-[1fr_1fr_0.9fr]">
+        <TraceTable traces={data.traces} />
+        <ProblemTable problems={data.related_problems} />
+        <ActivityFeed items={data.deployments} title="Deployment markers" />
+      </div>
+    </div>
+  );
+}
+
+export function ObserveTracesView({ data }: { data: ObserveTracesResponse }) {
+  return (
+    <div className="space-y-4">
+      <CloneRouteHeader eyebrow="Observe / Traces" title={data.title} summary={data.summary} />
+      <DenseTracesBoard data={data} />
+      <TraceTable traces={data.traces} />
+    </div>
+  );
+}
+
+export function ObserveTraceDetailView({ data }: { data: ObserveTraceDetailResponse }) {
+  return (
+    <div className="space-y-4">
+      <CloneRouteHeader
+        eyebrow="Observe / Trace"
+        title={data.trace.title}
+        summary={data.summary}
+        actions={
+          <>
+            <Link href="/app/traces" className={buttonVariants({ variant: "outline" })}>Back</Link>
+            {data.process_graph_href ? <Link href={data.process_graph_href} className={buttonVariants({ variant: "outline" })}>Processes</Link> : null}
+          </>
+        }
+      />
+      <div className="grid gap-4 2xl:grid-cols-[1fr_0.9fr]">
+        <Panel title="Waterfall" description="Execution spans ordered by duration and start offset." icon={<GitBranch className="size-4" />}>
+          <div className="grid gap-3">
+            {data.waterfall.map((span) => (
+              <div key={span.id} className="rounded-[1rem] border border-border/70 bg-background/65 p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-medium text-foreground">{span.name}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{span.service}</p>
+                  </div>
+                  <Badge className={valueClass(span.status)}>{span.status}</Badge>
+                </div>
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-black/30">
+                  <div className="h-full rounded-full bg-[var(--chart-1)]" style={{ width: `${Math.min(100, Math.max(8, span.duration_ms / 12))}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </Panel>
+        <Panel title="Related logs" description="Correlated log lines and execution evidence." icon={<DatabaseZap className="size-4" />}>
+          <div className="grid gap-3">
+            {data.related_logs.map((record) => (
+              <div key={record.id} className="rounded-[1rem] border border-border/70 bg-background/65 p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <Badge className={valueClass(record.level)}>{record.level}</Badge>
+                  <p className="text-xs text-muted-foreground">{record.timestamp}</p>
+                </div>
+                <p className="mt-3 text-sm text-foreground">{record.message}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{record.route}</p>
+              </div>
+            ))}
+          </div>
+        </Panel>
+      </div>
+    </div>
+  );
+}
+
+export function ObserveTopologyView({ data }: { data: ObserveTopologyResponse }) {
+  return (
+    <div className="space-y-4">
+      <div className="rounded-[0.45rem] border border-white/6 bg-[#2b2b2b] px-4 py-3 shadow-[0_18px_60px_rgba(0,0,0,0.35)]">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#d3d8de]">
+            <Badge variant="outline">Smartscape topology</Badge>
+            <Badge variant="secondary">Processes</Badge>
+            <Badge variant="secondary">{data.title}</Badge>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            {data.summary.map((metric) => (
+              <span key={metric.label} className="rounded-full border border-white/8 bg-black/20 px-3 py-1.5">
+                {metric.label}: <span className="text-foreground">{metric.value}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+      <GraphWorkbench graph={data.graph} title="Topology workbench" taxonomy={data.taxonomy} />
+    </div>
+  );
+}
+
+export function ObserveProcessesView({ data }: { data: ObserveProcessesResponse }) {
+  return (
+    <div className="space-y-4">
+      <ProcessConnectionsBoard data={data} />
+      <div className="grid gap-4 2xl:grid-cols-[1.15fr_0.85fr]">
+        <Panel title={data.charts[0]?.title ?? "Transfer and latency"} description={data.charts[0]?.description ?? "Transfer volume and latency over the active process set."} icon={<GitBranch className="size-4" />}>
+          <CompactChart chart={data.charts[0] ?? { key: "empty-process-chart", title: "Transfer", variant: "line", points: [] }} />
+        </Panel>
+        <GraphWorkbench graph={data.graph} title="Process graph" />
+      </div>
+    </div>
+  );
+}
+
+export function ObserveInfraView({ data }: { data: ObserveInfraResponse }) {
+  return (
+    <div className="space-y-4">
+      <InfraCloneBoard data={data} />
+      <div className="grid gap-4 2xl:grid-cols-[1.05fr_0.95fr]">
+        <Panel title={data.charts[0]?.title ?? "CPU and memory hotspots"} description={data.charts[0]?.description ?? undefined} icon={<Boxes className="size-4" />}>
+          <CompactChart chart={data.charts[0] ?? { key: "empty-infra-chart", title: "Infra hotspots", variant: "bar", points: [] }} />
+        </Panel>
+        <InfraGroupsPanel groups={data.groups} />
+      </div>
+    </div>
+  );
+}
+
+export function ObserveInfraKubernetesView({ data }: { data: ObserveInfraKubernetesResponse }) {
+  return (
+    <div className="space-y-4">
+      <div className="rounded-[0.45rem] border border-white/6 bg-[#2b2b2b] p-4 shadow-[0_18px_60px_rgba(0,0,0,0.35)]">
+        <div className="grid gap-4 xl:grid-cols-[0.92fr_0.92fr_1.16fr]">
+          <CloneWideTile
+            title="Cluster summary"
+            subtitle={data.summary[0]?.detail ?? "Observed Kubernetes estate"}
+            stats={asArray(data.summary).slice(0, 3).map((metric) => ({
+              value: metric.value,
+              label: metric.label,
+            }))}
+          />
+          <div className="grid gap-3">
+            {asArray(data.charts).slice(0, 2).map((chart) => (
+              <Panel key={chart.key} title={chart.title} description={chart.description ?? undefined} icon={<Boxes className="size-4" />}>
+                <CompactChart chart={chart} height={180} />
+              </Panel>
+            ))}
+          </div>
+          <Panel title="Top workloads" description="Cluster pressure and restarts." icon={<Server className="size-4" />}>
+            <div className="grid gap-3">
+              {asArray(data.workloads).map((workload) => (
+                <div key={String(workload.id)} className="rounded-[0.85rem] border border-border/70 bg-background/65 p-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-sm font-medium text-foreground">{String(workload.label)}</p>
+                    <Badge className={valueClass(String(workload.health))}>{String(workload.health)}</Badge>
+                  </div>
+                  <div className="mt-2 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
+                    <span>{String(workload.namespace)}</span>
+                    <span>{String(workload.pod_count)} pods</span>
+                    <span>{String(workload.restarts)} restarts</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Panel>
+        </div>
+      </div>
+      <Panel title="Quota table" description="Namespace quota posture for CPU and memory." icon={<DatabaseZap className="size-4" />}>
+        <Table>
+          <TableHeader>
+            <TableRow className="border-border/60">
+              <TableHead>Namespace</TableHead>
+              <TableHead>Resource</TableHead>
+              <TableHead>Used</TableHead>
+              <TableHead>Limit</TableHead>
+              <TableHead>Utilization</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {asArray(data.quotas).map((row) => (
+              <TableRow key={`${row.namespace}-${row.resource}`} className="border-border/60">
+                <TableCell>{row.namespace}</TableCell>
+                <TableCell>{row.resource}</TableCell>
+                <TableCell>{row.used} {row.unit}</TableCell>
+                <TableCell>{row.limit} {row.unit}</TableCell>
+                <TableCell>{Math.round(row.utilization * 100)}%</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Panel>
+    </div>
+  );
+}
+
+export function ObserveInfraCloudView({ data }: { data: ObserveInfraCloudResponse }) {
+  return (
+    <div className="space-y-4">
+      <div className="rounded-[0.45rem] border border-white/6 bg-[#2b2b2b] p-4 shadow-[0_18px_60px_rgba(0,0,0,0.35)]">
+        <div className="grid gap-4 xl:grid-cols-[0.95fr_0.95fr_1.1fr]">
+          <CloneWideTile
+            title="AWS overview"
+            subtitle="Accounts, regions, and service footprint"
+            stats={asArray(data.summary).slice(0, 3).map((metric) => ({
+              value: metric.value,
+              label: metric.label,
+            }))}
+          />
+          <div className="grid gap-3">
+            {asArray(data.charts).slice(0, 2).map((chart) => (
+              <Panel key={chart.key} title={chart.title} description={chart.description ?? undefined} icon={<Globe2 className="size-4" />}>
+                <CompactChart chart={chart} height={180} />
+              </Panel>
+            ))}
+          </div>
+          <RegionBoard regions={data.regions} title="Regional cloud posture" />
+        </div>
+      </div>
+      <Panel title="Cloud accounts" description="Account, region, instance count, and spend posture." icon={<Globe2 className="size-4" />}>
+        <Table>
+          <TableHeader>
+            <TableRow className="border-border/60">
+              <TableHead>Account</TableHead>
+              <TableHead>Region</TableHead>
+              <TableHead>Instances</TableHead>
+              <TableHead>Spend</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {asArray(data.accounts).map((account) => (
+              <TableRow key={account.id} className="border-border/60">
+                <TableCell className="font-medium text-foreground">{account.label}</TableCell>
+                <TableCell>{account.region}</TableCell>
+                <TableCell>{account.instances}</TableCell>
+                <TableCell>{formatMetric(account.cost_window_usd, "USD")}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Panel>
+    </div>
+  );
+}
+
+export function ObserveLogsView({ data }: { data: ObserveLogsResponse }) {
+  return (
+    <div className="space-y-4">
+      <CloneRouteHeader eyebrow="Observe / Logs" title={data.title} summary={data.summary} />
+      <DenseLogsBoard data={data} />
+      <LogsWorkbench data={data} />
+    </div>
+  );
+}
+
+export function ObserveMapView({ data }: { data: ObserveMapResponse }) {
+  return (
+    <div className="space-y-4">
+      <CloneRouteHeader eyebrow="Observe / Global map" title={data.title} summary={data.summary} />
+      <GlobalMapWorkbench data={data} />
+    </div>
+  );
+}
+
+function DashboardsLandingClone({ data }: { data: ObserveDashboardsResponse }) {
+  const router = useRouter();
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [pending, setPending] = useState(false);
+
+  async function handleCreate(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPending(true);
+    const response = await csrfFetch("/api/app/observe/dashboards", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, description }),
+    });
+    setPending(false);
+
+    if (!response.ok) {
+      return;
+    }
+
+    const payload = (await response.json()) as ObserveDashboardDetailResponse;
+    setTitle("");
+    setDescription("");
+    startTransition(() => {
+      router.push(`/app/dashboards/${payload.dashboard.id}`);
+    });
+  }
+
+  return (
+    <div className="space-y-4">
+      <CloneRouteHeader
+        eyebrow="Observe / Dashboards"
+        title={data.title}
+        summary={data.summary}
+        actions={<Link href="/app/notebooks" className={buttonVariants({ variant: "outline" })}>Open notebooks</Link>}
+      />
+      <div className="rounded-[0.45rem] border border-white/6 bg-[#2b2b2b] p-4 shadow-[0_18px_60px_rgba(0,0,0,0.35)]">
+        <div className="grid gap-4 xl:grid-cols-[0.78fr_1.22fr_0.72fr]">
+          <Panel
+            title="Create dashboard"
+            description="Persist a new board shell, then pin widgets from the shared observability library."
+            icon={<LayoutGrid className="size-4" />}
+          >
+            <form className="grid gap-3" onSubmit={handleCreate}>
+              <label className="grid gap-1.5 text-[12px] text-[#c8cdd3]">
+                <span>Title</span>
+                <Input
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  className="rounded-[0.35rem] border-white/8 bg-black/20"
+                />
+              </label>
+              <label className="grid gap-1.5 text-[12px] text-[#c8cdd3]">
+                <span>Description</span>
+                <Textarea
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                  className="min-h-24 rounded-[0.35rem] border-white/8 bg-black/20"
+                />
+              </label>
+              <Button type="submit" disabled={pending || !title.trim()} className="rounded-[0.35rem]">
+                <Plus className="size-4" />
+                Create dashboard
+              </Button>
+              {pending ? <PortalInlinePending label="Creating dashboard." /> : null}
+            </form>
+          </Panel>
+
+          <Panel
+            title="Saved dashboards"
+            description="Pinned operator boards, investigation boards, and comparison boards."
+            icon={<Layers3 className="size-4" />}
+          >
+            <div className="grid gap-3 md:grid-cols-2">
+              {asArray(data.dashboards).map((dashboard) => (
+                <div
+                  key={dashboard.id}
+                  className="rounded-[0.45rem] border border-white/8 bg-black/20 p-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-medium text-[#eef1f3]">{dashboard.title}</p>
+                      {dashboard.description ? (
+                        <p className="mt-1 text-xs leading-5 text-[#c7ccd2]">{dashboard.description}</p>
+                      ) : null}
+                    </div>
+                    {dashboard.is_default ? <Badge variant="secondary">default</Badge> : null}
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {asArray(dashboard.tags).slice(0, 3).map((tag) => (
+                      <Badge key={`${dashboard.id}-${tag}`} variant="outline">{tag}</Badge>
+                    ))}
+                  </div>
+                  <div className="mt-4 flex items-center justify-between text-[11px] text-muted-foreground">
+                    <span>{dashboard.widget_count} widgets</span>
+                    <span>{dashboard.updated_at}</span>
+                  </div>
+                  <Link
+                    href={dashboard.href}
+                    className={cn(buttonVariants({ variant: "outline" }), "mt-4 w-full")}
+                  >
+                    Open dashboard
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </Panel>
+
+          <Panel
+            title="Widget library"
+            description="Reusable sources that can be pinned into saved boards."
+            icon={<CopyPlus className="size-4" />}
+          >
+            <div className="grid gap-2">
+              {asArray(data.widget_library).slice(0, 8).map((item) => (
+                <div key={item.key} className="rounded-[0.4rem] border border-white/8 bg-black/20 px-3 py-2.5">
+                  <p className="text-sm text-[#eef1f3]">{item.title}</p>
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    {item.source_app} · {item.visualization}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </Panel>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function NotebookSectionClone({ section }: { section: Record<string, unknown> }) {
+  const title = typeof section.title === "string" ? section.title : "Notebook section";
+  const type = typeof section.type === "string" ? section.type : "text";
+  const body = typeof section.body === "string" ? section.body : null;
+  const items = Array.isArray(section.items) ? section.items : [];
+  const query = section.query;
+
+  return (
+    <Panel title={title} description={type} icon={<BookOpenText className="size-4" />}>
+      {body ? <p className="text-sm leading-7 text-[#c7ccd2]">{body}</p> : null}
+      {items.length ? (
+        <div className="grid gap-2">
+          {items.map((item, index) => (
+            <div key={`${title}-${index}`} className="rounded-[0.4rem] border border-white/8 bg-black/20 px-3 py-2.5 text-sm text-[#d9dde2]">
+              {String(item)}
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {query ? (
+        <pre className="overflow-x-auto rounded-[0.4rem] border border-white/8 bg-black/20 p-3 text-xs text-[#d9dde2]">
+          {JSON.stringify(query, null, 2)}
+        </pre>
+      ) : null}
+    </Panel>
+  );
+}
+
+export function ObserveDashboardsView({ data }: { data: ObserveDashboardsResponse }) {
+  return <DashboardsLandingClone data={data} />;
+}
+
+export function ObserveDashboardDetailView({ data }: { data: ObserveDashboardDetailResponse }) {
+  return (
+    <div className="space-y-4">
+      <CloneRouteHeader
+        eyebrow="Observe / Dashboards"
+        title={data.dashboard.title}
+        summary={[
+          { label: "Widgets", value: String(data.widgets.length), detail: "Current canvas inventory" },
+          { label: "Library", value: String(data.widget_library.length), detail: "Pin targets available" },
+          { label: "Variables", value: String(Object.keys(data.variables).length), detail: "Saved variable keys" },
+          { label: "Filters", value: String(Object.keys(data.saved_filters).length), detail: "Persisted filters" },
+        ]}
+      />
+      <div className="[&>div>div:first-child]:hidden">
+        <LegacyObserveDashboardDetailView data={data} />
+      </div>
+    </div>
+  );
+}
+
+export function ObserveNotebooksView({ data }: { data: ObserveNotebooksResponse }) {
+  return (
+    <div className="space-y-4">
+      <CloneRouteHeader eyebrow="Observe / Notebooks" title={data.title} summary={data.summary} />
+      <div className="rounded-[0.45rem] border border-white/6 bg-[#2b2b2b] p-4 shadow-[0_18px_60px_rgba(0,0,0,0.35)]">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {asArray(data.notebooks).map((notebook) => (
+            <div key={notebook.id} className="rounded-[0.45rem] border border-white/8 bg-black/20 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-medium text-[#eef1f3]">{notebook.title}</p>
+                  {notebook.summary ? (
+                    <p className="mt-1 text-xs leading-5 text-[#c7ccd2]">{notebook.summary}</p>
+                  ) : null}
+                </div>
+                <Badge variant="outline">read only</Badge>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {asArray(notebook.tags).map((tag) => (
+                  <Badge key={`${notebook.id}-${tag}`} variant="outline">{tag}</Badge>
+                ))}
+              </div>
+              <div className="mt-4 flex items-center justify-between text-[11px] text-muted-foreground">
+                <span>{notebook.updated_at}</span>
+                <Link href={notebook.href} className="text-[#cfe0f5] hover:text-white">
+                  Open
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ObserveNotebookDetailView({ data }: { data: ObserveNotebookDetailResponse }) {
+  return (
+    <div className="space-y-4">
+      <CloneRouteHeader
+        eyebrow="Observe / Notebook detail"
+        title={data.notebook.title}
+        summary={[
+          { label: "Sections", value: String(asArray(data.notebook.sections).length), detail: "Rendered blocks" },
+          { label: "Tags", value: String(asArray(data.notebook.tags).length), detail: "Notebook classification" },
+          { label: "Updated", value: data.notebook.updated_at, detail: "Latest snapshot" },
+          { label: "Mode", value: "Read only", detail: "Editing deferred" },
+        ]}
+        actions={<Link href="/app/notebooks" className={buttonVariants({ variant: "outline" })}>Back to notebooks</Link>}
+      />
+      {data.notebook.summary ? (
+        <Panel title="Summary" description="Notebook briefing" icon={<BookOpenText className="size-4" />}>
+          <p className="text-sm leading-7 text-[#c7ccd2]">{data.notebook.summary}</p>
+        </Panel>
+      ) : null}
+      <div className="grid gap-4">
+        {asArray(data.notebook.sections).map((section, index) => (
+          <NotebookSectionClone key={`${data.notebook.id}-${index}`} section={section} />
+        ))}
+      </div>
+    </div>
+  );
+}

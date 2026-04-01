@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { ObservabilityRouteContent } from "@/components/app/observe-route-content";
 
 export default function PortalIndexPage() {
-  redirect("/app/overview");
+  return <ObservabilityRouteContent />;
 }

@@ -57,6 +57,21 @@ export interface RequestContext {
   workspaceId?: string;
   projectId?: string;
   environmentId?: string;
+  region?: string;
+  countryCode?: string;
+  city?: string;
+  latitude?: number;
+  longitude?: number;
+  providerRegion?: string;
+  entityType?: string;
+  entityId?: string;
+  parentEntityId?: string;
+  serviceName?: string;
+  processName?: string;
+  hostName?: string;
+  clusterName?: string;
+  route?: string;
+  topologyTags?: string[];
 }
 
 export interface BaseClientConfig extends ClientScope {
@@ -81,6 +96,7 @@ export interface WebClientConfig extends BaseClientConfig {
   respectDoNotTrack?: boolean;
   persistQueue?: boolean;
   storageKey?: string;
+  defaultGeoContext?: Partial<RequestContext>;
 }
 
 export interface NodeClientConfig extends BaseClientConfig {
@@ -89,6 +105,7 @@ export interface NodeClientConfig extends BaseClientConfig {
   defaultHeaders?: Record<string, string>;
   maxBatchBytes?: number;
   enableProcessLifecycleFlush?: boolean;
+  defaultEntityContext?: Partial<RequestContext>;
 }
 
 export interface TelemetryEventOptions extends Partial<RequestContext> {
@@ -198,6 +215,8 @@ export interface WebRoutePerformanceInput extends Partial<RequestContext> {
   route: string;
   latencyMs: number;
   navigationType?: string;
+  apdexScore?: number;
+  activeUsers?: number;
   metadata?: JsonObject;
   occurredAt?: Date | string;
 }
@@ -236,6 +255,8 @@ export interface ServiceHealthInput extends Partial<RequestContext> {
   latencyMs?: number;
   dependencyName?: string;
   errorRate?: number;
+  region?: string;
+  processName?: string;
   metadata?: JsonObject;
   occurredAt?: Date | string;
 }
@@ -254,6 +275,16 @@ export interface IncidentMarkerInput extends Partial<RequestContext> {
   severity: RiskLevel;
   title: string;
   status: "opened" | "monitoring" | "resolved";
+  metadata?: JsonObject;
+  occurredAt?: Date | string;
+}
+
+export interface GraphEdgeInput extends Partial<RequestContext> {
+  sourceEntityId: string;
+  targetEntityId: string;
+  relationship: string;
+  direction?: "directed" | "bidirectional";
+  weight?: number;
   metadata?: JsonObject;
   occurredAt?: Date | string;
 }

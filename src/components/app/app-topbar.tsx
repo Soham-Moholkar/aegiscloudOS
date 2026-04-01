@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Bell, Command, RefreshCcw, Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import type { PortalContextDocument } from "@/lib/portal-types";
-import { appNavigation } from "@/lib/app-navigation";
+import { appNavigation, primaryAppNavigation } from "@/lib/app-navigation";
 import { LogoutButton } from "@/components/app/logout-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,7 +39,7 @@ function ToolbarCluster({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-2 rounded-2xl border border-border/60 bg-[#05090d]/78 px-3 py-2.5 backdrop-blur",
+        "flex flex-wrap items-center gap-1.5 rounded-[0.45rem] border border-white/6 bg-[#111111]/88 px-2.5 py-2 backdrop-blur",
         className,
       )}
     >
@@ -131,20 +132,20 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
     } else {
       next.delete("q");
     }
-    router.push(`/app/audit?${next.toString()}`);
+    router.push(`/app/logs?${next.toString()}`);
   }
 
   return (
-    <div className="sticky top-0 z-30 border-b border-border/60 bg-[#02060b]/82 px-3 py-3 backdrop-blur-xl md:px-4 xl:px-5">
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+    <div className="sticky top-0 z-30 border-b border-white/6 bg-[#090909]/94 px-2 py-2.5 backdrop-blur-xl md:px-3 xl:px-4">
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
           <ToolbarCluster className="xl:flex-1">
             <div className="flex items-center gap-2">
-              <label className="text-[10px] uppercase tracking-[0.26em] text-muted-foreground/80">
+              <label className="text-[9px] uppercase tracking-[0.22em] text-white/45">
                 Workspace
               </label>
             <select
-              className="rounded-lg border border-border/60 bg-background/70 px-2.5 py-2 text-sm text-foreground"
+              className="rounded-[0.35rem] border border-white/8 bg-black/20 px-2 py-1.5 text-[12px] text-foreground"
               value={currentWorkspaceId}
               onChange={(event) => {
                 const selectedWorkspace = workspaceOptions.find((item) => item.workspace_id === event.target.value);
@@ -162,11 +163,11 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
             </div>
 
             <div className="flex items-center gap-2">
-              <label className="text-[10px] uppercase tracking-[0.26em] text-muted-foreground/80">
+              <label className="text-[9px] uppercase tracking-[0.22em] text-white/45">
                 Project
               </label>
             <select
-              className="rounded-lg border border-border/60 bg-background/70 px-2.5 py-2 text-sm text-foreground"
+              className="rounded-[0.35rem] border border-white/8 bg-black/20 px-2 py-1.5 text-[12px] text-foreground"
               value={currentProjectId}
               onChange={(event) => {
                 updateParam("project_id", event.target.value);
@@ -185,11 +186,11 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
             </div>
 
             <div className="flex items-center gap-2">
-              <label className="text-[10px] uppercase tracking-[0.26em] text-muted-foreground/80">
+              <label className="text-[9px] uppercase tracking-[0.22em] text-white/45">
                 Environment
               </label>
             <select
-              className="rounded-lg border border-border/60 bg-background/70 px-2.5 py-2 text-sm text-foreground"
+              className="rounded-[0.35rem] border border-white/8 bg-black/20 px-2 py-1.5 text-[12px] text-foreground"
               value={currentEnvironmentId}
               onChange={(event) => updateParam("environment_id", event.target.value)}
             >
@@ -202,11 +203,11 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
             </div>
 
             <div className="flex items-center gap-2">
-              <label className="text-[10px] uppercase tracking-[0.26em] text-muted-foreground/80">
+              <label className="text-[9px] uppercase tracking-[0.22em] text-white/45">
                 Range
               </label>
             <select
-              className="rounded-lg border border-border/60 bg-background/70 px-2.5 py-2 text-sm text-foreground"
+              className="rounded-[0.35rem] border border-white/8 bg-black/20 px-2 py-1.5 text-[12px] text-foreground"
               value={params.get("range") ?? "7d"}
               onChange={(event) => updateParam("range", event.target.value)}
             >
@@ -216,7 +217,7 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
             </select>
             </div>
 
-            <label className="flex items-center gap-2 rounded-lg border border-border/60 bg-background/70 px-3 py-2 text-sm text-foreground">
+            <label className="flex items-center gap-2 rounded-[0.35rem] border border-white/8 bg-black/20 px-2.5 py-1.5 text-[12px] text-foreground">
               <input
                 type="checkbox"
                 checked={params.get("compare") === "1"}
@@ -225,7 +226,7 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
               Compare
             </label>
 
-            <label className="flex items-center gap-2 rounded-lg border border-border/60 bg-background/70 px-3 py-2 text-sm text-foreground">
+            <label className="flex items-center gap-2 rounded-[0.35rem] border border-white/8 bg-black/20 px-2.5 py-1.5 text-[12px] text-foreground">
               <input
                 type="checkbox"
                 checked={liveMode}
@@ -234,7 +235,7 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
               Live
             </label>
             {liveMode ? (
-              <div className="rounded-lg border border-border/60 bg-background/70 px-3 py-2 text-xs text-muted-foreground">
+              <div className="rounded-[0.35rem] border border-white/8 bg-black/20 px-2.5 py-1.5 text-[11px] text-muted-foreground">
                 <span className="font-medium text-foreground">
                   {displayedLiveStatus === "streaming"
                     ? "Streaming"
@@ -247,17 +248,17 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
             ) : null}
           </ToolbarCluster>
 
-          <div className="hidden rounded-2xl border border-border/60 bg-[#05090d]/78 px-4 py-2.5 text-left backdrop-blur xl:block">
-            <p className="text-[10px] uppercase tracking-[0.26em] text-muted-foreground/80">
+          <div className="hidden rounded-[0.45rem] border border-white/6 bg-[#111111]/88 px-3 py-2 text-left backdrop-blur xl:block">
+            <p className="text-[9px] uppercase tracking-[0.22em] text-white/45">
               {context.user.role_label}
             </p>
-            <p className="mt-1 text-sm font-medium text-foreground">{context.user.name}</p>
+            <p className="mt-1 text-[12px] font-medium text-foreground">{context.user.name}</p>
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
           <ToolbarCluster className="min-w-0 xl:flex-1">
-            <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-border/60 bg-background/70 px-3 py-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2 rounded-[0.35rem] border border-white/8 bg-black/20 px-3 py-1.5">
             <Search className="size-4 text-muted-foreground" />
             <input
               value={search}
@@ -267,16 +268,16 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
                   submitGlobalSearch();
                 }
               }}
-              className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+              className="w-full bg-transparent text-[12px] text-foreground outline-none placeholder:text-muted-foreground"
               placeholder="Search activity, incidents, or changes"
             />
             </div>
 
-            <Button variant="outline" onClick={submitGlobalSearch}>
+            <Button variant="outline" className="rounded-[0.35rem]" onClick={submitGlobalSearch}>
               Search
             </Button>
 
-            <Button variant="outline" onClick={() => setCommandOpen(true)}>
+            <Button variant="outline" className="rounded-[0.35rem]" onClick={() => setCommandOpen(true)}>
               <Command className="size-4" />
               Command
             </Button>
@@ -284,15 +285,15 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
 
           <ToolbarCluster className="xl:justify-end">
             <Dialog>
-              <DialogTrigger render={<Button variant="outline"><Bell className="size-4" />Notifications</Button>} />
-              <DialogContent className="max-w-lg border-border/70 bg-surface text-foreground">
+              <DialogTrigger render={<Button variant="outline" className="rounded-[0.35rem]"><Bell className="size-4" />Notifications</Button>} />
+              <DialogContent className="max-w-lg border-white/8 bg-[#111111] text-foreground">
                 <DialogHeader>
                   <DialogTitle>Notifications center</DialogTitle>
                   <DialogDescription>Unread communication, approval backlog, and system notices.</DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-3">
                   {context.notifications.map((notification) => (
-                    <div key={notification.id} className="rounded-2xl border border-border/70 bg-background/60 p-4">
+                    <div key={notification.id} className="rounded-[0.45rem] border border-white/8 bg-black/20 p-4">
                       <p className="text-sm font-medium text-foreground">{notification.title}</p>
                       <p className="mt-1 text-xs leading-5 text-muted-foreground">{notification.detail}</p>
                     </div>
@@ -301,13 +302,39 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
               </DialogContent>
             </Dialog>
 
-            <Button variant="outline" onClick={() => router.refresh()}>
+            <Button variant="outline" className="rounded-[0.35rem]" onClick={() => router.refresh()}>
               <RefreshCcw className="size-4" />
               Refresh
             </Button>
 
             <LogoutButton />
           </ToolbarCluster>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <p className="mr-1 text-[9px] uppercase tracking-[0.22em] text-white/45">
+            Investigate
+          </p>
+          {primaryAppNavigation
+            .filter((item) =>
+              ["/app/problems", "/app/services", "/app/topology", "/app/processes", "/app/map"].includes(item.href),
+            )
+            .map((item) => {
+            const active =
+              pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "rounded-[0.35rem] border border-white/8 bg-black/20 px-2.5 py-1.5 text-[11px] text-muted-foreground transition hover:border-[#87a7cd]/30 hover:text-foreground",
+                  active && "border-[#87a7cd]/25 bg-[#87a7cd]/10 text-[#cfe0f5]",
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </div>
       </div>
 
