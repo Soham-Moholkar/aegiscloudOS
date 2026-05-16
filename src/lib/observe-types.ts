@@ -461,6 +461,14 @@ export interface ObserveMapResponse {
   modes: ObserveMapMode[];
 }
 
+export interface ObserveMapRegionDetailResponse {
+  title: string;
+  mode: string;
+  region: ObserveRegionStat;
+  peers: ObserveRegionStat[];
+  summary: ObserveMetric[];
+}
+
 export interface ObserveDashboardsResponse {
   title: string;
   summary: ObserveMetric[];

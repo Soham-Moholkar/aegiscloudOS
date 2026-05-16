@@ -8,7 +8,7 @@ from services.auth.models import ApiKey, ApiKeyKind
 from services.telemetry.service import fetch_project_events
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_db, require_api_key
+from app.api.dependencies import assert_api_key_context_access, get_db, require_api_key
 from app.api.schemas import DashboardEventResponse, DashboardOverviewResponse
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
@@ -20,6 +20,11 @@ def get_dashboard_overview(
     db: Session = Depends(get_db),
     api_key: ApiKey = Depends(require_api_key(ApiKeyKind.SECRET)),
 ) -> DashboardOverviewResponse:
+    assert_api_key_context_access(
+        api_key,
+        project_id=project_id,
+        required_scope="metrics:read",
+    )
     overview = build_dashboard_overview(db, project_id=project_id)
     return DashboardOverviewResponse(
         project_id=overview.project_id,
@@ -38,6 +43,11 @@ def list_dashboard_events(
     db: Session = Depends(get_db),
     api_key: ApiKey = Depends(require_api_key(ApiKeyKind.SECRET)),
 ) -> list[DashboardEventResponse]:
+    assert_api_key_context_access(
+        api_key,
+        project_id=project_id,
+        required_scope="metrics:read",
+    )
     events = fetch_project_events(db, project_id=project_id, limit=limit)
     return [
         DashboardEventResponse(

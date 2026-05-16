@@ -148,7 +148,7 @@ $apiCommand = "& { " +
   '$env:AEGISCLOUD_PORTAL_DEMO_MODE=''true''; ' +
   '$env:AEGISCLOUD_ENABLE_DEMO_SEEDING=''true''; ' +
   '$env:AEGISCLOUD_AUTO_CREATE_TABLES=''true''; ' +
-  "& '$pythonCommand' -m uvicorn app.main:app --app-dir apps/api --host 127.0.0.1 --port $apiPort " +
+  "& '$pythonCommand' -m uvicorn app.main:app --app-dir apps/api --host 127.0.0.1 --port $apiPort --reload --reload-dir apps/api --reload-dir services " +
   "}"
 
 $webCommand = "& { " +
@@ -193,10 +193,13 @@ if (-not (Wait-HttpReady -Url "http://127.0.0.1:$webPort/login" -TimeoutSeconds 
 $apiListenerPid = Get-ListeningProcessId -Port $apiPort
 $webListenerPid = Get-ListeningProcessId -Port $webPort
 
+$resolvedWebPid = if ($null -ne $webListenerPid) { $webListenerPid } else { $webProcess.Id }
+$resolvedApiPid = if ($null -ne $apiListenerPid) { $apiListenerPid } else { $apiProcess.Id }
+
 $runtime = [ordered]@{
   started_at = (Get-Date).ToString("o")
   frontend = [ordered]@{
-    pid = $webListenerPid ?? $webProcess.Id
+    pid = $resolvedWebPid
     launcher_pid = $webProcess.Id
     port = $webPort
     url = "http://127.0.0.1:$webPort"
@@ -206,7 +209,7 @@ $runtime = [ordered]@{
     err = $webErr
   }
   backend = [ordered]@{
-    pid = $apiListenerPid ?? $apiProcess.Id
+    pid = $resolvedApiPid
     launcher_pid = $apiProcess.Id
     port = $apiPort
     url = "http://127.0.0.1:$apiPort"

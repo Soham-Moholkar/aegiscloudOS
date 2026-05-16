@@ -1,0 +1,521 @@
+{
+  "snapshot_date": "2026-04-10",
+  "snapshot_file_count": 4745,
+  "text_file_count": 4733,
+  "binary_file_count": 12,
+  "total_text_lines": 799683,
+  "total_nonblank_lines": 749050,
+  "estimated_source_code_lines": 651959,
+  "total_text_characters": 29796099,
+  "repo_unique_text_characters": 2042,
+  "total_binary_bytes": 2889591,
+  "token_estimate_cl100k": 8558969,
+  "token_estimate_o200k": 8352527,
+  "token_estimate_avg": 8455748,
+  "category_counts": {
+    "documentation": 48,
+    "source-module": 35,
+    "configuration": 33,
+    "text-file": 21,
+    "build-artifact": 40,
+    "migration": 8,
+    "fastapi-api-module": 4,
+    "fastapi-router": 15,
+    "fastapi-core-module": 4,
+    "database-module": 3,
+    "test": 20,
+    "binary-asset": 12,
+    "vendored-dependency": 4332,
+    "backend-service-module": 54,
+    "next-page": 17,
+    "next-api-route": 17,
+    "next-layout": 2,
+    "frontend-app-component": 15,
+    "frontend-component": 17,
+    "frontend-ui-component": 22,
+    "content-module": 12,
+    "frontend-library": 14
+  },
+  "top_level_rollups": {
+    "(root)": {
+      "files": 26,
+      "text_files": 26,
+      "binary_files": 0,
+      "lines": 10518,
+      "nonblank_lines": 8648,
+      "code_lines_est": 353,
+      "chars": 469721,
+      "tokens_est_avg": 157249
+    },
+    ".agents": {
+      "files": 3,
+      "text_files": 3,
+      "binary_files": 0,
+      "lines": 1430,
+      "nonblank_lines": 1289,
+      "code_lines_est": 1263,
+      "chars": 53627,
+      "tokens_est_avg": 12173
+    },
+    ".repo-intel": {
+      "files": 4,
+      "text_files": 4,
+      "binary_files": 0,
+      "lines": 7699,
+      "nonblank_lines": 7689,
+      "code_lines_est": 7624,
+      "chars": 273709,
+      "tokens_est_avg": 69404
+    },
+    ".runtime": {
+      "files": 1,
+      "text_files": 1,
+      "binary_files": 0,
+      "lines": 33,
+      "nonblank_lines": 33,
+      "code_lines_est": 33,
+      "chars": 1681,
+      "tokens_est_avg": 447
+    },
+    "apps": {
+      "files": 70,
+      "text_files": 70,
+      "binary_files": 0,
+      "lines": 10543,
+      "nonblank_lines": 9520,
+      "code_lines_est": 9461,
+      "chars": 372104,
+      "tokens_est_avg": 83204
+    },
+    "dashBoardInspoImages": {
+      "files": 11,
+      "text_files": 0,
+      "binary_files": 11,
+      "lines": 0,
+      "nonblank_lines": 0,
+      "code_lines_est": 0,
+      "chars": 0,
+      "tokens_est_avg": 0
+    },
+    "demo": {
+      "files": 8,
+      "text_files": 8,
+      "binary_files": 0,
+      "lines": 1513,
+      "nonblank_lines": 1362,
+      "code_lines_est": 1290,
+      "chars": 52692,
+      "tokens_est_avg": 12240
+    },
+    "design": {
+      "files": 3,
+      "text_files": 3,
+      "binary_files": 0,
+      "lines": 165,
+      "nonblank_lines": 144,
+      "code_lines_est": 0,
+      "chars": 9464,
+      "tokens_est_avg": 2003
+    },
+    "docs": {
+      "files": 16,
+      "text_files": 16,
+      "binary_files": 0,
+      "lines": 2526,
+      "nonblank_lines": 2026,
+      "code_lines_est": 0,
+      "chars": 95450,
+      "tokens_est_avg": 23984
+    },
+    "packages": {
+      "files": 4413,
+      "text_files": 4413,
+      "binary_files": 0,
+      "lines": 727459,
+      "nonblank_lines": 682573,
+      "code_lines_est": 596184,
+      "chars": 26458013,
+      "tokens_est_avg": 7311422
+    },
+    "public": {
+      "files": 5,
+      "text_files": 5,
+      "binary_files": 0,
+      "lines": 5,
+      "nonblank_lines": 5,
+      "code_lines_est": 0,
+      "chars": 3314,
+      "tokens_est_avg": 2528
+    },
+    "scripts": {
+      "files": 2,
+      "text_files": 2,
+      "binary_files": 0,
+      "lines": 327,
+      "nonblank_lines": 279,
+      "code_lines_est": 276,
+      "chars": 9112,
+      "tokens_est_avg": 2775
+    },
+    "services": {
+      "files": 55,
+      "text_files": 55,
+      "binary_files": 0,
+      "lines": 11451,
+      "nonblank_lines": 10555,
+      "code_lines_est": 10552,
+      "chars": 390138,
+      "tokens_est_avg": 80830
+    },
+    "src": {
+      "files": 123,
+      "text_files": 122,
+      "binary_files": 1,
+      "lines": 16316,
+      "nonblank_lines": 15272,
+      "code_lines_est": 15268,
+      "chars": 618740,
+      "tokens_est_avg": 145928
+    },
+    "test-results": {
+      "files": 1,
+      "text_files": 1,
+      "binary_files": 0,
+      "lines": 4,
+      "nonblank_lines": 4,
+      "code_lines_est": 4,
+      "chars": 45,
+      "tokens_est_avg": 15
+    },
+    "tests": {
+      "files": 2,
+      "text_files": 2,
+      "binary_files": 0,
+      "lines": 318,
+      "nonblank_lines": 275,
+      "code_lines_est": 275,
+      "chars": 11362,
+      "tokens_est_avg": 2770
+    },
+    "tmp": {
+      "files": 2,
+      "text_files": 2,
+      "binary_files": 0,
+      "lines": 9376,
+      "nonblank_lines": 9376,
+      "code_lines_est": 9376,
+      "chars": 976927,
+      "tokens_est_avg": 548838
+    }
+  },
+  "largest_text_files_by_tokens": [
+    {
+      "path": "tmp/lighthouse-home.json",
+      "token_estimate_avg": 548688,
+      "line_count": 9375,
+      "purpose": "Text/source file containing: lighthouseVersion\": \"13.0.3\",."
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "token_estimate_avg": 96516,
+      "line_count": 6194,
+      "purpose": "pnpm lockfile that pins the JavaScript dependency graph."
+    },
+    {
+      "path": ".repo-intel/index.json",
+      "token_estimate_avg": 67526,
+      "line_count": 7598,
+      "purpose": "Repo-intel metadata file `index.json`."
+    },
+    {
+      "path": "packages/contracts/node_modules/zod/src/v3/types.ts",
+      "token_estimate_avg": 41710,
+      "line_count": 5138,
+      "purpose": "Vendored TypeScript source module for dependency zod: src/v3/types.ts."
+    },
+    {
+      "path": "packages/sdk-ai-core/node_modules/@aegiscloud/contracts/node_modules/zod/src/v3/types.ts",
+      "token_estimate_avg": 41710,
+      "line_count": 5138,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v3/types.ts."
+    },
+    {
+      "path": "packages/sdk-billing-metering/node_modules/@aegiscloud/contracts/node_modules/zod/src/v3/types.ts",
+      "token_estimate_avg": 41710,
+      "line_count": 5138,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v3/types.ts."
+    },
+    {
+      "path": "packages/sdk-node/node_modules/@aegiscloud/contracts/node_modules/zod/src/v3/types.ts",
+      "token_estimate_avg": 41710,
+      "line_count": 5138,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v3/types.ts."
+    },
+    {
+      "path": "packages/sdk-recsys/node_modules/@aegiscloud/contracts/node_modules/zod/src/v3/types.ts",
+      "token_estimate_avg": 41710,
+      "line_count": 5138,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v3/types.ts."
+    },
+    {
+      "path": "packages/sdk-web/node_modules/@aegiscloud/contracts/node_modules/zod/src/v3/types.ts",
+      "token_estimate_avg": 41710,
+      "line_count": 5138,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v3/types.ts."
+    },
+    {
+      "path": "packages/contracts/node_modules/zod/src/v4/core/schemas.ts",
+      "token_estimate_avg": 35946,
+      "line_count": 4538,
+      "purpose": "Vendored TypeScript source module for dependency zod: src/v4/core/schemas.ts."
+    },
+    {
+      "path": "packages/sdk-ai-core/node_modules/@aegiscloud/contracts/node_modules/zod/src/v4/core/schemas.ts",
+      "token_estimate_avg": 35946,
+      "line_count": 4538,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v4/core/schemas.ts."
+    },
+    {
+      "path": "packages/sdk-billing-metering/node_modules/@aegiscloud/contracts/node_modules/zod/src/v4/core/schemas.ts",
+      "token_estimate_avg": 35946,
+      "line_count": 4538,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v4/core/schemas.ts."
+    },
+    {
+      "path": "packages/sdk-node/node_modules/@aegiscloud/contracts/node_modules/zod/src/v4/core/schemas.ts",
+      "token_estimate_avg": 35946,
+      "line_count": 4538,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v4/core/schemas.ts."
+    },
+    {
+      "path": "packages/sdk-recsys/node_modules/@aegiscloud/contracts/node_modules/zod/src/v4/core/schemas.ts",
+      "token_estimate_avg": 35946,
+      "line_count": 4538,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v4/core/schemas.ts."
+    },
+    {
+      "path": "packages/sdk-web/node_modules/@aegiscloud/contracts/node_modules/zod/src/v4/core/schemas.ts",
+      "token_estimate_avg": 35946,
+      "line_count": 4538,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v4/core/schemas.ts."
+    },
+    {
+      "path": "packages/contracts/node_modules/zod/src/v4/classic/tests/string.test.ts",
+      "token_estimate_avg": 33764,
+      "line_count": 1175,
+      "purpose": "Vendored test source for dependency zod module src/v4/classic/tests/string.test.ts."
+    },
+    {
+      "path": "packages/sdk-ai-core/node_modules/@aegiscloud/contracts/node_modules/zod/src/v4/classic/tests/string.test.ts",
+      "token_estimate_avg": 33764,
+      "line_count": 1175,
+      "purpose": "Vendored test source for dependency @aegiscloud/contracts module node_modules/zod/src/v4/classic/tests/string.test.ts."
+    },
+    {
+      "path": "packages/sdk-billing-metering/node_modules/@aegiscloud/contracts/node_modules/zod/src/v4/classic/tests/string.test.ts",
+      "token_estimate_avg": 33764,
+      "line_count": 1175,
+      "purpose": "Vendored test source for dependency @aegiscloud/contracts module node_modules/zod/src/v4/classic/tests/string.test.ts."
+    },
+    {
+      "path": "packages/sdk-node/node_modules/@aegiscloud/contracts/node_modules/zod/src/v4/classic/tests/string.test.ts",
+      "token_estimate_avg": 33764,
+      "line_count": 1175,
+      "purpose": "Vendored test source for dependency @aegiscloud/contracts module node_modules/zod/src/v4/classic/tests/string.test.ts."
+    },
+    {
+      "path": "packages/sdk-recsys/node_modules/@aegiscloud/contracts/node_modules/zod/src/v4/classic/tests/string.test.ts",
+      "token_estimate_avg": 33764,
+      "line_count": 1175,
+      "purpose": "Vendored test source for dependency @aegiscloud/contracts module node_modules/zod/src/v4/classic/tests/string.test.ts."
+    },
+    {
+      "path": "packages/sdk-web/node_modules/@aegiscloud/contracts/node_modules/zod/src/v4/classic/tests/string.test.ts",
+      "token_estimate_avg": 33764,
+      "line_count": 1175,
+      "purpose": "Vendored test source for dependency @aegiscloud/contracts module node_modules/zod/src/v4/classic/tests/string.test.ts."
+    },
+    {
+      "path": "packages/contracts/node_modules/zod/v3/types.cjs",
+      "token_estimate_avg": 33533,
+      "line_count": 3777,
+      "purpose": "Vendored JavaScript runtime module for dependency zod: v3/types.cjs."
+    },
+    {
+      "path": "packages/sdk-ai-core/node_modules/@aegiscloud/contracts/node_modules/zod/v3/types.cjs",
+      "token_estimate_avg": 33533,
+      "line_count": 3777,
+      "purpose": "Vendored JavaScript runtime module for dependency @aegiscloud/contracts: node_modules/zod/v3/types.cjs."
+    },
+    {
+      "path": "packages/sdk-billing-metering/node_modules/@aegiscloud/contracts/node_modules/zod/v3/types.cjs",
+      "token_estimate_avg": 33533,
+      "line_count": 3777,
+      "purpose": "Vendored JavaScript runtime module for dependency @aegiscloud/contracts: node_modules/zod/v3/types.cjs."
+    },
+    {
+      "path": "packages/sdk-node/node_modules/@aegiscloud/contracts/node_modules/zod/v3/types.cjs",
+      "token_estimate_avg": 33533,
+      "line_count": 3777,
+      "purpose": "Vendored JavaScript runtime module for dependency @aegiscloud/contracts: node_modules/zod/v3/types.cjs."
+    }
+  ],
+  "largest_text_files_by_lines": [
+    {
+      "path": "tmp/lighthouse-home.json",
+      "line_count": 9375,
+      "token_estimate_avg": 548688,
+      "purpose": "Text/source file containing: lighthouseVersion\": \"13.0.3\",."
+    },
+    {
+      "path": ".repo-intel/index.json",
+      "line_count": 7598,
+      "token_estimate_avg": 67526,
+      "purpose": "Repo-intel metadata file `index.json`."
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "line_count": 6194,
+      "token_estimate_avg": 96516,
+      "purpose": "pnpm lockfile that pins the JavaScript dependency graph."
+    },
+    {
+      "path": "packages/contracts/node_modules/zod/src/v3/types.ts",
+      "line_count": 5138,
+      "token_estimate_avg": 41710,
+      "purpose": "Vendored TypeScript source module for dependency zod: src/v3/types.ts."
+    },
+    {
+      "path": "packages/sdk-ai-core/node_modules/@aegiscloud/contracts/node_modules/zod/src/v3/types.ts",
+      "line_count": 5138,
+      "token_estimate_avg": 41710,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v3/types.ts."
+    },
+    {
+      "path": "packages/sdk-billing-metering/node_modules/@aegiscloud/contracts/node_modules/zod/src/v3/types.ts",
+      "line_count": 5138,
+      "token_estimate_avg": 41710,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v3/types.ts."
+    },
+    {
+      "path": "packages/sdk-node/node_modules/@aegiscloud/contracts/node_modules/zod/src/v3/types.ts",
+      "line_count": 5138,
+      "token_estimate_avg": 41710,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v3/types.ts."
+    },
+    {
+      "path": "packages/sdk-recsys/node_modules/@aegiscloud/contracts/node_modules/zod/src/v3/types.ts",
+      "line_count": 5138,
+      "token_estimate_avg": 41710,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v3/types.ts."
+    },
+    {
+      "path": "packages/sdk-web/node_modules/@aegiscloud/contracts/node_modules/zod/src/v3/types.ts",
+      "line_count": 5138,
+      "token_estimate_avg": 41710,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v3/types.ts."
+    },
+    {
+      "path": "packages/contracts/node_modules/zod/src/v4/core/schemas.ts",
+      "line_count": 4538,
+      "token_estimate_avg": 35946,
+      "purpose": "Vendored TypeScript source module for dependency zod: src/v4/core/schemas.ts."
+    },
+    {
+      "path": "packages/sdk-ai-core/node_modules/@aegiscloud/contracts/node_modules/zod/src/v4/core/schemas.ts",
+      "line_count": 4538,
+      "token_estimate_avg": 35946,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v4/core/schemas.ts."
+    },
+    {
+      "path": "packages/sdk-billing-metering/node_modules/@aegiscloud/contracts/node_modules/zod/src/v4/core/schemas.ts",
+      "line_count": 4538,
+      "token_estimate_avg": 35946,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v4/core/schemas.ts."
+    },
+    {
+      "path": "packages/sdk-node/node_modules/@aegiscloud/contracts/node_modules/zod/src/v4/core/schemas.ts",
+      "line_count": 4538,
+      "token_estimate_avg": 35946,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v4/core/schemas.ts."
+    },
+    {
+      "path": "packages/sdk-recsys/node_modules/@aegiscloud/contracts/node_modules/zod/src/v4/core/schemas.ts",
+      "line_count": 4538,
+      "token_estimate_avg": 35946,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v4/core/schemas.ts."
+    },
+    {
+      "path": "packages/sdk-web/node_modules/@aegiscloud/contracts/node_modules/zod/src/v4/core/schemas.ts",
+      "line_count": 4538,
+      "token_estimate_avg": 35946,
+      "purpose": "Vendored TypeScript source module for dependency @aegiscloud/contracts: node_modules/zod/src/v4/core/schemas.ts."
+    },
+    {
+      "path": "packages/contracts/node_modules/zod/v3/types.cjs",
+      "line_count": 3777,
+      "token_estimate_avg": 33533,
+      "purpose": "Vendored JavaScript runtime module for dependency zod: v3/types.cjs."
+    },
+    {
+      "path": "packages/sdk-ai-core/node_modules/@aegiscloud/contracts/node_modules/zod/v3/types.cjs",
+      "line_count": 3777,
+      "token_estimate_avg": 33533,
+      "purpose": "Vendored JavaScript runtime module for dependency @aegiscloud/contracts: node_modules/zod/v3/types.cjs."
+    },
+    {
+      "path": "packages/sdk-billing-metering/node_modules/@aegiscloud/contracts/node_modules/zod/v3/types.cjs",
+      "line_count": 3777,
+      "token_estimate_avg": 33533,
+      "purpose": "Vendored JavaScript runtime module for dependency @aegiscloud/contracts: node_modules/zod/v3/types.cjs."
+    },
+    {
+      "path": "packages/sdk-node/node_modules/@aegiscloud/contracts/node_modules/zod/v3/types.cjs",
+      "line_count": 3777,
+      "token_estimate_avg": 33533,
+      "purpose": "Vendored JavaScript runtime module for dependency @aegiscloud/contracts: node_modules/zod/v3/types.cjs."
+    },
+    {
+      "path": "packages/sdk-recsys/node_modules/@aegiscloud/contracts/node_modules/zod/v3/types.cjs",
+      "line_count": 3777,
+      "token_estimate_avg": 33533,
+      "purpose": "Vendored JavaScript runtime module for dependency @aegiscloud/contracts: node_modules/zod/v3/types.cjs."
+    },
+    {
+      "path": "packages/sdk-web/node_modules/@aegiscloud/contracts/node_modules/zod/v3/types.cjs",
+      "line_count": 3777,
+      "token_estimate_avg": 33533,
+      "purpose": "Vendored JavaScript runtime module for dependency @aegiscloud/contracts: node_modules/zod/v3/types.cjs."
+    },
+    {
+      "path": "packages/contracts/node_modules/zod/v3/types.js",
+      "line_count": 3695,
+      "token_estimate_avg": 30344,
+      "purpose": "Vendored JavaScript runtime module for dependency zod: v3/types.js."
+    },
+    {
+      "path": "packages/sdk-ai-core/node_modules/@aegiscloud/contracts/node_modules/zod/v3/types.js",
+      "line_count": 3695,
+      "token_estimate_avg": 30344,
+      "purpose": "Vendored JavaScript runtime module for dependency @aegiscloud/contracts: node_modules/zod/v3/types.js."
+    },
+    {
+      "path": "packages/sdk-billing-metering/node_modules/@aegiscloud/contracts/node_modules/zod/v3/types.js",
+      "line_count": 3695,
+      "token_estimate_avg": 30344,
+      "purpose": "Vendored JavaScript runtime module for dependency @aegiscloud/contracts: node_modules/zod/v3/types.js."
+    },
+    {
+      "path": "packages/sdk-node/node_modules/@aegiscloud/contracts/node_modules/zod/v3/types.js",
+      "line_count": 3695,
+      "token_estimate_avg": 30344,
+      "purpose": "Vendored JavaScript runtime module for dependency @aegiscloud/contracts: node_modules/zod/v3/types.js."
+    }
+  ],
+  "notes": [
+    "Counts are based on git-tracked files plus current untracked non-ignored files present before generating this report.",
+    "Binary assets are counted as files and bytes, but not as text lines/characters/tokens.",
+    "Token totals are estimates for text files only, averaged between tiktoken cl100k_base and o200k_base encodings.",
+    "Unique character count is reported per text file; binary files leave character metrics blank."
+  ]
+}

@@ -119,6 +119,64 @@ def test_portal_writes_reject_context_outside_membership(
     assert response.status_code == 403
 
 
+def test_session_authenticated_writes_reject_foreign_project_context(
+    client: TestClient,
+    setup_headers: dict[str, str],
+) -> None:
+    owned = client.post(
+        "/api/v1/foundation/bootstrap",
+        headers=setup_headers,
+        json={
+            "tenant_name": "Owned Tenant",
+            "workspace_name": "Owned Workspace",
+            "project_name": "Owned Project",
+            "environment_name": "Production",
+        },
+    ).json()
+    foreign = client.post(
+        "/api/v1/foundation/bootstrap",
+        headers=setup_headers,
+        json={
+            "tenant_name": "Foreign Billing Tenant",
+            "workspace_name": "Foreign Billing Workspace",
+            "project_name": "Foreign Billing Project",
+            "environment_name": "Production",
+        },
+    ).json()
+    session = client.post(
+        "/api/v1/auth/sessions",
+        headers=setup_headers,
+        json={
+            "tenant_id": owned["tenant_id"],
+            "workspace_id": owned["workspace_id"],
+            "project_id": owned["project_id"],
+            "environment_id": owned["environment_id"],
+            "subject_id": "usr_billing_writer",
+            "scopes": ["billing:write"],
+        },
+    ).json()
+
+    response = client.post(
+        "/api/v1/billing/cost-records",
+        headers={"X-Session-Token": session["session_token"]},
+        json={
+            "tenant_id": foreign["tenant_id"],
+            "workspace_id": foreign["workspace_id"],
+            "project_id": foreign["project_id"],
+            "environment_id": foreign["environment_id"],
+            "ownership_mode": "mode_b",
+            "cost_source": "cloud_provider",
+            "provider": "aws",
+            "category": "compute",
+            "usage_quantity": 1,
+            "usage_unit": "instance_hour",
+            "gross_cost_usd": 10,
+            "net_cost_usd": 8,
+        },
+    )
+    assert response.status_code == 403
+
+
 def test_portal_write_and_export_permissions_are_enforced(
     client: TestClient,
     db_session: Session,

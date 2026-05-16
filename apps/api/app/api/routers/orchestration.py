@@ -1,4 +1,9 @@
-"""Orchestration endpoints."""
+"""Orchestration endpoints.
+
+This router exposes endpoints to create and query action plans, executions
+and verifications. These endpoints enforce context-level authorization and
+emit audit events when state-changing operations occur.
+"""
 
 from __future__ import annotations
 
@@ -19,6 +24,8 @@ from services.runtime_graph.models import RuntimeGraphNode
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import (
+    assert_api_key_context_access,
+    assert_context_access,
     get_correlation_id,
     get_db,
     require_api_key,
@@ -48,6 +55,26 @@ def create_action_plan_endpoint(
     auth_session: AuthSession = Depends(require_auth_session),
     correlation_id: str = Depends(get_correlation_id),
 ) -> ActionPlanResponse:
+    """Create a new action plan.
+
+    Validation performed here includes:
+    - Ensuring the authenticated session has access to the requested context
+      (tenant/workspace/project/environment).
+    - If present, validate that referenced runtime nodes, provider
+      capabilities, or MCP server registrations exist and belong to the same
+      project as the plan.
+    - Persist the plan using the orchestration service and emit an audit
+      event describing the creation.
+    """
+    assert_context_access(
+        db,
+        auth_session,
+        tenant_id=payload.tenant_id,
+        workspace_id=payload.workspace_id,
+        project_id=payload.project_id,
+        environment_id=payload.environment_id,
+    )
+    # Verify optional foreign references belong to the same project.
     if payload.runtime_node_id:
         node = db.get(RuntimeGraphNode, payload.runtime_node_id)
         if node is None:
@@ -104,6 +131,7 @@ def create_action_plan_endpoint(
         requested_by_subject=payload.requested_by_subject,
         plan_metadata=payload.plan_metadata,
     )
+    # Emit an audit event to capture the creation for compliance/traceability.
     record_audit_event(
         db,
         actor_type="subject",
@@ -144,12 +172,27 @@ def create_action_execution_endpoint(
     auth_session: AuthSession = Depends(require_auth_session),
     correlation_id: str = Depends(get_correlation_id),
 ) -> ActionExecutionResponse:
+    """Register an execution instance tied to an existing action plan.
+
+    This endpoint verifies the parent action plan exists and that the
+    requester has access to the plan's context, then delegates to the
+    orchestration service to create the execution record and emits an audit
+    event.
+    """
     plan = db.get(ActionPlan, payload.action_plan_id)
     if plan is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Referenced action plan was not found.",
         )
+    assert_context_access(
+        db,
+        auth_session,
+        tenant_id=plan.tenant_id,
+        workspace_id=plan.workspace_id,
+        project_id=plan.project_id,
+        environment_id=plan.environment_id,
+    )
 
     execution = create_action_execution(
         db,
@@ -197,6 +240,12 @@ def create_action_verification_endpoint(
     auth_session: AuthSession = Depends(require_auth_session),
     correlation_id: str = Depends(get_correlation_id),
 ) -> ActionVerificationResponse:
+    """Record verification results for a previously registered execution.
+
+    Validates the referenced execution and parent plan exist and that the
+    requester is allowed to operate in the plan's context. Emits an audit
+    event after creating the verification record.
+    """
     execution = db.get(ActionExecution, payload.action_execution_id)
     if execution is None:
         raise HTTPException(
@@ -209,6 +258,14 @@ def create_action_verification_endpoint(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="The parent action plan for this execution was not found.",
         )
+    assert_context_access(
+        db,
+        auth_session,
+        tenant_id=plan.tenant_id,
+        workspace_id=plan.workspace_id,
+        project_id=plan.project_id,
+        environment_id=plan.environment_id,
+    )
 
     verification = create_action_verification(
         db,
@@ -248,8 +305,18 @@ def create_action_verification_endpoint(
 def get_action_plans(
     project_id: str = Query(..., min_length=1),
     db: Session = Depends(get_db),
-    _api_key: ApiKey = Depends(require_api_key(ApiKeyKind.SECRET)),
+    api_key: ApiKey = Depends(require_api_key(ApiKeyKind.SECRET)),
 ) -> list[ActionPlanResponse]:
+    """List action plans for the given project.
+
+    This endpoint is protected by API key authentication (secret keys)
+    and requires the `orchestration:read` scope on the key.
+    """
+    assert_api_key_context_access(
+        api_key,
+        project_id=project_id,
+        required_scope="orchestration:read",
+    )
     plans = list_action_plans(db, project_id=project_id)
     return [
         ActionPlanResponse(
@@ -268,8 +335,19 @@ def get_action_plans(
 def get_orchestration_overview(
     project_id: str = Query(..., min_length=1),
     db: Session = Depends(get_db),
-    _api_key: ApiKey = Depends(require_api_key(ApiKeyKind.SECRET)),
+    api_key: ApiKey = Depends(require_api_key(ApiKeyKind.SECRET)),
 ) -> OrchestrationOverviewResponse:
+    """Return a compact overview of orchestration state for a project.
+
+    The overview aggregates counts such as total plans, running executions,
+    pending approvals, and counts of runtime nodes / provider capabilities
+    to assist UI dashboards and health checks.
+    """
+    assert_api_key_context_access(
+        api_key,
+        project_id=project_id,
+        required_scope="orchestration:read",
+    )
     overview = build_orchestration_overview(db, project_id=project_id)
     return OrchestrationOverviewResponse(
         project_id=overview.project_id,

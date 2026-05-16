@@ -20,6 +20,8 @@ from services.savings.service import create_baseline_model, create_savings_recor
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import (
+    assert_api_key_context_access,
+    assert_context_access,
     get_correlation_id,
     get_db,
     require_api_key,
@@ -90,6 +92,14 @@ def create_cost_record_endpoint(
     auth_session: AuthSession = Depends(require_auth_session),
     correlation_id: str = Depends(get_correlation_id),
 ) -> CostRecordResponse:
+    assert_context_access(
+        db,
+        auth_session,
+        tenant_id=payload.tenant_id,
+        workspace_id=payload.workspace_id,
+        project_id=payload.project_id,
+        environment_id=payload.environment_id,
+    )
     record = create_cost_record(
         db,
         tenant_id=payload.tenant_id,
@@ -152,6 +162,14 @@ def create_savings_baseline_endpoint(
     auth_session: AuthSession = Depends(require_auth_session),
     correlation_id: str = Depends(get_correlation_id),
 ) -> SavingsBaselineResponse:
+    assert_context_access(
+        db,
+        auth_session,
+        tenant_id=payload.tenant_id,
+        workspace_id=payload.workspace_id,
+        project_id=payload.project_id,
+        environment_id=payload.environment_id,
+    )
     model = create_baseline_model(
         db,
         tenant_id=payload.tenant_id,
@@ -201,6 +219,14 @@ def create_savings_record_endpoint(
     auth_session: AuthSession = Depends(require_auth_session),
     correlation_id: str = Depends(get_correlation_id),
 ) -> SavingsRecordResponse:
+    assert_context_access(
+        db,
+        auth_session,
+        tenant_id=payload.tenant_id,
+        workspace_id=payload.workspace_id,
+        project_id=payload.project_id,
+        environment_id=payload.environment_id,
+    )
     record = create_savings_record(
         db,
         tenant_id=payload.tenant_id,
@@ -248,6 +274,14 @@ def create_invoice_endpoint(
     auth_session: AuthSession = Depends(require_auth_session),
     correlation_id: str = Depends(get_correlation_id),
 ) -> InvoiceResponse:
+    assert_context_access(
+        db,
+        auth_session,
+        tenant_id=payload.tenant_id,
+        workspace_id=payload.workspace_id,
+        project_id=payload.project_id,
+        environment_id=payload.environment_id,
+    )
     invoice = create_invoice(
         db,
         tenant_id=payload.tenant_id,
@@ -300,8 +334,13 @@ def create_invoice_endpoint(
 def get_billing_overview(
     project_id: str = Query(..., min_length=1),
     db: Session = Depends(get_db),
-    _api_key: ApiKey = Depends(require_api_key(ApiKeyKind.SECRET)),
+    api_key: ApiKey = Depends(require_api_key(ApiKeyKind.SECRET)),
 ) -> BillingOverviewResponse:
+    assert_api_key_context_access(
+        api_key,
+        project_id=project_id,
+        required_scope="billing:read",
+    )
     overview = build_billing_overview(db, project_id=project_id)
     return BillingOverviewResponse(
         project_id=overview.project_id,
@@ -326,8 +365,13 @@ def get_billing_overview(
 def get_billing_invoices(
     project_id: str = Query(..., min_length=1),
     db: Session = Depends(get_db),
-    _api_key: ApiKey = Depends(require_api_key(ApiKeyKind.SECRET)),
+    api_key: ApiKey = Depends(require_api_key(ApiKeyKind.SECRET)),
 ) -> list[InvoiceResponse]:
+    assert_api_key_context_access(
+        api_key,
+        project_id=project_id,
+        required_scope="billing:read",
+    )
     return [_invoice_response(db, invoice) for invoice in list_invoices(db, project_id=project_id)]
 
 
@@ -335,8 +379,13 @@ def get_billing_invoices(
 def get_internal_billing_report(
     project_id: str = Query(..., min_length=1),
     db: Session = Depends(get_db),
-    _api_key: ApiKey = Depends(require_api_key(ApiKeyKind.SECRET)),
+    api_key: ApiKey = Depends(require_api_key(ApiKeyKind.SECRET)),
 ) -> InternalBillingReportResponse:
+    assert_api_key_context_access(
+        api_key,
+        project_id=project_id,
+        required_scope="billing:read",
+    )
     report = build_internal_billing_report(db, project_id=project_id)
     return InternalBillingReportResponse(
         overview=BillingOverviewResponse(

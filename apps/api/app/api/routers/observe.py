@@ -13,6 +13,7 @@ from services.observability.console_service import (
     build_infra_payload,
     build_logs_payload,
     build_map_payload,
+    build_map_region_detail_payload,
     build_notebook_detail_payload,
     build_notebooks_payload,
     build_problem_detail_payload,
@@ -50,6 +51,7 @@ from app.api.observe_schemas import (
     ObserveInfraResponse,
     ObserveLogsResponse,
     ObserveMapResponse,
+    ObserveMapRegionDetailResponse,
     ObserveNotebookDetailResponse,
     ObserveNotebooksResponse,
     ObserveProblemDetailResponse,
@@ -484,6 +486,36 @@ def get_map(
             )
         )
     )
+
+
+@router.get(
+    "/map/regions/{region_code}",
+    response_model=ObserveMapRegionDetailResponse,
+    dependencies=[Depends(require_permission("portal:read"))],
+)
+def get_map_region_detail(
+    region_code: str,
+    mode: str | None = Query(default=None, pattern="^(user|infra)$"),
+    project_id: str | None = None,
+    environment_id: str | None = None,
+    range: str | None = Query(default="7d"),
+    compare: bool = Query(default=False),
+    db: Session = Depends(get_db),
+    auth_session: AuthSession = Depends(require_auth_session),
+) -> ObserveMapRegionDetailResponse:
+    snapshot = _snapshot(
+        db,
+        auth_session,
+        project_id=project_id,
+        environment_id=environment_id,
+        range_key=range,
+        compare=compare,
+    )
+    try:
+        payload = build_map_region_detail_payload(snapshot, region_code, mode=mode)
+    except ValueError as error:
+        _handle_not_found(error)
+    return ObserveMapRegionDetailResponse(**payload)
 
 
 @router.get(

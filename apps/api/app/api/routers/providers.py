@@ -9,6 +9,8 @@ from services.providers.service import list_provider_capabilities, register_prov
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import (
+    assert_api_key_context_access,
+    assert_context_access,
     get_correlation_id,
     get_db,
     require_api_key,
@@ -30,6 +32,14 @@ def create_provider_capability_endpoint(
     auth_session: AuthSession = Depends(require_auth_session),
     correlation_id: str = Depends(get_correlation_id),
 ) -> ProviderCapabilityResponse:
+    assert_context_access(
+        db,
+        auth_session,
+        tenant_id=payload.tenant_id,
+        workspace_id=payload.workspace_id,
+        project_id=payload.project_id,
+        environment_id=payload.environment_id,
+    )
     capability = register_provider_capability(
         db,
         tenant_id=payload.tenant_id,
@@ -82,8 +92,13 @@ def create_provider_capability_endpoint(
 def get_provider_capabilities(
     project_id: str = Query(..., min_length=1),
     db: Session = Depends(get_db),
-    _api_key: ApiKey = Depends(require_api_key(ApiKeyKind.SECRET)),
+    api_key: ApiKey = Depends(require_api_key(ApiKeyKind.SECRET)),
 ) -> list[ProviderCapabilityResponse]:
+    assert_api_key_context_access(
+        api_key,
+        project_id=project_id,
+        required_scope="orchestration:read",
+    )
     capabilities = list_provider_capabilities(db, project_id=project_id)
     return [
         ProviderCapabilityResponse(

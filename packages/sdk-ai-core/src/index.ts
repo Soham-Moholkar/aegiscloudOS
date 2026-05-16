@@ -1,5 +1,49 @@
 import { aiCoreEventSchema } from "@aegiscloud/contracts";
-import type { AICoreEventInput, JsonObject, TelemetryEventOptions, TelemetrySink } from "@aegiscloud/shared-types";
+import type {
+  AICoreEventInput,
+  JsonObject,
+  RequestContext,
+  TelemetryEventOptions,
+  TelemetrySink,
+} from "@aegiscloud/shared-types";
+
+const CONTEXT_PROPERTY_KEYS = [
+  "region",
+  "countryCode",
+  "city",
+  "latitude",
+  "longitude",
+  "providerRegion",
+  "entityType",
+  "entityId",
+  "parentEntityId",
+  "serviceName",
+  "processName",
+  "hostName",
+  "clusterName",
+  "route",
+  "topologyTags",
+] as const;
+
+function mergeContextIntoProperties(
+  base: JsonObject,
+  context?: Partial<RequestContext>,
+): JsonObject {
+  const contextProperties: JsonObject = {};
+  if (context) {
+    for (const key of CONTEXT_PROPERTY_KEYS) {
+      const value = context[key];
+      if (value !== undefined) {
+        contextProperties[key] = value;
+      }
+    }
+  }
+
+  return {
+    ...contextProperties,
+    ...base,
+  };
+}
 
 export interface PreparedAICoreEvent {
   eventName: "ai.model.invocation";
@@ -9,12 +53,15 @@ export interface PreparedAICoreEvent {
 
 export function createModelEvent(input: AICoreEventInput): PreparedAICoreEvent {
   const event = aiCoreEventSchema.parse(input);
-  const properties: JsonObject = {
+  const properties: JsonObject = mergeContextIntoProperties(
+    {
     modelProvider: event.modelProvider,
     modelName: event.modelName,
     latencyMs: event.latencyMs,
     ...event.metadata,
-  };
+    },
+    input,
+  );
 
   if (event.promptVersionTag) {
     properties.promptVersionTag = event.promptVersionTag;

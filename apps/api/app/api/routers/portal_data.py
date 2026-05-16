@@ -259,11 +259,12 @@ def _stream_events(
             marker = json.dumps(payload["latest_ids"], sort_keys=True)
             if marker != previous_marker:
                 previous_marker = marker
-                yield f"event: portal_update\ndata: {json.dumps(payload)}\n\n"
+                event = f"event: portal_update\ndata: {json.dumps(payload)}\n\n"
             else:
-                yield f"event: heartbeat\ndata: {json.dumps(payload)}\n\n"
+                event = f"event: heartbeat\ndata: {json.dumps(payload)}\n\n"
         finally:
             db.close()
+        yield event
         time.sleep(8)
 
 

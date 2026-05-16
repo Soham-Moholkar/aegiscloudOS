@@ -4,6 +4,11 @@ import { CommunicationPanel } from "@/components/app/communication-panel";
 import { DashboardSurfaceView } from "@/components/app/dashboard-surface-view";
 import { IntegrationsPanel } from "@/components/app/integrations-panel";
 import {
+  AutomationActionPanel,
+  FinanceActionPanel,
+  OrchestrationActionPanel,
+} from "@/components/app/tool-action-panels";
+import {
   ObserveDashboardDetailView,
   ObserveDashboardsView,
   ObserveHomeView,
@@ -183,6 +188,15 @@ function renderToolPage({
       ) : null}
       {tool === "communication" ? (
         <CommunicationPanel context={context} surface={surface} />
+      ) : null}
+      {tool === "automation" ? (
+        <AutomationActionPanel context={context} surface={surface} />
+      ) : null}
+      {tool === "orchestration" ? (
+        <OrchestrationActionPanel context={context} surface={surface} />
+      ) : null}
+      {tool === "finance" ? (
+        <FinanceActionPanel context={context} />
       ) : null}
       <DashboardSurfaceView surface={renderedSurface} exportHref={exportHref} />
     </div>

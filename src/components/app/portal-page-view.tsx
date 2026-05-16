@@ -16,6 +16,7 @@ import { CopyButton } from "@/components/app/copy-button";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { getResponsiveChartSizing } from "@/components/ui/chart";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 
@@ -34,7 +35,7 @@ function ChartSection({ section }: { section: PortalSection }) {
 
   return (
     <div className="h-72 rounded-3xl border border-border/60 bg-background/50 p-3">
-      <ResponsiveContainer width="100%" height="100%">
+      <ResponsiveContainer {...getResponsiveChartSizing(288, { fillParent: true })}>
         <AreaChart data={section.series}>
           <CartesianGrid stroke="rgba(255,255,255,0.08)" vertical={false} />
           <XAxis dataKey="label" tick={{ fill: "rgba(203, 213, 225, 0.72)", fontSize: 12 }} axisLine={false} tickLine={false} />

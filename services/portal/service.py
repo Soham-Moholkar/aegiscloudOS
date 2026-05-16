@@ -1357,6 +1357,99 @@ def build_integrations_page(session: Session, context: ResolvedDemoContext) -> d
     }
 
 
+def build_database_page(session: Session, context: ResolvedDemoContext) -> dict[str, Any]:
+    data = _load_scope_data(session, context)
+    table_rows = [
+        _item(
+            "telemetry_events",
+            "Telemetry events",
+            subtitle="Event warehouse",
+            detail="Observe, AI, recommendation, and billing signals scoped to the active project.",
+            status=_fmt_number(len(data["events"])),
+            tone="good",
+            href="/app/tools/database?table=telemetry_events",
+            tags=["read-only", "events"],
+            metrics={"rows": len(data["events"])},
+        ),
+        _item(
+            "audit_events",
+            "Audit events",
+            subtitle="Governance trail",
+            detail="Change history and approvals available to the audit workflow and exports.",
+            status=_fmt_number(len(data["audits"])),
+            href="/app/tools/database?table=audit_events",
+            tags=["read-only", "audit"],
+            metrics={"rows": len(data["audits"])},
+        ),
+        _item(
+            "communication_threads",
+            "Communication threads",
+            subtitle="Shared portal inbox",
+            detail="Client and operator conversations with unread counters and status.",
+            status=_fmt_number(len(data["threads"])),
+            href="/app/tools/database?table=communication_threads",
+            tags=["read-only", "threads"],
+            metrics={"rows": len(data["threads"])},
+        ),
+        _item(
+            "api_keys",
+            "API keys",
+            subtitle="Credential inventory",
+            detail="Issued publishable and secret keys with only safe prefixes surfaced in the portal.",
+            status=_fmt_number(len(data["api_keys"])),
+            href="/app/tools/database?table=api_keys",
+            tags=["redacted", "security"],
+            metrics={"rows": len(data["api_keys"])},
+        ),
+    ]
+    guardrails = [
+        _item(
+            "scope-filtering",
+            "Scope filtering",
+            detail="Every row is filtered to the authenticated tenant, workspace, project, and optional environment.",
+            tone="good",
+        ),
+        _item(
+            "secret-redaction",
+            "Secret redaction",
+            detail="Interactive views expose metadata and prefixes only; raw secrets are not returned to the portal.",
+            tone="good",
+        ),
+        _item(
+            "front-end-explorer",
+            "Interactive explorer",
+            detail="The rich table browser lives at /app/tools/database and is backed by the portal-data database surface.",
+            tone="neutral",
+        ),
+    ]
+    return {
+        "title": "Database",
+        "summary": [
+            _metric("Tables", _fmt_number(len(table_rows)), detail="Read-only entry points"),
+            _metric("Rows indexed", _fmt_number(len(data["events"]) + len(data["audits"]) + len(data["threads"])), detail="Telemetry, audit, and communication records"),
+            _metric("Key inventory", _fmt_number(len(data["api_keys"])), detail="Redacted credential records"),
+        ],
+        "alerts": [],
+        "sections": [
+            _section(
+                "database-entry-points",
+                "Database entry points",
+                view="table",
+                description="Backend-backed tables exposed through the frontend database explorer.",
+                columns=["Title", "Subtitle", "Detail", "Rows"],
+                items=table_rows,
+            ),
+            _section(
+                "database-guardrails",
+                "Database guardrails",
+                view="list",
+                description="Operational and security boundaries for the interactive database experience.",
+                items=guardrails,
+            ),
+        ],
+    }
+
+
 def build_communication_page(
     session: Session,
     context: ResolvedDemoContext,
@@ -1460,6 +1553,8 @@ def build_portal_page(
         return build_audit_page(session, context, query=query)
     if page_key == "integrations":
         return build_integrations_page(session, context)
+    if page_key == "database":
+        return build_database_page(session, context)
     if page_key == "communication":
         return build_communication_page(session, context, thread_id=thread_id)
     raise ValueError(f"Unsupported portal page '{page_key}'.")

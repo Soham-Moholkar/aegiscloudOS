@@ -105,4 +105,20 @@ describe("@aegiscloud/sdk-billing-metering", () => {
       expect.objectContaining({}),
     );
   });
+
+  it("carries request context fields into billing payloads", () => {
+    const usage = createUsageEvent({
+      meter: "api_calls",
+      quantity: 24,
+      unit: "request",
+      serviceName: "billing-worker",
+      providerRegion: "aws-ap-south-1",
+    });
+
+    expect(usage.properties).toMatchObject({
+      meter: "api_calls",
+      serviceName: "billing-worker",
+      providerRegion: "aws-ap-south-1",
+    });
+  });
 });

@@ -29,6 +29,7 @@ import {
   clampInteger,
   createCorrelationId,
   estimateJsonByteLength,
+  mergeContextIntoProperties,
   normalizeRetryPolicy,
   postJson,
   toErrorMessage,
@@ -50,7 +51,7 @@ type ResolvedNodeConfig = Omit<NodeClientConfig, "retry"> & {
 };
 
 function resolveConfig(config: NodeClientConfig): ResolvedNodeConfig {
-  const secretKey = config.secretKey.trim();
+  const secretKey = config.secretKey?.trim();
   if (!secretKey) {
     throw new Error("A secret key is required for the Node SDK.");
   }
@@ -153,6 +154,7 @@ export class AegisNodeClient {
 
   createRequestContext(overrides: Partial<RequestContext> = {}): RequestContext {
     return {
+      ...this.config.defaultEntityContext,
       correlationId: overrides.correlationId ?? this.createRequestCorrelationId(),
       requestId: overrides.requestId,
       sessionId: overrides.sessionId,
@@ -160,6 +162,7 @@ export class AegisNodeClient {
       workspaceId: overrides.workspaceId ?? this.config.workspaceId,
       projectId: overrides.projectId ?? this.config.projectId,
       environmentId: overrides.environmentId ?? this.config.environmentId,
+      ...overrides,
     };
   }
 
@@ -195,7 +198,12 @@ export class AegisNodeClient {
       eventName,
       source: "server",
       occurredAt: resolvedOptions.occurredAt ?? new Date(),
-      properties,
+      properties: mergeContextIntoProperties(
+        properties,
+        this.config.defaultEntityContext,
+        activeContext,
+        resolvedOptions,
+      ),
       correlationId: resolvedOptions.correlationId,
       requestId: resolvedOptions.requestId,
       sessionId: resolvedOptions.sessionId,
@@ -293,6 +301,8 @@ export class AegisNodeClient {
         ...(event.latencyMs !== undefined ? { latencyMs: event.latencyMs } : {}),
         ...(event.dependencyName ? { dependencyName: event.dependencyName } : {}),
         ...(event.errorRate !== undefined ? { errorRate: event.errorRate } : {}),
+        ...(event.region ? { region: event.region } : {}),
+        ...(event.processName ? { processName: event.processName } : {}),
         ...event.metadata,
       },
       {

@@ -1,6 +1,23 @@
-import type { RetryPolicy } from "@aegiscloud/shared-types";
+import type { JsonObject, RequestContext, RetryPolicy } from "@aegiscloud/shared-types";
 
 const RETRYABLE_HTTP_STATUSES = new Set([408, 425, 429, 500, 502, 503, 504]);
+const REQUEST_CONTEXT_PROPERTY_KEYS = [
+  "region",
+  "countryCode",
+  "city",
+  "latitude",
+  "longitude",
+  "providerRegion",
+  "entityType",
+  "entityId",
+  "parentEntityId",
+  "serviceName",
+  "processName",
+  "hostName",
+  "clusterName",
+  "route",
+  "topologyTags",
+] as const;
 
 export interface ResolvedRetryPolicy extends RetryPolicy {
   maxDelayMs: number;
@@ -166,6 +183,37 @@ export function mergeProperties<T extends Record<string, unknown>>(
   return {
     ...base,
     ...(extra ?? {}),
+  };
+}
+
+export function pickContextProperties(context?: Partial<RequestContext>): JsonObject {
+  const properties: JsonObject = {};
+  if (!context) {
+    return properties;
+  }
+
+  for (const key of REQUEST_CONTEXT_PROPERTY_KEYS) {
+    const value = context[key];
+    if (value !== undefined) {
+      properties[key] = value;
+    }
+  }
+
+  return properties;
+}
+
+export function mergeContextIntoProperties(
+  base: JsonObject = {},
+  ...contexts: Array<Partial<RequestContext> | undefined>
+): JsonObject {
+  const mergedContext: JsonObject = {};
+  for (const context of contexts) {
+    Object.assign(mergedContext, pickContextProperties(context));
+  }
+
+  return {
+    ...mergedContext,
+    ...base,
   };
 }
 

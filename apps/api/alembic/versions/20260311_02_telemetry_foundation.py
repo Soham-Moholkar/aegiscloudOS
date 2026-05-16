@@ -1,4 +1,11 @@
-"""add telemetry event table"""
+"""Add telemetry event table.
+
+This migration introduces a lightweight telemetry_events table intended to
+store ingestion points for telemetry from various sources (web, server,
+custom). It includes indexing tailored for common query patterns (by
+project, time window, and source) while keeping a compact JSON properties
+object for event payloads.
+"""
 
 from __future__ import annotations
 
@@ -13,6 +20,7 @@ depends_on = None
 
 
 def upgrade() -> None:
+    # Enum for the source of the telemetry event. Stored as text enum.
     telemetry_source = sa.Enum(
         "WEB",
         "SERVER",
@@ -21,6 +29,8 @@ def upgrade() -> None:
         native_enum=False,
     )
 
+    # telemetry_events: stores raw telemetry event entries with indexing for
+    # efficient queries by project, time, source, and correlation/request ids.
     op.create_table(
         "telemetry_events",
         sa.Column("tenant_id", sa.String(length=36), nullable=False),
@@ -86,6 +96,9 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_telemetry_events")),
     )
+    # Indexes chosen for common query patterns: by api_key, correlation id,
+    # environment, event name, occurred time, project, arrival time, source,
+    # tenant, and workspace.
     op.create_index(
         op.f("ix_telemetry_events_api_key_id"),
         "telemetry_events",
@@ -149,6 +162,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    # Remove indexes and the telemetry table.
     op.drop_index(op.f("ix_telemetry_events_workspace_id"), table_name="telemetry_events")
     op.drop_index(op.f("ix_telemetry_events_tenant_id"), table_name="telemetry_events")
     op.drop_index(op.f("ix_telemetry_events_source"), table_name="telemetry_events")

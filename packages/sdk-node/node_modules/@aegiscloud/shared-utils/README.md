@@ -1,4 +1,3 @@
 # @aegiscloud/shared-utils
 
-Shared runtime helpers for retries, correlation IDs, batching, and small data transforms.
-
+Full documentation moved to [docs/sdk/packages/shared-utils.md](../../docs/sdk/packages/shared-utils.md).

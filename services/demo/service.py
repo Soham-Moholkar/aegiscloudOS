@@ -47,9 +47,9 @@ from services.savings.models import SavingsBaselineKind
 from services.savings.service import create_baseline_model, create_savings_record
 from services.telemetry.models import TelemetryEvent, TelemetrySource
 from services.tenants.models import Tenant
-from services.utils import slugify, utcnow
+from services.utils import ensure_utc, slugify, utcnow
 from services.workspaces.models import Workspace
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -371,181 +371,112 @@ def _seed_telemetry(session: Session, context: ResolvedDemoContext) -> None:
     event_count = session.scalar(
         select(func.count(TelemetryEvent.id)).where(TelemetryEvent.project_id == context.project_id)
     )
-    if event_count:
+    latest_seed_event = session.scalar(
+        select(func.max(TelemetryEvent.occurred_at)).where(
+            TelemetryEvent.project_id == context.project_id,
+            TelemetryEvent.correlation_id.like("seed-%"),
+        )
+    )
+    if latest_seed_event and ensure_utc(latest_seed_event) >= utcnow() - timedelta(days=2):
         return
+    if event_count and latest_seed_event is None:
+        return
+    if latest_seed_event is not None:
+        session.execute(
+            delete(TelemetryEvent).where(
+                TelemetryEvent.project_id == context.project_id,
+                TelemetryEvent.correlation_id.like("seed-%"),
+            )
+        )
 
     base_time = utcnow() - timedelta(hours=6)
-    telemetry_rows = [
-        TelemetryEvent(
-            tenant_id=context.tenant_id,
-            workspace_id=context.workspace_id,
-            project_id=context.project_id,
-            environment_id=context.environment_id,
-            api_key_id=None,
-            source=TelemetrySource.WEB,
-            event_name="page.view",
-            occurred_at=base_time,
-            received_at=base_time,
-            correlation_id="seed-traffic-1",
-            request_id="seed-traffic-1",
-            session_id="seed-session-1",
-            properties={
-                "route": "/",
-                "device": "desktop",
-                "region": "IN",
-                "requests": 1200,
-            },
-        ),
-        TelemetryEvent(
-            tenant_id=context.tenant_id,
-            workspace_id=context.workspace_id,
-            project_id=context.project_id,
-            environment_id=context.environment_id,
-            api_key_id=None,
-            source=TelemetrySource.SERVER,
-            event_name="api.latency",
-            occurred_at=base_time + timedelta(minutes=15),
-            received_at=base_time + timedelta(minutes=15),
-            correlation_id="seed-op-1",
-            request_id="seed-op-1",
-            session_id=None,
-            properties={
-                "route": "/api/search",
-                "latency_ms": 184,
-                "p95_ms": 420,
-                "p99_ms": 810,
-                "status_code": 200,
-                "service_health": "healthy",
-                "dependency_health": "healthy",
-                "region": context.region,
-                "device": "api",
-            },
-        ),
-        TelemetryEvent(
-            tenant_id=context.tenant_id,
-            workspace_id=context.workspace_id,
-            project_id=context.project_id,
-            environment_id=context.environment_id,
-            api_key_id=None,
-            source=TelemetrySource.CUSTOM,
-            event_name="incident.opened",
-            occurred_at=base_time + timedelta(minutes=30),
-            received_at=base_time + timedelta(minutes=30),
-            correlation_id="seed-incident-1",
-            request_id="seed-incident-1",
-            session_id=None,
-            properties={
-                "severity": "high",
-                "title": f"{context.project_name} latency anomaly",
-                "blast_radius": "checkout-search",
-                "remediation_state": "investigating",
-            },
-        ),
-        TelemetryEvent(
-            tenant_id=context.tenant_id,
-            workspace_id=context.workspace_id,
-            project_id=context.project_id,
-            environment_id=context.environment_id,
-            api_key_id=None,
-            source=TelemetrySource.CUSTOM,
-            event_name="deployment.health.check",
-            occurred_at=base_time + timedelta(minutes=45),
-            received_at=base_time + timedelta(minutes=45),
-            correlation_id="seed-deploy-1",
-            request_id="seed-deploy-1",
-            session_id=None,
-            properties={
-                "release": "2026.03.12-rc1",
-                "deploy_impact": "watching error budget",
-                "service_health": "degraded",
-            },
-        ),
-        TelemetryEvent(
-            tenant_id=context.tenant_id,
-            workspace_id=context.workspace_id,
-            project_id=context.project_id,
-            environment_id=context.environment_id,
-            api_key_id=None,
-            source=TelemetrySource.SERVER,
-            event_name="ai.model.invocation",
-            occurred_at=base_time + timedelta(minutes=60),
-            received_at=base_time + timedelta(minutes=60),
-            correlation_id="seed-ai-1",
-            request_id="seed-ai-1",
-            session_id=None,
-            properties={
-                "model_provider": "openai",
-                "model_name": "gpt-5",
-                "latency_ms": 640,
-                "input_tokens": 840,
-                "output_tokens": 280,
-                "total_tokens": 1120,
-                "estimated_spend_usd": 3.42,
-                "cache_hit_rate": 0.42,
-                "fallback_rate": 0.08,
-                "quality_feedback": "positive",
-            },
-        ),
-        TelemetryEvent(
-            tenant_id=context.tenant_id,
-            workspace_id=context.workspace_id,
-            project_id=context.project_id,
-            environment_id=context.environment_id,
-            api_key_id=None,
-            source=TelemetrySource.CUSTOM,
-            event_name="recsys.impression",
-            occurred_at=base_time + timedelta(minutes=75),
-            received_at=base_time + timedelta(minutes=75),
-            correlation_id="seed-recsys-1",
-            request_id="seed-recsys-1",
-            session_id=None,
-            properties={
-                "ranking_version": "ranker-v18",
-                "segment": "high-intent",
-                "feature_freshness_minutes": 14,
-                "embedding_freshness_minutes": 32,
-                "experiment_tag": "uplift-spring",
-                "items": 3200,
-            },
-        ),
-        TelemetryEvent(
-            tenant_id=context.tenant_id,
-            workspace_id=context.workspace_id,
-            project_id=context.project_id,
-            environment_id=context.environment_id,
-            api_key_id=None,
-            source=TelemetrySource.CUSTOM,
-            event_name="recsys.click",
-            occurred_at=base_time + timedelta(minutes=78),
-            received_at=base_time + timedelta(minutes=78),
-            correlation_id="seed-recsys-2",
-            request_id="seed-recsys-2",
-            session_id=None,
-            properties={
-                "ranking_version": "ranker-v18",
-                "segment": "high-intent",
-                "clicks": 244,
-                "uplift_summary": "+7.4% CTR",
-            },
-        ),
-        TelemetryEvent(
-            tenant_id=context.tenant_id,
-            workspace_id=context.workspace_id,
-            project_id=context.project_id,
-            environment_id=context.environment_id,
-            api_key_id=None,
-            source=TelemetrySource.CUSTOM,
-            event_name="recsys.conversion",
-            occurred_at=base_time + timedelta(minutes=82),
-            received_at=base_time + timedelta(minutes=82),
-            correlation_id="seed-recsys-3",
-            request_id="seed-recsys-3",
-            session_id=None,
-            properties={"conversions": 61, "segment": "high-intent"},
-        ),
+    telemetry_rows: list[TelemetryEvent] = []
+
+    web_signals = [
+        ("/", "IN", "desktop", 1200, 860, 184),
+        ("/pricing", "US", "desktop", 860, 610, 228),
+        ("/sdk", "IE", "mobile", 540, 390, 212),
+        ("/security", "SG", "tablet", 420, 286, 264),
+        ("/contact", "BR", "mobile", 250, 170, 318),
     ]
-    session.add_all(telemetry_rows)
-    session.add_all(
+    for index, (route, region, device, requests, sessions, latency_ms) in enumerate(web_signals, start=1):
+        occurred_at = base_time + timedelta(minutes=index * 8)
+        telemetry_rows.append(
+            TelemetryEvent(
+                tenant_id=context.tenant_id,
+                workspace_id=context.workspace_id,
+                project_id=context.project_id,
+                environment_id=context.environment_id,
+                api_key_id=None,
+                source=TelemetrySource.WEB,
+                event_name="page.view",
+                occurred_at=occurred_at,
+                received_at=occurred_at,
+                correlation_id=f"seed-traffic-{index}",
+                request_id=f"seed-traffic-{index}",
+                session_id=f"seed-session-{index}",
+                properties={
+                    "route": route,
+                    "device": device,
+                    "region": region,
+                    "requests": requests,
+                    "page_views": sessions,
+                    "latency_ms": latency_ms,
+                },
+            )
+        )
+
+    api_signals = [
+        ("/api/search", "us-east-1", 184, 200, 420, 810, 260, "healthy", "healthy"),
+        ("/api/recommendations", "us-west-2", 228, 200, 390, 720, 180, "healthy", "healthy"),
+        ("/api/personalization", "eu-west-1", 264, 200, 460, 760, 140, "healthy", "healthy"),
+        ("/api/checkout", "ap-south-1", 742, 503, 980, 1420, 96, "degraded", "degraded"),
+        ("/api/deployments/current", "ap-southeast-1", 388, 200, 640, 940, 52, "warning", "warning"),
+        ("/health", "sa-east-1", 82, 200, 120, 180, 40, "healthy", "healthy"),
+    ]
+    for index, (
+        route,
+        region,
+        latency_ms,
+        status_code,
+        p95_ms,
+        p99_ms,
+        requests,
+        service_health,
+        dependency_health,
+    ) in enumerate(api_signals, start=1):
+        occurred_at = base_time + timedelta(minutes=44 + index * 9)
+        telemetry_rows.append(
+            TelemetryEvent(
+                tenant_id=context.tenant_id,
+                workspace_id=context.workspace_id,
+                project_id=context.project_id,
+                environment_id=context.environment_id,
+                api_key_id=None,
+                source=TelemetrySource.SERVER,
+                event_name="api.latency",
+                occurred_at=occurred_at,
+                received_at=occurred_at,
+                correlation_id=f"seed-op-{index}",
+                request_id=f"seed-op-{index}",
+                session_id=None,
+                properties={
+                    "route": route,
+                    "latency_ms": latency_ms,
+                    "p95_ms": p95_ms,
+                    "p99_ms": p99_ms,
+                    "status_code": status_code,
+                    "requests": requests,
+                    "service_health": service_health,
+                    "dependency_health": dependency_health,
+                    "region": region,
+                    "provider_region": region,
+                    "device": "api",
+                },
+            )
+        )
+
+    telemetry_rows.extend(
         [
             TelemetryEvent(
                 tenant_id=context.tenant_id,
@@ -554,9 +485,135 @@ def _seed_telemetry(session: Session, context: ResolvedDemoContext) -> None:
                 environment_id=context.environment_id,
                 api_key_id=None,
                 source=TelemetrySource.CUSTOM,
+                event_name="incident.opened",
+                occurred_at=base_time + timedelta(minutes=118),
+                received_at=base_time + timedelta(minutes=118),
+                correlation_id="seed-incident-1",
+                request_id="seed-incident-1",
+                session_id=None,
+                properties={
+                    "severity": "high",
+                    "title": f"{context.project_name} checkout latency anomaly",
+                    "blast_radius": "checkout-search",
+                    "region": "ap-south-1",
+                    "route": "/api/checkout",
+                    "remediation_state": "investigating",
+                },
+            ),
+            TelemetryEvent(
+                tenant_id=context.tenant_id,
+                workspace_id=context.workspace_id,
+                project_id=context.project_id,
+                environment_id=context.environment_id,
+                api_key_id=None,
+                source=TelemetrySource.CUSTOM,
+                event_name="deployment.health.check",
+                occurred_at=base_time + timedelta(minutes=132),
+                received_at=base_time + timedelta(minutes=132),
+                correlation_id="seed-deploy-1",
+                request_id="seed-deploy-1",
+                session_id=None,
+                properties={
+                    "release": "2026.04.10-rc1",
+                    "route": "/api/deployments/current",
+                    "region": "ap-southeast-1",
+                    "deploy_impact": "watching error budget",
+                    "service_health": "degraded",
+                },
+            ),
+            TelemetryEvent(
+                tenant_id=context.tenant_id,
+                workspace_id=context.workspace_id,
+                project_id=context.project_id,
+                environment_id=context.environment_id,
+                api_key_id=None,
+                source=TelemetrySource.SERVER,
+                event_name="ai.model.invocation",
+                occurred_at=base_time + timedelta(minutes=146),
+                received_at=base_time + timedelta(minutes=146),
+                correlation_id="seed-ai-1",
+                request_id="seed-ai-1",
+                session_id=None,
+                properties={
+                    "model_provider": "openai",
+                    "model_name": "gpt-5",
+                    "latency_ms": 640,
+                    "input_tokens": 840,
+                    "output_tokens": 280,
+                    "total_tokens": 1120,
+                    "estimated_spend_usd": 3.42,
+                    "cache_hit_rate": 0.42,
+                    "fallback_rate": 0.08,
+                    "quality_feedback": "positive",
+                },
+            ),
+            TelemetryEvent(
+                tenant_id=context.tenant_id,
+                workspace_id=context.workspace_id,
+                project_id=context.project_id,
+                environment_id=context.environment_id,
+                api_key_id=None,
+                source=TelemetrySource.CUSTOM,
+                event_name="recsys.impression",
+                occurred_at=base_time + timedelta(minutes=161),
+                received_at=base_time + timedelta(minutes=161),
+                correlation_id="seed-recsys-1",
+                request_id="seed-recsys-1",
+                session_id=None,
+                properties={
+                    "ranking_version": "ranker-v18",
+                    "segment": "high-intent",
+                    "feature_freshness_minutes": 14,
+                    "embedding_freshness_minutes": 32,
+                    "experiment_tag": "uplift-spring",
+                    "items": 3200,
+                },
+            ),
+            TelemetryEvent(
+                tenant_id=context.tenant_id,
+                workspace_id=context.workspace_id,
+                project_id=context.project_id,
+                environment_id=context.environment_id,
+                api_key_id=None,
+                source=TelemetrySource.CUSTOM,
+                event_name="recsys.click",
+                occurred_at=base_time + timedelta(minutes=166),
+                received_at=base_time + timedelta(minutes=166),
+                correlation_id="seed-recsys-2",
+                request_id="seed-recsys-2",
+                session_id=None,
+                properties={
+                    "ranking_version": "ranker-v18",
+                    "segment": "high-intent",
+                    "clicks": 244,
+                    "uplift_summary": "+7.4% CTR",
+                },
+            ),
+            TelemetryEvent(
+                tenant_id=context.tenant_id,
+                workspace_id=context.workspace_id,
+                project_id=context.project_id,
+                environment_id=context.environment_id,
+                api_key_id=None,
+                source=TelemetrySource.CUSTOM,
+                event_name="recsys.conversion",
+                occurred_at=base_time + timedelta(minutes=171),
+                received_at=base_time + timedelta(minutes=171),
+                correlation_id="seed-recsys-3",
+                request_id="seed-recsys-3",
+                session_id=None,
+                properties={"conversions": 61, "segment": "high-intent"},
+            ),
+            TelemetryEvent(
+                tenant_id=context.tenant_id,
+                workspace_id=context.workspace_id,
+                project_id=context.project_id,
+                environment_id=context.environment_id,
+                api_key_id=None,
+                source=TelemetrySource.CUSTOM,
                 event_name="cloud.optimization.suggested",
-                occurred_at=base_time + timedelta(minutes=96),
-                received_at=base_time + timedelta(minutes=96),
+                occurred_at=base_time + timedelta(minutes=184),
+                received_at=base_time + timedelta(minutes=184),
                 correlation_id="seed-cloud-1",
                 request_id="seed-cloud-1",
                 session_id=None,
@@ -575,8 +632,8 @@ def _seed_telemetry(session: Session, context: ResolvedDemoContext) -> None:
                 api_key_id=None,
                 source=TelemetrySource.CUSTOM,
                 event_name="cloud.optimization.executed",
-                occurred_at=base_time + timedelta(minutes=112),
-                received_at=base_time + timedelta(minutes=112),
+                occurred_at=base_time + timedelta(minutes=198),
+                received_at=base_time + timedelta(minutes=198),
                 correlation_id="seed-cloud-2",
                 request_id="seed-cloud-2",
                 session_id=None,
@@ -594,8 +651,8 @@ def _seed_telemetry(session: Session, context: ResolvedDemoContext) -> None:
                 api_key_id=None,
                 source=TelemetrySource.CUSTOM,
                 event_name="billing.usage",
-                occurred_at=base_time + timedelta(minutes=128),
-                received_at=base_time + timedelta(minutes=128),
+                occurred_at=base_time + timedelta(minutes=212),
+                received_at=base_time + timedelta(minutes=212),
                 correlation_id="seed-billing-1",
                 request_id="seed-billing-1",
                 session_id=None,
@@ -613,14 +670,15 @@ def _seed_telemetry(session: Session, context: ResolvedDemoContext) -> None:
                 api_key_id=None,
                 source=TelemetrySource.CUSTOM,
                 event_name="security.suspicious_usage",
-                occurred_at=base_time + timedelta(minutes=146),
-                received_at=base_time + timedelta(minutes=146),
+                occurred_at=base_time + timedelta(minutes=228),
+                received_at=base_time + timedelta(minutes=228),
                 correlation_id="seed-security-1",
                 request_id="seed-security-1",
                 session_id=None,
                 properties={
                     "summary": "Unusual geo for publishable key usage in a low-volume region.",
                     "severity": "medium",
+                    "region": "BR",
                 },
             ),
             TelemetryEvent(
@@ -631,8 +689,8 @@ def _seed_telemetry(session: Session, context: ResolvedDemoContext) -> None:
                 api_key_id=None,
                 source=TelemetrySource.CUSTOM,
                 event_name="communication.alert",
-                occurred_at=base_time + timedelta(minutes=164),
-                received_at=base_time + timedelta(minutes=164),
+                occurred_at=base_time + timedelta(minutes=244),
+                received_at=base_time + timedelta(minutes=244),
                 correlation_id="seed-comm-1",
                 request_id="seed-comm-1",
                 session_id=None,
@@ -643,6 +701,7 @@ def _seed_telemetry(session: Session, context: ResolvedDemoContext) -> None:
             ),
         ]
     )
+    session.add_all(telemetry_rows)
     session.flush()
 
 

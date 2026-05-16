@@ -195,6 +195,8 @@ export declare const webRoutePerformanceSchema: z.ZodObject<{
     route: z.ZodString;
     latencyMs: z.ZodNumber;
     navigationType: z.ZodOptional<z.ZodString>;
+    apdexScore: z.ZodOptional<z.ZodNumber>;
+    activeUsers: z.ZodOptional<z.ZodNumber>;
     metadata: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodType<JsonValue, unknown, z.core.$ZodTypeInternals<JsonValue, unknown>>>>;
     occurredAt: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodDate]>>;
     correlationId: z.ZodOptional<z.ZodString>;
@@ -252,6 +254,8 @@ export declare const serviceHealthSchema: z.ZodObject<{
     latencyMs: z.ZodOptional<z.ZodNumber>;
     dependencyName: z.ZodOptional<z.ZodString>;
     errorRate: z.ZodOptional<z.ZodNumber>;
+    region: z.ZodOptional<z.ZodString>;
+    processName: z.ZodOptional<z.ZodString>;
     metadata: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodType<JsonValue, unknown, z.core.$ZodTypeInternals<JsonValue, unknown>>>>;
     occurredAt: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodDate]>>;
     correlationId: z.ZodOptional<z.ZodString>;

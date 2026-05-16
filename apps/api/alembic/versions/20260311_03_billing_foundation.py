@@ -1,4 +1,11 @@
-"""add billing and savings foundation tables"""
+
+"""Add billing and savings foundation tables.
+
+This migration introduces financial primitives used by the billing and
+savings subsystems: cost records, savings baselines/records, invoices and
+invoice line items. The migration defines textual enums for sources,
+statuses, and line item types to keep the schema compact and stable.
+"""
 
 from __future__ import annotations
 
@@ -13,6 +20,9 @@ depends_on = None
 
 
 def upgrade() -> None:
+    # Enumerations: ownership mode, cost source, invoice status, and invoice
+    # line item types. Stored as textual enums (native_enum=False) so the
+    # schema remains portable across DB backends.
     ownership_mode = sa.Enum("MODE_A", "MODE_B", name="ownershipmode", native_enum=False)
     cost_source = sa.Enum(
         "CLOUD_PROVIDER",
@@ -46,6 +56,8 @@ def upgrade() -> None:
         native_enum=False,
     )
 
+    # cost_records: primitive storage for raw cost/usage entries. Suitable for
+    # rollups and aggregation pipelines downstream.
     op.create_table(
         "cost_records",
         sa.Column("tenant_id", sa.String(length=36), nullable=False),
@@ -148,6 +160,8 @@ def upgrade() -> None:
         unique=False,
     )
 
+    # savings_baseline_models: configuration for baseline models used to
+    # calculate expected vs optimized spend.
     op.create_table(
         "savings_baseline_models",
         sa.Column("tenant_id", sa.String(length=36), nullable=False),
@@ -247,6 +261,7 @@ def upgrade() -> None:
         unique=False,
     )
 
+    # savings_records: computed/observed savings against baseline models
     op.create_table(
         "savings_records",
         sa.Column("tenant_id", sa.String(length=36), nullable=False),
@@ -356,6 +371,7 @@ def upgrade() -> None:
         unique=False,
     )
 
+    # invoices and invoice_line_items: billing documents and their lines.
     op.create_table(
         "invoices",
         sa.Column("tenant_id", sa.String(length=36), nullable=False),

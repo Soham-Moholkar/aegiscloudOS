@@ -1,4 +1,11 @@
-"""create foundation tables"""
+"""Create foundation tables.
+
+This migration establishes the core identity and tenancy data model used by
+the control plane. It defines tenants, workspaces, projects, environments,
+authentication sessions, API keys, and an audit event stream. The logic in
+this file is intentionally straightforward Alembic `op.create_table` and
+`op.create_index` calls; comments below explain the intent of each block.
+"""
 
 from __future__ import annotations
 
@@ -13,9 +20,14 @@ depends_on = None
 
 
 def upgrade() -> None:
+    # ENUMs: define reusable textual enums for columns that model simple
+    # domain choices. These are created at runtime by SQLAlchemy when the
+    # table columns referencing them are created.
     ownership_mode = sa.Enum("MODE_A", "MODE_B", name="ownershipmode", native_enum=False)
     api_key_kind = sa.Enum("PUBLISHABLE", "SECRET", name="apikeykind", native_enum=False)
 
+    # tenants: top-level tenant record. Many other tables reference tenant_id
+    # and are CASCADE-deleted when a tenant is removed.
     op.create_table(
         "tenants",
         sa.Column("name", sa.String(length=120), nullable=False),
@@ -33,6 +45,7 @@ def upgrade() -> None:
     )
     op.create_index(op.f("ix_tenants_slug"), "tenants", ["slug"], unique=False)
 
+    # workspaces: logical grouping within a tenant.
     op.create_table(
         "workspaces",
         sa.Column("tenant_id", sa.String(length=36), nullable=False),
@@ -56,6 +69,7 @@ def upgrade() -> None:
     )
     op.create_index(op.f("ix_workspaces_tenant_id"), "workspaces", ["tenant_id"], unique=False)
 
+    # projects: belong to a workspace and tenant; include ownership_mode enum
     op.create_table(
         "projects",
         sa.Column("tenant_id", sa.String(length=36), nullable=False),
@@ -89,6 +103,7 @@ def upgrade() -> None:
     op.create_index(op.f("ix_projects_tenant_id"), "projects", ["tenant_id"], unique=False)
     op.create_index(op.f("ix_projects_workspace_id"), "projects", ["workspace_id"], unique=False)
 
+    # project_environments: per-project environment (dev/stage/prod) metadata
     op.create_table(
         "project_environments",
         sa.Column("tenant_id", sa.String(length=36), nullable=False),
@@ -147,6 +162,7 @@ def upgrade() -> None:
         unique=False,
     )
 
+    # auth_sessions: short-lived session tokens for API clients / UI sessions
     op.create_table(
         "auth_sessions",
         sa.Column("tenant_id", sa.String(length=36), nullable=False),
@@ -216,6 +232,7 @@ def upgrade() -> None:
         op.f("ix_auth_sessions_workspace_id"), "auth_sessions", ["workspace_id"], unique=False
     )
 
+    # api_keys: long-lived API credentials with hashed values and scopes
     op.create_table(
         "api_keys",
         sa.Column("tenant_id", sa.String(length=36), nullable=False),
@@ -274,6 +291,8 @@ def upgrade() -> None:
     op.create_index(op.f("ix_api_keys_tenant_id"), "api_keys", ["tenant_id"], unique=False)
     op.create_index(op.f("ix_api_keys_workspace_id"), "api_keys", ["workspace_id"], unique=False)
 
+    # audit_events: append-only event stream for auditing actions across the
+    # platform. Many columns are nullable to allow cross-tenant/global events.
     op.create_table(
         "audit_events",
         sa.Column("tenant_id", sa.String(length=36), nullable=True),
@@ -340,6 +359,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    # Reverse operations in reverse order of creation to satisfy FK dependencies.
     op.drop_index(op.f("ix_audit_events_workspace_id"), table_name="audit_events")
     op.drop_index(op.f("ix_audit_events_tenant_id"), table_name="audit_events")
     op.drop_index(op.f("ix_audit_events_project_id"), table_name="audit_events")

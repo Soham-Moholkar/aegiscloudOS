@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from services.auth.models import ApiKeyKind
 from services.billing.models import CostSource, InvoiceLineItemType, InvoiceStatus
 from services.mcp.models import MCPServerStatus
@@ -108,6 +108,16 @@ class TelemetryBatchRequest(BaseModel):
     project_id: str
     environment_id: str | None = None
     events: list[TelemetryEventInput] = Field(min_length=1)
+
+
+class OTLPTraceIngestRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    resource_spans: list[dict[str, object]] = Field(
+        alias="resourceSpans",
+        default_factory=list,
+        min_length=1,
+    )
 
 
 class TelemetryIngestResponse(BaseModel):
@@ -567,6 +577,38 @@ class PortalContextResponse(BaseModel):
     current_context: PortalContextItemResponse
     contexts: list[PortalContextItemResponse]
     notifications: list[PortalItemResponse] = Field(default_factory=list)
+
+
+class PortalFeatureMutationResponse(BaseModel):
+    method: str
+    path: str
+    purpose: str
+
+
+class PortalFeatureResponse(BaseModel):
+    key: str
+    label: str
+    group: str
+    kind: str
+    frontend_href: str
+    legacy_section: str | None = None
+    backend_page_path: str | None = None
+    backend_surface_path: str | None = None
+    detail_backend_surface_path: str | None = None
+    export_path: str | None = None
+    summary: str
+    supports_live: bool
+    supports_export: bool
+    query_params: list[str] = Field(default_factory=list)
+    mutations: list[PortalFeatureMutationResponse] = Field(default_factory=list)
+
+
+class PortalFeatureMapResponse(BaseModel):
+    live_stream_path: str
+    supports_live_refresh: bool
+    feature_count: int
+    mutation_count: int
+    features: list[PortalFeatureResponse] = Field(default_factory=list)
 
 
 class PortalAuthResponse(BaseModel):

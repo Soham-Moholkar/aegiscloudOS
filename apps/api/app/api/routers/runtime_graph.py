@@ -14,6 +14,8 @@ from services.runtime_graph.service import (
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import (
+    assert_api_key_context_access,
+    assert_context_access,
     get_correlation_id,
     get_db,
     require_api_key,
@@ -51,6 +53,14 @@ def create_runtime_graph_node_endpoint(
     auth_session: AuthSession = Depends(require_auth_session),
     correlation_id: str = Depends(get_correlation_id),
 ) -> RuntimeGraphNodeResponse:
+    assert_context_access(
+        db,
+        auth_session,
+        tenant_id=payload.tenant_id,
+        workspace_id=payload.workspace_id,
+        project_id=payload.project_id,
+        environment_id=payload.environment_id,
+    )
     node = create_runtime_graph_node(
         db,
         tenant_id=payload.tenant_id,
@@ -92,6 +102,14 @@ def create_runtime_graph_edge_endpoint(
     auth_session: AuthSession = Depends(require_auth_session),
     correlation_id: str = Depends(get_correlation_id),
 ) -> RuntimeGraphEdgeResponse:
+    assert_context_access(
+        db,
+        auth_session,
+        tenant_id=payload.tenant_id,
+        workspace_id=payload.workspace_id,
+        project_id=payload.project_id,
+        environment_id=payload.environment_id,
+    )
     source_node = db.get(RuntimeGraphNode, payload.source_node_id)
     target_node = db.get(RuntimeGraphNode, payload.target_node_id)
     if source_node is None or target_node is None:
@@ -145,8 +163,13 @@ def create_runtime_graph_edge_endpoint(
 def get_runtime_graph(
     project_id: str = Query(..., min_length=1),
     db: Session = Depends(get_db),
-    _api_key: ApiKey = Depends(require_api_key(ApiKeyKind.SECRET)),
+    api_key: ApiKey = Depends(require_api_key(ApiKeyKind.SECRET)),
 ) -> RuntimeGraphSnapshotResponse:
+    assert_api_key_context_access(
+        api_key,
+        project_id=project_id,
+        required_scope="orchestration:read",
+    )
     snapshot = get_runtime_graph_snapshot(db, project_id=project_id)
     return RuntimeGraphSnapshotResponse(
         project_id=snapshot.project_id,

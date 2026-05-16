@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Download, KeyRound } from "lucide-react";
+import { Download, KeyRound, PlugZap, ServerCog } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 
 import type { PortalApiKeyResult, PortalContextDocument } from "@/lib/portal-types";
 import type { DashboardPackage } from "@/lib/dashboard-types";
+import type { McpServerResult, ProviderCapabilityResult } from "@/lib/backend-api";
 import { CopyButton } from "@/components/app/copy-button";
 import { PortalInlinePending } from "@/components/app/portal-state";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -29,6 +30,13 @@ const quickStartSnippets: Record<string, string> = {
   "shared-foundations": `pnpm add @aegiscloud/contracts @aegiscloud/shared-types @aegiscloud/shared-utils`,
 };
 
+function splitList(value: string) {
+  return value
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
 export function IntegrationsPanel({
   context,
   packages,
@@ -42,6 +50,27 @@ export function IntegrationsPanel({
   const [pending, setPending] = useState(false);
   const [createdKey, setCreatedKey] = useState<PortalApiKeyResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [providerName, setProviderName] = useState(context.current_context.provider || "aws");
+  const [domainName, setDomainName] = useState("cloud-ops");
+  const [capabilityKey, setCapabilityKey] = useState("compute.autoscale.guardrail");
+  const [capabilityType, setCapabilityType] = useState("optimization");
+  const [capabilityMaturity, setCapabilityMaturity] = useState("beta");
+  const [connectorKey, setConnectorKey] = useState("aws-managed-ops");
+  const [capabilityDescription, setCapabilityDescription] = useState(
+    "Approval-gated scaling and rollback action support.",
+  );
+  const [requiresApproval, setRequiresApproval] = useState(true);
+  const [supportsDryRun, setSupportsDryRun] = useState(true);
+  const [mcpName, setMcpName] = useState("ops-command-plane");
+  const [mcpTransport, setMcpTransport] = useState("http");
+  const [mcpEndpoint, setMcpEndpoint] = useState("https://mcp.ops.example.com/rpc");
+  const [mcpAuthScheme, setMcpAuthScheme] = useState("bearer");
+  const [mcpCapabilities, setMcpCapabilities] = useState("runbook.execute, rollback.prepare");
+  const [mcpScopes, setMcpScopes] = useState("orchestration:write, audit:write");
+  const [pendingIntegration, setPendingIntegration] = useState<"capability" | "mcp" | null>(null);
+  const [createdCapability, setCreatedCapability] = useState<ProviderCapabilityResult | null>(null);
+  const [createdMcpServer, setCreatedMcpServer] = useState<McpServerResult | null>(null);
+  const [integrationError, setIntegrationError] = useState<string | null>(null);
 
   async function handleCreateKey(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -76,6 +105,97 @@ export function IntegrationsPanel({
     setCreatedKey(payload);
     setPending(false);
     toast.success(`${payload.key_kind} key created.`);
+    router.refresh();
+  }
+
+  async function handleRegisterCapability(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPendingIntegration("capability");
+    setIntegrationError(null);
+
+    const response = await csrfFetch("/api/app/providers/capabilities", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        tenant_id: context.current_context.tenant_id,
+        workspace_id: context.current_context.workspace_id,
+        project_id: context.current_context.project_id,
+        environment_id: context.current_context.environment_id,
+        provider_name: providerName,
+        domain_name: domainName,
+        capability_key: capabilityKey,
+        capability_type: capabilityType,
+        maturity: capabilityMaturity,
+        requires_approval: requiresApproval,
+        supports_dry_run: supportsDryRun,
+        connector_key: connectorKey,
+        description: capabilityDescription || null,
+        capability_metadata: {
+          source: "integrations-panel",
+        },
+      }),
+    });
+
+    if (!response.ok) {
+      const payload = (await response.json().catch(() => ({ detail: "Capability registration failed." }))) as {
+        detail?: string;
+      };
+      setPendingIntegration(null);
+      setIntegrationError(payload.detail ?? "Capability registration failed.");
+      return;
+    }
+
+    const payload = (await response.json()) as ProviderCapabilityResult;
+    setCreatedCapability(payload);
+    setPendingIntegration(null);
+    toast.success("Provider capability registered.");
+    router.refresh();
+  }
+
+  async function handleRegisterMcpServer(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPendingIntegration("mcp");
+    setIntegrationError(null);
+
+    const response = await csrfFetch("/api/app/mcp/servers", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        tenant_id: context.current_context.tenant_id,
+        workspace_id: context.current_context.workspace_id,
+        project_id: context.current_context.project_id,
+        environment_id: context.current_context.environment_id,
+        name: mcpName,
+        transport: mcpTransport,
+        endpoint_url: mcpEndpoint,
+        auth_scheme: mcpAuthScheme,
+        connector_ref: connectorKey || null,
+        status: "active",
+        capabilities: splitList(mcpCapabilities),
+        scopes: splitList(mcpScopes),
+        registration_metadata: {
+          source: "integrations-panel",
+        },
+      }),
+    });
+
+    if (!response.ok) {
+      const payload = (await response.json().catch(() => ({ detail: "MCP registration failed." }))) as {
+        detail?: string;
+      };
+      setPendingIntegration(null);
+      setIntegrationError(payload.detail ?? "MCP registration failed.");
+      return;
+    }
+
+    const payload = (await response.json()) as McpServerResult;
+    setCreatedMcpServer(payload);
+    setPendingIntegration(null);
+    toast.success("MCP server registered.");
     router.refresh();
   }
 
@@ -244,6 +364,184 @@ export function IntegrationsPanel({
         </CardContent>
       </Card>
       </div>
+
+      <Card className="border border-border/70 bg-surface/78 shadow-panel backdrop-blur">
+        <CardHeader className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <CardTitle className="text-2xl text-foreground">Provider and MCP registrations</CardTitle>
+            <Badge variant="secondary">Backend-backed</Badge>
+          </div>
+          <CardDescription className="text-sm leading-7 text-muted-foreground">
+            Register provider capabilities and MCP servers against the active project and environment.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 xl:grid-cols-2">
+          <form className="grid gap-4 rounded-[1.5rem] border border-border/70 bg-background/55 p-4" onSubmit={handleRegisterCapability}>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-medium text-foreground">Provider capability</p>
+              <PlugZap className="size-4 text-muted-foreground" />
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <label className="grid gap-2 text-sm text-muted-foreground">
+                <span>Provider name</span>
+                <Input
+                  id="provider-capability-provider"
+                  value={providerName}
+                  onChange={(event) => setProviderName(event.target.value)}
+                />
+              </label>
+              <label className="grid gap-2 text-sm text-muted-foreground">
+                <span>Domain</span>
+                <Input
+                  id="provider-capability-domain"
+                  value={domainName}
+                  onChange={(event) => setDomainName(event.target.value)}
+                />
+              </label>
+              <label className="grid gap-2 text-sm text-muted-foreground">
+                <span>Capability key</span>
+                <Input
+                  id="provider-capability-key"
+                  value={capabilityKey}
+                  onChange={(event) => setCapabilityKey(event.target.value)}
+                />
+              </label>
+              <label className="grid gap-2 text-sm text-muted-foreground">
+                <span>Capability type</span>
+                <Input
+                  id="provider-capability-type"
+                  value={capabilityType}
+                  onChange={(event) => setCapabilityType(event.target.value)}
+                />
+              </label>
+              <label className="grid gap-2 text-sm text-muted-foreground">
+                <span>Connector key</span>
+                <Input
+                  id="provider-capability-connector"
+                  value={connectorKey}
+                  onChange={(event) => setConnectorKey(event.target.value)}
+                />
+              </label>
+              <label className="grid gap-2 text-sm text-muted-foreground">
+                <span>Maturity</span>
+                <select
+                  id="provider-capability-maturity"
+                  aria-label="Capability maturity"
+                  className="rounded-xl border border-border/70 bg-background/70 px-3 py-2 text-sm text-foreground"
+                  value={capabilityMaturity}
+                  onChange={(event) => setCapabilityMaturity(event.target.value)}
+                >
+                  <option value="experimental">Experimental</option>
+                  <option value="beta">Beta</option>
+                  <option value="ga">GA</option>
+                </select>
+              </label>
+            </div>
+            <label className="grid gap-2 text-sm text-muted-foreground">
+              <span>Description</span>
+              <Input
+                id="provider-capability-description"
+                value={capabilityDescription}
+                onChange={(event) => setCapabilityDescription(event.target.value)}
+              />
+            </label>
+            <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={requiresApproval}
+                  onChange={(event) => setRequiresApproval(event.target.checked)}
+                />
+                Requires approval
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={supportsDryRun}
+                  onChange={(event) => setSupportsDryRun(event.target.checked)}
+                />
+                Supports dry run
+              </label>
+            </div>
+            <Button type="submit" disabled={pendingIntegration === "capability"}>
+              <PlugZap className="size-4" />
+              {pendingIntegration === "capability" ? "Registering..." : "Register provider capability"}
+            </Button>
+          </form>
+
+          <form className="grid gap-4 rounded-[1.5rem] border border-border/70 bg-background/55 p-4" onSubmit={handleRegisterMcpServer}>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-medium text-foreground">MCP server</p>
+              <ServerCog className="size-4 text-muted-foreground" />
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <label className="grid gap-2 text-sm text-muted-foreground">
+                <span>Server name</span>
+                <Input id="mcp-server-name" value={mcpName} onChange={(event) => setMcpName(event.target.value)} />
+              </label>
+              <label className="grid gap-2 text-sm text-muted-foreground">
+                <span>Transport</span>
+                <select
+                  id="mcp-server-transport"
+                  aria-label="MCP transport"
+                  className="rounded-xl border border-border/70 bg-background/70 px-3 py-2 text-sm text-foreground"
+                  value={mcpTransport}
+                  onChange={(event) => setMcpTransport(event.target.value)}
+                >
+                  <option value="http">HTTP</option>
+                  <option value="sse">SSE</option>
+                  <option value="stdio">stdio</option>
+                </select>
+              </label>
+              <label className="grid gap-2 text-sm text-muted-foreground md:col-span-2">
+                <span>Endpoint URL</span>
+                <Input id="mcp-server-endpoint" value={mcpEndpoint} onChange={(event) => setMcpEndpoint(event.target.value)} />
+              </label>
+              <label className="grid gap-2 text-sm text-muted-foreground">
+                <span>Auth scheme</span>
+                <Input id="mcp-server-auth" value={mcpAuthScheme} onChange={(event) => setMcpAuthScheme(event.target.value)} />
+              </label>
+              <label className="grid gap-2 text-sm text-muted-foreground">
+                <span>Scopes</span>
+                <Input id="mcp-server-scopes" value={mcpScopes} onChange={(event) => setMcpScopes(event.target.value)} />
+              </label>
+            </div>
+            <label className="grid gap-2 text-sm text-muted-foreground">
+              <span>Capabilities</span>
+              <Input
+                id="mcp-server-capabilities"
+                value={mcpCapabilities}
+                onChange={(event) => setMcpCapabilities(event.target.value)}
+              />
+            </label>
+            <Button type="submit" disabled={pendingIntegration === "mcp"}>
+              <ServerCog className="size-4" />
+              {pendingIntegration === "mcp" ? "Registering..." : "Register MCP server"}
+            </Button>
+          </form>
+
+          {integrationError ? (
+            <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100 xl:col-span-2">
+              {integrationError}
+            </div>
+          ) : null}
+          {pendingIntegration ? (
+            <div className="xl:col-span-2">
+              <PortalInlinePending label="Submitting integration registration to the FastAPI backend." />
+            </div>
+          ) : null}
+          {createdCapability ? (
+            <div className="rounded-2xl border border-border/70 bg-background/60 p-4 text-sm text-muted-foreground">
+              Provider capability ID: <span className="font-mono text-foreground">{createdCapability.capability_id}</span>
+            </div>
+          ) : null}
+          {createdMcpServer ? (
+            <div className="rounded-2xl border border-border/70 bg-background/60 p-4 text-sm text-muted-foreground">
+              MCP server ID: <span className="font-mono text-foreground">{createdMcpServer.mcp_server_id}</span>
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
     </div>
   );
 }

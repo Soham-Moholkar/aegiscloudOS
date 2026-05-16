@@ -42,6 +42,30 @@ def test_portal_login_and_pages_work(client: TestClient, db_session: Session) ->
     assert integrations.status_code == 200
     assert integrations.json()["summary"][0]["value"] == "6"
 
+    database = client.get("/api/v1/portal/database", headers=headers)
+    assert database.status_code == 200
+    database_payload = database.json()
+    assert database_payload["title"] == "Database"
+    assert any(section["key"] == "database-entry-points" for section in database_payload["sections"])
+
+    features = client.get("/api/v1/portal/features", headers=headers)
+    assert features.status_code == 200
+    features_payload = features.json()
+    assert features_payload["supports_live_refresh"] is True
+    assert features_payload["live_stream_path"] == "/api/v1/portal-data/stream"
+    assert features_payload["feature_count"] >= 20
+    database_feature = next(
+        feature for feature in features_payload["features"] if feature["key"] == "database"
+    )
+    assert database_feature["backend_page_path"] == "/api/v1/portal/database"
+    dashboards_feature = next(
+        feature for feature in features_payload["features"] if feature["key"] == "dashboards"
+    )
+    assert any(
+        mutation["path"] == "/api/v1/observe/dashboards/{dashboard_id}/widgets"
+        for mutation in dashboards_feature["mutations"]
+    )
+
     communication = client.get("/api/v1/portal/communication", headers=headers)
     assert communication.status_code == 200
     communication_payload = communication.json()

@@ -165,6 +165,21 @@ def _event_prop(event: TelemetryEvent, key: str, default: Any = None) -> Any:
     return event.properties.get(key, default)
 
 
+def _filter_events_for_query(
+    events: list[TelemetryEvent], query: str | None
+) -> list[TelemetryEvent]:
+    if not query:
+        return events
+    lowered = query.lower()
+    return [
+        event
+        for event in events
+        if lowered in event.event_name.lower()
+        or lowered in str(event.properties).lower()
+        or lowered in (event.correlation_id or "").lower()
+    ]
+
+
 def _build_scope_select(model: type, snapshot: ObserveSnapshot) -> Select[Any]:
     statement = select(model).where(model.project_id == snapshot.context.project_id)
     if getattr(snapshot.context, "environment_id", None):
@@ -176,31 +191,41 @@ def _build_scope_select(model: type, snapshot: ObserveSnapshot) -> Select[Any]:
 
 
 def _query_events(session: Session, snapshot: ObserveSnapshot) -> list[TelemetryEvent]:
+    def _scoped_statement(*, since: datetime | None = None, descending: bool = False) -> Select[Any]:
+        statement = select(TelemetryEvent).where(TelemetryEvent.project_id == snapshot.context.project_id)
+        if since is not None:
+            statement = statement.where(TelemetryEvent.occurred_at >= since)
+        if snapshot.context.environment_id:
+            statement = statement.where(
+                (TelemetryEvent.environment_id == snapshot.context.environment_id)
+                | (TelemetryEvent.environment_id.is_(None))
+            )
+        order_clause = TelemetryEvent.occurred_at.desc() if descending else TelemetryEvent.occurred_at.asc()
+        return statement.order_by(order_clause)
+
     since = _window_start(snapshot.range_key)
-    statement = (
-        select(TelemetryEvent)
-        .where(
-            TelemetryEvent.project_id == snapshot.context.project_id,
-            TelemetryEvent.occurred_at >= since,
-        )
-        .order_by(TelemetryEvent.occurred_at.asc())
+    events = _filter_events_for_query(list(session.scalars(_scoped_statement(since=since))), snapshot.query)
+    if events:
+        return events
+
+    fallback_since = utcnow() - timedelta(days=30)
+    fallback_events = _filter_events_for_query(
+        list(session.scalars(_scoped_statement(since=fallback_since))),
+        snapshot.query,
     )
-    if snapshot.context.environment_id:
-        statement = statement.where(
-            (TelemetryEvent.environment_id == snapshot.context.environment_id)
-            | (TelemetryEvent.environment_id.is_(None))
+    if fallback_events:
+        return fallback_events
+
+    latest_events = list(
+        reversed(
+            list(
+                session.scalars(
+                    _scoped_statement(descending=True).limit(250)
+                )
+            )
         )
-    events = list(session.scalars(statement))
-    if snapshot.query:
-        query = snapshot.query.lower()
-        events = [
-            event
-            for event in events
-            if query in event.event_name.lower()
-            or query in str(event.properties).lower()
-            or query in (event.correlation_id or "").lower()
-        ]
-    return events
+    )
+    return _filter_events_for_query(latest_events, snapshot.query)
 
 
 def _query_scope_rows(
@@ -400,28 +425,59 @@ def _route_to_service(route: str | None) -> tuple[str, str, str]:
     return (slug, safe_route.replace("/api/", "").replace("/", " ").title(), "api")
 
 
+def _new_service_record(
+    *,
+    service_id: str,
+    title: str,
+    category: str,
+    provider: str,
+    entrypoint: bool,
+    health: str = "healthy",
+    deployment: str = "stable",
+) -> dict[str, Any]:
+    return {
+        "id": service_id,
+        "title": title,
+        "service_key": service_id,
+        "category": category,
+        "provider": provider,
+        "health": health,
+        "entrypoint": entrypoint,
+        "latencies": [],
+        "requests": 0,
+        "failed_requests": 0,
+        "routes": set(),
+        "dependencies": set(),
+        "deployment": deployment,
+    }
+
+
+def _service_health_status(explicit_health: str, *, avg_latency_ms: float, error_rate: float) -> str:
+    lowered = explicit_health.lower()
+    if lowered in {"degraded", "critical", "failed"} or error_rate >= 0.05 or avg_latency_ms >= 700:
+        return "degraded"
+    if lowered in {"warning", "watching"} or error_rate >= 0.02 or avg_latency_ms >= 350:
+        return "warning"
+    return "healthy"
+
+
 def _build_service_inventory(snapshot: ObserveSnapshot) -> list[dict[str, Any]]:
     services: dict[str, dict[str, Any]] = {}
+    runtime_nodes_by_id = {node.id: node for node in snapshot.runtime_nodes}
 
     for node in snapshot.runtime_nodes:
         if node.node_type != RuntimeGraphNodeType.SERVICE:
             continue
         service_id = slugify(node.node_key)
-        services[service_id] = {
-            "id": service_id,
-            "title": node.display_name,
-            "service_key": node.node_key,
-            "category": node.domain or "service",
-            "provider": node.provider or snapshot.context.provider,
-            "health": node.health_status.value,
-            "entrypoint": node.is_entrypoint,
-            "latencies": [],
-            "requests": 0,
-            "errors": 0,
-            "routes": set(),
-            "dependencies": set(),
-            "deployment": "stable",
-        }
+        services[service_id] = _new_service_record(
+            service_id=service_id,
+            title=node.display_name,
+            category=node.domain or "service",
+            provider=node.provider or snapshot.context.provider,
+            entrypoint=node.is_entrypoint,
+            health=node.health_status.value,
+        )
+        services[service_id]["service_key"] = node.node_key
 
     for event in snapshot.events:
         route = _event_prop(event, "route")
@@ -429,33 +485,31 @@ def _build_service_inventory(snapshot: ObserveSnapshot) -> list[dict[str, Any]]:
             service_id, title, category = _route_to_service(route)
             service = services.setdefault(
                 service_id,
-                {
-                    "id": service_id,
-                    "title": title,
-                    "service_key": service_id,
-                    "category": category,
-                    "provider": snapshot.context.provider,
-                    "health": "healthy",
-                    "entrypoint": False,
-                    "latencies": [],
-                    "requests": 0,
-                    "errors": 0,
-                    "routes": set(),
-                    "dependencies": set(),
-                    "deployment": "stable",
-                },
+                _new_service_record(
+                    service_id=service_id,
+                    title=title,
+                    category=category,
+                    provider=snapshot.context.provider,
+                    entrypoint=bool(route),
+                ),
             )
             latency_ms = float(_event_prop(event, "latency_ms", 0) or 0)
             service["latencies"].append(latency_ms)
             requests = int(_event_prop(event, "requests", 1) or 1)
             service["requests"] += requests
+            service["entrypoint"] = service["entrypoint"] or bool(route)
+            service["provider"] = str(
+                _event_prop(event, "provider", _event_prop(event, "provider_name", service["provider"]))
+                or service["provider"]
+            )
             if route:
                 service["routes"].add(route)
             if int(_event_prop(event, "status_code", 200) or 200) >= 500:
-                service["errors"] += 1
+                service["failed_requests"] += requests
                 service["health"] = "degraded"
-            if _event_prop(event, "service_health") == "degraded":
-                service["health"] = "degraded"
+            service_health = str(_event_prop(event, "service_health", service["health"]) or service["health"])
+            if service_health.lower() in {"degraded", "warning"}:
+                service["health"] = service_health.lower()
             if route == "/api/checkout":
                 service["dependencies"].update({"payment-gateway", "catalog-db"})
             elif route == "/api/recommendations":
@@ -469,56 +523,56 @@ def _build_service_inventory(snapshot: ObserveSnapshot) -> list[dict[str, Any]]:
         elif event.event_name == "deployment.health.check":
             services.setdefault(
                 "deployment-api",
-                {
-                    "id": "deployment-api",
-                    "title": "Deployment API",
-                    "service_key": "deployment-api",
-                    "category": "deployments",
-                    "provider": snapshot.context.provider,
-                    "health": "healthy",
-                    "entrypoint": False,
-                    "latencies": [],
-                    "requests": 0,
-                    "errors": 0,
-                    "routes": {"/api/deployments/current"},
-                    "dependencies": {"release-controller"},
-                    "deployment": "watching",
-                },
+                _new_service_record(
+                    service_id="deployment-api",
+                    title="Deployment API",
+                    category="deployments",
+                    provider=snapshot.context.provider,
+                    entrypoint=False,
+                    deployment="watching",
+                ),
             )
+            services["deployment-api"]["routes"].add("/api/deployments/current")
+            services["deployment-api"]["dependencies"].add("release-controller")
             if _event_prop(event, "service_health") == "degraded":
                 services["deployment-api"]["health"] = "degraded"
                 services["deployment-api"]["deployment"] = "at-risk"
 
     for edge in snapshot.runtime_edges:
-        source_node = next(
-            (node for node in snapshot.runtime_nodes if node.id == edge.source_node_id),
-            None,
-        )
-        target_node = next(
-            (node for node in snapshot.runtime_nodes if node.id == edge.target_node_id),
-            None,
-        )
+        source_node = runtime_nodes_by_id.get(edge.source_node_id)
+        target_node = runtime_nodes_by_id.get(edge.target_node_id)
         if not source_node or not target_node:
             continue
         source_service = services.get(slugify(source_node.node_key))
         if source_service:
-            source_service["dependencies"].add(slugify(target_node.display_name))
+            dependency_id = (
+                slugify(target_node.node_key)
+                if target_node.node_type == RuntimeGraphNodeType.SERVICE
+                else slugify(target_node.display_name)
+            )
+            source_service["dependencies"].add(dependency_id)
 
     rows: list[dict[str, Any]] = []
+    health_rank = {"degraded": 0, "warning": 1, "healthy": 2}
     for service in sorted(
         services.values(),
-        key=lambda item: (item["health"] != "degraded", item["title"]),
+        key=lambda item: (health_rank.get(str(item["health"]).lower(), 3), item["title"]),
     ):
         avg_latency = mean(service["latencies"]) if service["latencies"] else 0.0
-        throughput = service["requests"] or max(len(service["latencies"]) * 42, 18)
-        error_rate = service["errors"] / max(len(service["latencies"]), 1)
+        throughput = service["requests"] or len(service["latencies"])
+        error_rate = service["failed_requests"] / max(service["requests"], 1)
+        health = _service_health_status(
+            str(service["health"]),
+            avg_latency_ms=avg_latency,
+            error_rate=error_rate,
+        )
         rows.append(
             {
                 "id": service["id"],
                 "title": service["title"],
                 "category": service["category"],
                 "provider": service["provider"],
-                "health": service["health"],
+                "health": health,
                 "avg_latency_ms": round(avg_latency, 1),
                 "throughput": throughput,
                 "error_rate": round(error_rate, 3),
@@ -1567,6 +1621,7 @@ def build_services_payload(snapshot: ObserveSnapshot) -> dict[str, Any]:
 
 def build_service_detail_payload(snapshot: ObserveSnapshot, service_id: str) -> dict[str, Any]:
     services = _build_service_inventory(snapshot)
+    services_by_id = {item["id"]: item for item in services}
     service = next((item for item in services if item["id"] == service_id), None)
     if service is None:
         raise ValueError("Service not found.")
@@ -1616,10 +1671,14 @@ def build_service_detail_payload(snapshot: ObserveSnapshot, service_id: str) -> 
         ],
         "dependencies": [
             {
-                "id": slugify(dependency),
-                "label": dependency.replace("-", " ").title(),
+                "id": dependency,
+                "label": services_by_id[dependency]["title"]
+                if dependency in services_by_id
+                else dependency.replace("-", " ").title(),
                 "relationship": "calls",
-                "href": "/app/topology",
+                "href": services_by_id[dependency]["href"]
+                if dependency in services_by_id
+                else "/app/topology",
             }
             for dependency in service["dependencies"]
         ],

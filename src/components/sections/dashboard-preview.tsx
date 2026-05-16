@@ -13,6 +13,7 @@ import {
 } from "recharts";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getResponsiveChartSizing } from "@/components/ui/chart";
 
 const performanceData = [
   { week: "W1", latency: 214, deploys: 7 },
@@ -71,7 +72,7 @@ export function DashboardPreview() {
             </div>
             <div className="h-72 w-full">
               {mounted ? (
-                <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={288}>
+                <ResponsiveContainer {...getResponsiveChartSizing(288, { fillParent: true })}>
                   <AreaChart data={performanceData}>
                     <defs>
                       <linearGradient id="latencyGradient" x1="0" y1="0" x2="0" y2="1">
@@ -124,7 +125,7 @@ export function DashboardPreview() {
             </div>
             <div className="h-64 w-full">
               {mounted ? (
-                <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={256}>
+                <ResponsiveContainer {...getResponsiveChartSizing(256, { fillParent: true })}>
                   <BarChart data={savingsData} barGap={10}>
                     <CartesianGrid stroke="rgba(143,170,196,0.12)" vertical={false} />
                     <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "#9caab8", fontSize: 12 }} />

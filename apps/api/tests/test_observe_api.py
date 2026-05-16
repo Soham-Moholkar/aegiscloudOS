@@ -32,7 +32,11 @@ def test_observe_routes_and_dashboard_builder_work(client: TestClient) -> None:
 
     services = client.get("/api/v1/observe/services", headers=headers)
     assert services.status_code == 200
-    service_id = services.json()["services"][0]["id"]
+    services_payload = services.json()
+    assert len(services_payload["services"]) >= 2
+    assert any(service["throughput"] > 0 for service in services_payload["services"])
+    assert any(service["routes"] for service in services_payload["services"])
+    service_id = services_payload["services"][0]["id"]
 
     service_detail = client.get(f"/api/v1/observe/services/{service_id}", headers=headers)
     assert service_detail.status_code == 200
@@ -69,7 +73,22 @@ def test_observe_routes_and_dashboard_builder_work(client: TestClient) -> None:
 
     world_map = client.get("/api/v1/observe/map", headers=headers)
     assert world_map.status_code == 200
-    assert len(world_map.json()["modes"]) == 2
+    world_map_payload = world_map.json()
+    assert len(world_map_payload["modes"]) == 2
+    user_mode = next(mode for mode in world_map_payload["modes"] if mode["key"] == "user")
+    assert user_mode["regions"]
+    assert any(region["traffic"] > 0 for region in user_mode["regions"])
+    assert any(region["code"] == "ap-south-1" for region in user_mode["regions"])
+    region_code = user_mode["regions"][0]["code"]
+    region_detail = client.get(
+        f"/api/v1/observe/map/regions/{region_code}?mode=user",
+        headers=headers,
+    )
+    assert region_detail.status_code == 200
+    region_detail_payload = region_detail.json()
+    assert region_detail_payload["region"]["code"] == region_code
+    assert region_detail_payload["mode"] == "user"
+    assert region_detail_payload["summary"]
 
     dashboards = client.get("/api/v1/observe/dashboards", headers=headers)
     assert dashboards.status_code == 200

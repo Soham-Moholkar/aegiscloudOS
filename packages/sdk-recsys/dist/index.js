@@ -1,27 +1,59 @@
 import { conversionEventSchema, recsysEventSchema } from "@aegiscloud/contracts";
-function buildBaseProperties(input) {
-    const properties = {
-        entityId: input.entityId,
-        rankingVersion: input.rankingVersion,
-        ...input.metadata,
+const CONTEXT_PROPERTY_KEYS = [
+    "region",
+    "countryCode",
+    "city",
+    "latitude",
+    "longitude",
+    "providerRegion",
+    "entityType",
+    "entityId",
+    "parentEntityId",
+    "serviceName",
+    "processName",
+    "hostName",
+    "clusterName",
+    "route",
+    "topologyTags",
+];
+function mergeContextIntoProperties(base, context) {
+    const contextProperties = {};
+    if (context) {
+        for (const key of CONTEXT_PROPERTY_KEYS) {
+            const value = context[key];
+            if (value !== undefined) {
+                contextProperties[key] = value;
+            }
+        }
+    }
+    return {
+        ...contextProperties,
+        ...base,
     };
-    if (input.experimentTag) {
-        properties.experimentTag = input.experimentTag;
+}
+function buildBaseProperties(input, parsedEvent) {
+    const properties = mergeContextIntoProperties({
+        entityId: parsedEvent.entityId,
+        rankingVersion: parsedEvent.rankingVersion,
+        ...parsedEvent.metadata,
+    }, input);
+    if (parsedEvent.experimentTag) {
+        properties.experimentTag = parsedEvent.experimentTag;
     }
-    if (input.cohortTag) {
-        properties.cohortTag = input.cohortTag;
+    if (parsedEvent.cohortTag) {
+        properties.cohortTag = parsedEvent.cohortTag;
     }
-    if (input.segment) {
-        properties.segment = input.segment;
+    if (parsedEvent.segment) {
+        properties.segment = parsedEvent.segment;
     }
-    if (input.featureFreshnessSeconds !== undefined) {
-        properties.featureFreshnessSeconds = input.featureFreshnessSeconds;
+    if (parsedEvent.featureFreshnessSeconds !== undefined) {
+        properties.featureFreshnessSeconds = parsedEvent.featureFreshnessSeconds;
     }
-    if (input.embeddingFreshnessSeconds !== undefined) {
-        properties.embeddingFreshnessSeconds = input.embeddingFreshnessSeconds;
+    if (parsedEvent.embeddingFreshnessSeconds !== undefined) {
+        properties.embeddingFreshnessSeconds = parsedEvent.embeddingFreshnessSeconds;
     }
-    if (input.upliftPercent !== undefined) {
-        properties.upliftPercent = input.upliftPercent;
+    if (parsedEvent.upliftPercent !== undefined) {
+        properties.upliftPercent = parsedEvent.upliftPercent;
     }
     return properties;
 }
@@ -37,7 +69,7 @@ export function createImpressionEvent(input) {
     const event = recsysEventSchema.parse(input);
     return {
         eventName: "recsys.impression",
-        properties: buildBaseProperties(event),
+        properties: buildBaseProperties(input, event),
         options: buildOptions(event),
     };
 }
@@ -45,7 +77,7 @@ export function createClickEvent(input) {
     const event = recsysEventSchema.parse(input);
     return {
         eventName: "recsys.click",
-        properties: buildBaseProperties(event),
+        properties: buildBaseProperties(input, event),
         options: buildOptions(event),
     };
 }
@@ -54,7 +86,7 @@ export function createConversionEvent(input) {
     return {
         eventName: "recsys.conversion",
         properties: {
-            ...buildBaseProperties(event),
+            ...buildBaseProperties(input, event),
             value: event.value,
             ...(event.currency ? { currency: event.currency } : {}),
         },
@@ -68,7 +100,7 @@ export function createFreshnessEvent(input) {
     }
     return {
         eventName: "recsys.freshness",
-        properties: buildBaseProperties(event),
+        properties: buildBaseProperties(input, event),
         options: buildOptions(event),
     };
 }
@@ -79,7 +111,7 @@ export function createExperimentOutcomeEvent(input) {
     }
     return {
         eventName: "recsys.experiment_outcome",
-        properties: buildBaseProperties(event),
+        properties: buildBaseProperties(input, event),
         options: buildOptions(event),
     };
 }

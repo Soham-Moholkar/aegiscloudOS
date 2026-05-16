@@ -18,6 +18,7 @@ import type {
   ObserveInfraResponse,
   ObserveLogsResponse,
   ObserveMapResponse,
+  ObserveMapRegionDetailResponse,
   ObserveNotebookDetailResponse,
   ObserveNotebooksResponse,
   ObserveProblemDetailResponse,
@@ -57,6 +58,224 @@ const DEFAULT_BACKEND_CANDIDATES = [
 ].filter((value, index, array): value is string => Boolean(value) && array.indexOf(value) === index);
 
 let preferredBackendBaseUrl = EXPLICIT_BACKEND_BASE_URL ?? RUNTIME_BACKEND_BASE_URL;
+
+type JsonRecord = Record<string, unknown>;
+
+interface ScopedMutationPayload {
+  tenant_id: string;
+  workspace_id: string;
+  project_id: string;
+  environment_id?: string | null;
+}
+
+export interface ProviderCapabilityPayload extends ScopedMutationPayload {
+  provider_name: string;
+  domain_name: string;
+  capability_key: string;
+  capability_type: string;
+  maturity?: "experimental" | "beta" | "ga";
+  requires_approval?: boolean;
+  supports_dry_run?: boolean;
+  connector_key: string;
+  description?: string | null;
+  capability_metadata?: JsonRecord;
+}
+
+export interface ProviderCapabilityResult {
+  capability_id: string;
+  provider_name: string;
+  domain_name: string;
+  capability_key: string;
+  capability_type: string;
+  maturity: string;
+  requires_approval: boolean;
+  supports_dry_run: boolean;
+  connector_key: string;
+  description?: string | null;
+  capability_metadata: JsonRecord;
+}
+
+export interface McpServerPayload extends ScopedMutationPayload {
+  name: string;
+  transport: string;
+  endpoint_url: string;
+  auth_scheme: string;
+  connector_ref?: string | null;
+  status?: "active" | "inactive" | "error";
+  capabilities?: string[];
+  scopes?: string[];
+  registration_metadata?: JsonRecord;
+}
+
+export interface McpServerResult {
+  mcp_server_id: string;
+  name: string;
+  transport: string;
+  endpoint_url: string;
+  auth_scheme: string;
+  connector_ref?: string | null;
+  status: string;
+  capabilities: string[];
+  scopes: string[];
+  registration_metadata: JsonRecord;
+}
+
+export interface ActionPlanPayload extends ScopedMutationPayload {
+  runtime_node_id?: string | null;
+  capability_id?: string | null;
+  mcp_server_id?: string | null;
+  action_type: string;
+  target_ref: string;
+  rationale: string;
+  desired_outcome?: string | null;
+  risk_level?: "low" | "medium" | "high" | "critical";
+  approval_state?: "pending" | "approved" | "rejected" | "not-required";
+  provider_hint?: string | null;
+  requested_by_subject: string;
+  plan_metadata?: JsonRecord;
+}
+
+export interface ActionPlanResult {
+  action_plan_id: string;
+  action_type: string;
+  target_ref: string;
+  risk_level: string;
+  approval_state: string;
+  requested_by_subject: string;
+}
+
+export interface ActionExecutionPayload {
+  action_plan_id: string;
+  status?: "pending" | "running" | "succeeded" | "failed" | "cancelled";
+  executor_kind: string;
+  run_reference?: string | null;
+  started_at: string;
+  completed_at?: string | null;
+  execution_metadata?: JsonRecord;
+}
+
+export interface ActionExecutionResult {
+  action_execution_id: string;
+  action_plan_id: string;
+  status: string;
+  executor_kind: string;
+  run_reference?: string | null;
+}
+
+export interface ActionVerificationPayload {
+  action_execution_id: string;
+  verification_status?: "pending" | "passed" | "failed";
+  verifier_type: string;
+  summary?: string | null;
+  evidence?: JsonRecord;
+  verified_at?: string | null;
+}
+
+export interface ActionVerificationResult {
+  action_verification_id: string;
+  action_execution_id: string;
+  verification_status: string;
+  verifier_type: string;
+  summary?: string | null;
+}
+
+export interface CostRecordPayload extends ScopedMutationPayload {
+  ownership_mode: string;
+  cost_source: "cloud_provider" | "model_provider" | "internal_ops";
+  provider: string;
+  category: string;
+  usage_quantity: number;
+  usage_unit: string;
+  gross_cost_usd: number;
+  net_cost_usd: number;
+  currency?: string;
+  recorded_at?: string | null;
+  resource_ref?: string | null;
+  description?: string | null;
+  attributes?: JsonRecord;
+}
+
+export interface CostRecordResult {
+  cost_record_id: string;
+  project_id: string;
+  ownership_mode: string;
+  cost_source: string;
+  gross_cost_usd: number;
+  net_cost_usd: number;
+  recorded_at: string;
+}
+
+export interface SavingsBaselinePayload extends ScopedMutationPayload {
+  ownership_mode: string;
+  baseline_kind: "projected_without_optimization" | "historical_average" | "manual_override";
+  model_key: string;
+  reference_window_days: number;
+  parameters?: JsonRecord;
+  notes?: string | null;
+}
+
+export interface SavingsBaselineResult {
+  baseline_model_id: string;
+  project_id: string;
+  ownership_mode: string;
+  baseline_kind: string;
+  model_key: string;
+}
+
+export interface SavingsRecordPayload extends ScopedMutationPayload {
+  baseline_model_id?: string | null;
+  ownership_mode: string;
+  category: string;
+  gross_cost_usd: number;
+  optimized_cost_usd: number;
+  savings_usd?: number | null;
+  recorded_at?: string | null;
+  attributes?: JsonRecord;
+}
+
+export interface SavingsRecordResult {
+  savings_record_id: string;
+  project_id: string;
+  category: string;
+  savings_usd: number;
+  savings_ratio: number;
+}
+
+export interface InvoiceLineItemPayload {
+  line_item_type: "usage" | "platform_fee" | "ops_fee" | "commission" | "savings_credit";
+  description: string;
+  quantity: number;
+  unit: string;
+  unit_price_usd: number;
+  amount_usd: number;
+  attributes?: JsonRecord;
+}
+
+export interface InvoicePayload extends ScopedMutationPayload {
+  ownership_mode: string;
+  period_start: string;
+  period_end: string;
+  status?: "draft" | "issued" | "paid" | "void";
+  currency?: string;
+  invoice_number?: string | null;
+  notes?: string | null;
+  line_items: InvoiceLineItemPayload[];
+}
+
+export interface InvoiceResult {
+  invoice_id: string;
+  invoice_number: string;
+  status: string;
+  ownership_mode: string;
+  period_start: string;
+  period_end: string;
+  currency: string;
+  subtotal_usd: number;
+  total_savings_usd: number;
+  total_fees_usd: number;
+  total_due_usd: number;
+  line_items: Array<InvoiceLineItemPayload & { invoice_line_item_id: string }>;
+}
 
 async function fetchBackendCandidate(
   baseUrl: string,
@@ -312,6 +531,21 @@ export async function fetchObserveMap(sessionToken: string, query = "") {
   });
 }
 
+export async function fetchObserveMapRegionDetail(
+  sessionToken: string,
+  regionCode: string,
+  query = "",
+) {
+  return portalBackendFetch<ObserveMapRegionDetailResponse>(
+    `/observe/map/regions/${encodeURIComponent(regionCode)}${query}`,
+    {
+      headers: {
+        "X-Session-Token": sessionToken,
+      },
+    },
+  );
+}
+
 export async function fetchObserveDashboards(sessionToken: string, query = "") {
   return portalBackendFetch<ObserveDashboardsResponse>(
     `/observe/dashboards${query}`,
@@ -421,6 +655,114 @@ export async function createPortalApiKey(
   },
 ) {
   return portalBackendFetch<PortalApiKeyResult>("/auth/api-keys", {
+    method: "POST",
+    headers: {
+      "X-Session-Token": sessionToken,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function createProviderCapability(
+  sessionToken: string,
+  payload: ProviderCapabilityPayload,
+) {
+  return portalBackendFetch<ProviderCapabilityResult>("/providers/capabilities", {
+    method: "POST",
+    headers: {
+      "X-Session-Token": sessionToken,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function createMcpServer(sessionToken: string, payload: McpServerPayload) {
+  return portalBackendFetch<McpServerResult>("/mcp/servers", {
+    method: "POST",
+    headers: {
+      "X-Session-Token": sessionToken,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function createActionPlan(sessionToken: string, payload: ActionPlanPayload) {
+  return portalBackendFetch<ActionPlanResult>("/orchestration/action-plans", {
+    method: "POST",
+    headers: {
+      "X-Session-Token": sessionToken,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function createActionExecution(
+  sessionToken: string,
+  payload: ActionExecutionPayload,
+) {
+  return portalBackendFetch<ActionExecutionResult>("/orchestration/action-executions", {
+    method: "POST",
+    headers: {
+      "X-Session-Token": sessionToken,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function createActionVerification(
+  sessionToken: string,
+  payload: ActionVerificationPayload,
+) {
+  return portalBackendFetch<ActionVerificationResult>("/orchestration/action-verifications", {
+    method: "POST",
+    headers: {
+      "X-Session-Token": sessionToken,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function createBillingCostRecord(
+  sessionToken: string,
+  payload: CostRecordPayload,
+) {
+  return portalBackendFetch<CostRecordResult>("/billing/cost-records", {
+    method: "POST",
+    headers: {
+      "X-Session-Token": sessionToken,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function createSavingsBaseline(
+  sessionToken: string,
+  payload: SavingsBaselinePayload,
+) {
+  return portalBackendFetch<SavingsBaselineResult>("/billing/savings-baselines", {
+    method: "POST",
+    headers: {
+      "X-Session-Token": sessionToken,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function createSavingsRecord(
+  sessionToken: string,
+  payload: SavingsRecordPayload,
+) {
+  return portalBackendFetch<SavingsRecordResult>("/billing/savings-records", {
+    method: "POST",
+    headers: {
+      "X-Session-Token": sessionToken,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function createInvoice(sessionToken: string, payload: InvoicePayload) {
+  return portalBackendFetch<InvoiceResult>("/billing/invoices", {
     method: "POST",
     headers: {
       "X-Session-Token": sessionToken,

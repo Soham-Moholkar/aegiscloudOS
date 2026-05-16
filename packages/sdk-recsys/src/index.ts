@@ -2,10 +2,49 @@ import { conversionEventSchema, recsysEventSchema } from "@aegiscloud/contracts"
 import type {
   ConversionEventInput,
   JsonObject,
+  RequestContext,
   RecsysEventInput,
   TelemetryEventOptions,
   TelemetrySink,
 } from "@aegiscloud/shared-types";
+
+const CONTEXT_PROPERTY_KEYS = [
+  "region",
+  "countryCode",
+  "city",
+  "latitude",
+  "longitude",
+  "providerRegion",
+  "entityType",
+  "entityId",
+  "parentEntityId",
+  "serviceName",
+  "processName",
+  "hostName",
+  "clusterName",
+  "route",
+  "topologyTags",
+] as const;
+
+function mergeContextIntoProperties(
+  base: JsonObject,
+  context?: Partial<RequestContext>,
+): JsonObject {
+  const contextProperties: JsonObject = {};
+  if (context) {
+    for (const key of CONTEXT_PROPERTY_KEYS) {
+      const value = context[key];
+      if (value !== undefined) {
+        contextProperties[key] = value;
+      }
+    }
+  }
+
+  return {
+    ...contextProperties,
+    ...base,
+  };
+}
 
 export interface PreparedRecsysEvent {
   eventName:
@@ -27,30 +66,36 @@ export interface RecsysExperimentOutcomeInput extends RecsysEventInput {
   upliftPercent: number;
 }
 
-function buildBaseProperties(input: RecsysEventInput): JsonObject {
-  const properties: JsonObject = {
-    entityId: input.entityId,
-    rankingVersion: input.rankingVersion,
-    ...input.metadata,
-  };
+function buildBaseProperties(
+  input: RecsysEventInput,
+  parsedEvent: RecsysEventInput,
+): JsonObject {
+  const properties: JsonObject = mergeContextIntoProperties(
+    {
+      entityId: parsedEvent.entityId,
+      rankingVersion: parsedEvent.rankingVersion,
+      ...parsedEvent.metadata,
+    },
+    input,
+  );
 
-  if (input.experimentTag) {
-    properties.experimentTag = input.experimentTag;
+  if (parsedEvent.experimentTag) {
+    properties.experimentTag = parsedEvent.experimentTag;
   }
-  if (input.cohortTag) {
-    properties.cohortTag = input.cohortTag;
+  if (parsedEvent.cohortTag) {
+    properties.cohortTag = parsedEvent.cohortTag;
   }
-  if (input.segment) {
-    properties.segment = input.segment;
+  if (parsedEvent.segment) {
+    properties.segment = parsedEvent.segment;
   }
-  if (input.featureFreshnessSeconds !== undefined) {
-    properties.featureFreshnessSeconds = input.featureFreshnessSeconds;
+  if (parsedEvent.featureFreshnessSeconds !== undefined) {
+    properties.featureFreshnessSeconds = parsedEvent.featureFreshnessSeconds;
   }
-  if (input.embeddingFreshnessSeconds !== undefined) {
-    properties.embeddingFreshnessSeconds = input.embeddingFreshnessSeconds;
+  if (parsedEvent.embeddingFreshnessSeconds !== undefined) {
+    properties.embeddingFreshnessSeconds = parsedEvent.embeddingFreshnessSeconds;
   }
-  if (input.upliftPercent !== undefined) {
-    properties.upliftPercent = input.upliftPercent;
+  if (parsedEvent.upliftPercent !== undefined) {
+    properties.upliftPercent = parsedEvent.upliftPercent;
   }
 
   return properties;
@@ -69,7 +114,7 @@ export function createImpressionEvent(input: RecsysEventInput): PreparedRecsysEv
   const event = recsysEventSchema.parse(input);
   return {
     eventName: "recsys.impression",
-    properties: buildBaseProperties(event),
+    properties: buildBaseProperties(input, event),
     options: buildOptions(event),
   };
 }
@@ -78,7 +123,7 @@ export function createClickEvent(input: RecsysEventInput): PreparedRecsysEvent {
   const event = recsysEventSchema.parse(input);
   return {
     eventName: "recsys.click",
-    properties: buildBaseProperties(event),
+    properties: buildBaseProperties(input, event),
     options: buildOptions(event),
   };
 }
@@ -88,7 +133,7 @@ export function createConversionEvent(input: ConversionEventInput): PreparedRecs
   return {
     eventName: "recsys.conversion",
     properties: {
-      ...buildBaseProperties(event),
+      ...buildBaseProperties(input, event),
       value: event.value,
       ...(event.currency ? { currency: event.currency } : {}),
     },
@@ -104,7 +149,7 @@ export function createFreshnessEvent(input: RecsysFreshnessInput): PreparedRecsy
 
   return {
     eventName: "recsys.freshness",
-    properties: buildBaseProperties(event),
+    properties: buildBaseProperties(input, event),
     options: buildOptions(event),
   };
 }
@@ -119,7 +164,7 @@ export function createExperimentOutcomeEvent(
 
   return {
     eventName: "recsys.experiment_outcome",
-    properties: buildBaseProperties(event),
+    properties: buildBaseProperties(input, event),
     options: buildOptions(event),
   };
 }

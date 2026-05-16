@@ -57,6 +57,10 @@ describe("@aegiscloud/sdk-node", () => {
       tenantId: "tenant_live",
       workspaceId: "workspace_live",
       projectId: "project_live",
+      defaultEntityContext: {
+        serviceName: "ranking-api",
+        clusterName: "cluster-a",
+      },
     });
 
     expect(client.createRequestCorrelationId()).toMatch(/^corr_/);
@@ -71,6 +75,8 @@ describe("@aegiscloud/sdk-node", () => {
       workspaceId: "workspace_live",
       projectId: "project_live",
       environmentId: undefined,
+      serviceName: "ranking-api",
+      clusterName: "cluster-a",
     });
   });
 
@@ -98,6 +104,8 @@ describe("@aegiscloud/sdk-node", () => {
       status: "degraded",
       latencyMs: 420,
       dependencyName: "redis",
+      region: "ap-south-1",
+      processName: "web.1",
     });
     await client.annotateDeployment({
       deploymentId: "dep_123",
@@ -119,6 +127,11 @@ describe("@aegiscloud/sdk-node", () => {
       "deployment.annotation",
       "incident.marker",
     ]);
+    expect(payload.events[0].properties).toMatchObject({
+      serviceName: "checkout-api",
+      region: "ap-south-1",
+      processName: "web.1",
+    });
   });
 
   it("drops newest events when the node queue is full and configured to do so", async () => {
@@ -257,5 +270,46 @@ describe("@aegiscloud/sdk-node", () => {
     await client.flush();
 
     expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it("merges default and per-event entity context into tracked events", async () => {
+    const fetcher = vi.fn(async (_url: string, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body));
+      return createJsonResponse({
+        accepted: payload.events.length,
+        source: "server",
+        project_id: "project_live",
+      });
+    });
+
+    const client = createAegisNodeClient({
+      secretKey: "sk_test_live",
+      tenantId: "tenant_live",
+      workspaceId: "workspace_live",
+      projectId: "project_live",
+      batchSize: 1,
+      defaultEntityContext: {
+        serviceName: "ranking-api",
+        clusterName: "cluster-a",
+        entityType: "service",
+      },
+      fetcher,
+    });
+
+    await client.trackEvent(
+      "job.completed",
+      { jobId: "job_123" },
+      { hostName: "host-1", route: "/jobs/123" },
+    );
+
+    const payload = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body));
+    expect(payload.events[0].properties).toMatchObject({
+      jobId: "job_123",
+      serviceName: "ranking-api",
+      clusterName: "cluster-a",
+      entityType: "service",
+      hostName: "host-1",
+      route: "/jobs/123",
+    });
   });
 });

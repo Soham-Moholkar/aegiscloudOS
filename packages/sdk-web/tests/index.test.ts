@@ -138,6 +138,8 @@ describe("@aegiscloud/sdk-web", () => {
       route: "/checkout",
       latencyMs: 214,
       navigationType: "push",
+      apdexScore: 0.94,
+      activeUsers: 12,
     });
     await client.trackBrowserError({
       message: "Failed to hydrate promo rail",
@@ -164,6 +166,50 @@ describe("@aegiscloud/sdk-web", () => {
       "web.session_summary",
       "web.funnel_step",
     ]);
+    expect(payload.events[0].properties).toMatchObject({
+      route: "/checkout",
+      apdexScore: 0.94,
+      activeUsers: 12,
+    });
+  });
+
+  it("merges default geo context into queued events", async () => {
+    const fetcher = vi.fn(async (_url: string, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body));
+      return createJsonResponse({
+        accepted: payload.events.length,
+        source: "web",
+        project_id: "project_live",
+      });
+    });
+
+    const client = initAegisWeb({
+      publishableKey: "pk_test_live",
+      tenantId: "tenant_live",
+      workspaceId: "workspace_live",
+      projectId: "project_live",
+      batchSize: 1,
+      defaultGeoContext: {
+        region: "ap-south-1",
+        countryCode: "IN",
+      },
+      fetcher,
+    });
+
+    await client.trackEvent(
+      "checkout.started",
+      { checkoutId: "chk_123" },
+      { city: "Pune", route: "/checkout" },
+    );
+
+    const payload = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body));
+    expect(payload.events[0].properties).toMatchObject({
+      checkoutId: "chk_123",
+      region: "ap-south-1",
+      countryCode: "IN",
+      city: "Pune",
+      route: "/checkout",
+    });
   });
 
   it("drops newest events when the queue is full and configured to do so", async () => {

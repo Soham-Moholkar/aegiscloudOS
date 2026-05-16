@@ -4,6 +4,19 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+function getResponsiveChartSizing(
+  height: number,
+  options: { fillParent?: boolean } = {},
+) {
+  return {
+    width: "100%" as const,
+    height: options.fillParent ? ("100%" as const) : height,
+    minWidth: 0,
+    minHeight: height,
+    initialDimension: { width: 1, height },
+  };
+}
+
 const ChartWrapper = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
@@ -61,4 +74,4 @@ function ChartLegend({
   );
 }
 
-export { ChartHeader, ChartLegend, ChartWrapper };
+export { ChartHeader, ChartLegend, ChartWrapper, getResponsiveChartSizing };

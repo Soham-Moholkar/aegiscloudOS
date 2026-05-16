@@ -40,7 +40,11 @@
     ".next-web-dev/types/**/*.ts",
     ".next-web-dev/dev/types/**/*.ts",
     ".next-web-dev-3001/types/**/*.ts",
-    ".next-web-dev-3001/dev/types/**/*.ts"
+    ".next-web-dev-3001/dev/types/**/*.ts",
+    ".next-web-browser-check/types/**/*.ts",
+    ".next-web-browser-check/dev/types/**/*.ts",
+    ".next-web-user-view/types/**/*.ts",
+    ".next-web-user-view/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

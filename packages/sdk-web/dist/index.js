@@ -1,5 +1,5 @@
 import { browserErrorSchema, funnelStepSchema, telemetryBatchSchema, telemetryEventSchema, webRoutePerformanceSchema, webSessionSummarySchema, } from "@aegiscloud/contracts";
-import { buildApiUrl, chunkArray, clampInteger, createCorrelationId, normalizeRetryPolicy, postJson, toErrorMessage, toIsoTimestamp, } from "@aegiscloud/shared-utils";
+import { buildApiUrl, chunkArray, clampInteger, createCorrelationId, mergeContextIntoProperties, normalizeRetryPolicy, postJson, toErrorMessage, toIsoTimestamp, } from "@aegiscloud/shared-utils";
 const WEB_INGEST_PATH = "/api/v1/telemetry/web";
 function createStorageKey(config) {
     return (config.storageKey ??
@@ -13,7 +13,7 @@ function createStorageKey(config) {
         ].join(":"));
 }
 function resolveConfig(config) {
-    const publishableKey = config.publishableKey.trim();
+    const publishableKey = config.publishableKey?.trim();
     if (!publishableKey) {
         throw new Error("A publishable key is required for the web SDK.");
     }
@@ -132,7 +132,7 @@ export class AegisWebClient {
             eventName,
             source: "web",
             occurredAt: options.occurredAt ?? new Date(),
-            properties,
+            properties: mergeContextIntoProperties(properties, this.config.defaultGeoContext, options),
             correlationId: options.correlationId,
             requestId: options.requestId,
             sessionId: options.sessionId,
@@ -165,6 +165,8 @@ export class AegisWebClient {
             route: event.route,
             latencyMs: event.latencyMs,
             ...(event.navigationType ? { navigationType: event.navigationType } : {}),
+            ...(event.apdexScore !== undefined ? { apdexScore: event.apdexScore } : {}),
+            ...(event.activeUsers !== undefined ? { activeUsers: event.activeUsers } : {}),
             ...event.metadata,
         }, {
             occurredAt: event.occurredAt,

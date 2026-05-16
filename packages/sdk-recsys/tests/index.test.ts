@@ -109,4 +109,21 @@ describe("@aegiscloud/sdk-recsys", () => {
       expect.objectContaining({}),
     );
   });
+
+  it("carries request context fields into recsys payloads", () => {
+    const conversion = createConversionEvent({
+      entityId: "item_1",
+      rankingVersion: "ranker-v18",
+      value: 42,
+      currency: "USD",
+      route: "/home",
+      countryCode: "IN",
+    });
+
+    expect(conversion.properties).toMatchObject({
+      entityId: "item_1",
+      route: "/home",
+      countryCode: "IN",
+    });
+  });
 });

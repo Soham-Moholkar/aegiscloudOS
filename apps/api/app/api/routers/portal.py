@@ -16,6 +16,7 @@ from services.communication.models import (
     CommunicationThreadType,
 )
 from services.communication.service import create_thread, post_message
+from services.portal.feature_map import build_portal_feature_map
 from services.portal.service import build_portal_context_payload, build_portal_page
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -32,6 +33,7 @@ from app.api.schemas import (
     CreateCommunicationMessageRequest,
     CreateCommunicationThreadRequest,
     PortalContextResponse,
+    PortalFeatureMapResponse,
     PortalItemResponse,
     PortalPageResponse,
 )
@@ -58,6 +60,11 @@ def get_portal_context(
             environment_id=environment_id,
         )
     )
+
+
+@router.get("/features", response_model=PortalFeatureMapResponse)
+def get_portal_features() -> PortalFeatureMapResponse:
+    return PortalFeatureMapResponse(**build_portal_feature_map())
 
 
 def _page_response(
@@ -250,6 +257,22 @@ def get_integrations_page(
         db,
         auth_session,
         page_key="integrations",
+        project_id=project_id,
+        environment_id=environment_id,
+    )
+
+
+@router.get("/database", response_model=PortalPageResponse)
+def get_database_page(
+    project_id: str | None = None,
+    environment_id: str | None = None,
+    db: Session = Depends(get_db),
+    auth_session: AuthSession = Depends(require_auth_session),
+) -> PortalPageResponse:
+    return _page_response(
+        db,
+        auth_session,
+        page_key="database",
         project_id=project_id,
         environment_id=environment_id,
     )

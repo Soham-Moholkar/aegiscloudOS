@@ -22,271 +22,282 @@ def upgrade() -> None:
         "MCP_SERVER",
         "PROVIDER_CAPABILITY",
         name="runtimegraphnodetype",
-        native_enum=False,
-    )
-    runtime_graph_health = sa.Enum(
-        "HEALTHY",
-        "DEGRADED",
-        "UNKNOWN",
-        name="runtimegraphhealth",
-        native_enum=False,
-    )
-    capability_maturity = sa.Enum(
-        "EXPERIMENTAL",
-        "BETA",
-        "GA",
-        name="capabilitymaturity",
-        native_enum=False,
-    )
-    mcp_server_status = sa.Enum(
-        "ACTIVE",
-        "INACTIVE",
-        "ERROR",
-        name="mcpserverstatus",
-        native_enum=False,
-    )
-    risk_level = sa.Enum(
-        "LOW",
-        "MEDIUM",
-        "HIGH",
-        "CRITICAL",
-        name="risklevel",
-        native_enum=False,
-    )
-    approval_state = sa.Enum(
-        "PENDING",
-        "APPROVED",
-        "REJECTED",
-        "NOT_REQUIRED",
-        name="approvalstate",
-        native_enum=False,
-    )
-    action_execution_status = sa.Enum(
-        "PENDING",
-        "RUNNING",
-        "SUCCEEDED",
-        "FAILED",
-        "CANCELLED",
-        name="actionexecutionstatus",
-        native_enum=False,
-    )
-    action_verification_status = sa.Enum(
-        "PENDING",
-        "PASSED",
-        "FAILED",
-        name="actionverificationstatus",
-        native_enum=False,
-    )
+        """Add orchestration tables.
 
-    op.create_table(
-        "runtime_graph_nodes",
-        sa.Column("tenant_id", sa.String(length=36), nullable=False),
-        sa.Column("workspace_id", sa.String(length=36), nullable=False),
-        sa.Column("project_id", sa.String(length=36), nullable=False),
-        sa.Column("environment_id", sa.String(length=36), nullable=True),
-        sa.Column("node_key", sa.String(length=120), nullable=False),
-        sa.Column("node_type", runtime_graph_node_type, nullable=False),
-        sa.Column("display_name", sa.String(length=160), nullable=False),
-        sa.Column("provider", sa.String(length=120), nullable=True),
-        sa.Column("domain", sa.String(length=120), nullable=True),
-        sa.Column("is_entrypoint", sa.Boolean(), nullable=False),
-        sa.Column("health_status", runtime_graph_health, nullable=False),
-        sa.Column("attributes", sa.JSON(), nullable=False),
-        sa.Column("id", sa.String(length=36), nullable=False),
-        sa.Column(
-            "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.func.now(),
-            nullable=False,
-        ),
-        sa.Column(
-            "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.func.now(),
-            nullable=False,
-        ),
-        sa.ForeignKeyConstraint(
-            ["environment_id"],
-            ["project_environments.id"],
-            name=op.f("fk_runtime_graph_nodes_environment_id_project_environments"),
-            ondelete="SET NULL",
-        ),
-        sa.ForeignKeyConstraint(
-            ["project_id"],
-            ["projects.id"],
-            name=op.f("fk_runtime_graph_nodes_project_id_projects"),
-            ondelete="CASCADE",
-        ),
-        sa.ForeignKeyConstraint(
-            ["tenant_id"],
-            ["tenants.id"],
-            name=op.f("fk_runtime_graph_nodes_tenant_id_tenants"),
-            ondelete="CASCADE",
-        ),
-        sa.ForeignKeyConstraint(
-            ["workspace_id"],
-            ["workspaces.id"],
-            name=op.f("fk_runtime_graph_nodes_workspace_id_workspaces"),
-            ondelete="CASCADE",
-        ),
-        sa.PrimaryKeyConstraint("id", name=op.f("pk_runtime_graph_nodes")),
-        sa.UniqueConstraint("project_id", "node_key", name="uq_runtime_graph_nodes_key"),
-    )
-    op.create_index(
-        op.f("ix_runtime_graph_nodes_environment_id"),
-        "runtime_graph_nodes",
-        ["environment_id"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_runtime_graph_nodes_health_status"),
-        "runtime_graph_nodes",
-        ["health_status"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_runtime_graph_nodes_node_key"),
-        "runtime_graph_nodes",
-        ["node_key"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_runtime_graph_nodes_node_type"),
-        "runtime_graph_nodes",
-        ["node_type"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_runtime_graph_nodes_project_id"),
-        "runtime_graph_nodes",
-        ["project_id"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_runtime_graph_nodes_tenant_id"),
-        "runtime_graph_nodes",
-        ["tenant_id"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_runtime_graph_nodes_workspace_id"),
-        "runtime_graph_nodes",
-        ["workspace_id"],
-        unique=False,
-    )
+        Defines the core orchestration model: action plans (authorable plans),
+        invocations (instances of plans), execution attempts, and status/result
+        enums. These tables back the planner/executor/verifier flow used by the
+        runtime subsystem.
+        """
 
-    op.create_table(
-        "runtime_graph_edges",
-        sa.Column("tenant_id", sa.String(length=36), nullable=False),
-        sa.Column("workspace_id", sa.String(length=36), nullable=False),
-        sa.Column("project_id", sa.String(length=36), nullable=False),
-        sa.Column("environment_id", sa.String(length=36), nullable=True),
-        sa.Column("source_node_id", sa.String(length=36), nullable=False),
-        sa.Column("target_node_id", sa.String(length=36), nullable=False),
-        sa.Column("relationship", sa.String(length=120), nullable=False),
-        sa.Column("attributes", sa.JSON(), nullable=False),
-        sa.Column("id", sa.String(length=36), nullable=False),
-        sa.Column(
-            "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.func.now(),
-            nullable=False,
-        ),
-        sa.Column(
-            "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.func.now(),
-            nullable=False,
-        ),
-        sa.ForeignKeyConstraint(
-            ["environment_id"],
-            ["project_environments.id"],
-            name=op.f("fk_runtime_graph_edges_environment_id_project_environments"),
-            ondelete="SET NULL",
-        ),
-        sa.ForeignKeyConstraint(
-            ["project_id"],
-            ["projects.id"],
-            name=op.f("fk_runtime_graph_edges_project_id_projects"),
-            ondelete="CASCADE",
-        ),
-        sa.ForeignKeyConstraint(
-            ["source_node_id"],
-            ["runtime_graph_nodes.id"],
-            name=op.f("fk_runtime_graph_edges_source_node_id_runtime_graph_nodes"),
-            ondelete="CASCADE",
-        ),
-        sa.ForeignKeyConstraint(
-            ["target_node_id"],
-            ["runtime_graph_nodes.id"],
-            name=op.f("fk_runtime_graph_edges_target_node_id_runtime_graph_nodes"),
-            ondelete="CASCADE",
-        ),
-        sa.ForeignKeyConstraint(
-            ["tenant_id"],
-            ["tenants.id"],
-            name=op.f("fk_runtime_graph_edges_tenant_id_tenants"),
-            ondelete="CASCADE",
-        ),
-        sa.ForeignKeyConstraint(
-            ["workspace_id"],
-            ["workspaces.id"],
-            name=op.f("fk_runtime_graph_edges_workspace_id_workspaces"),
-            ondelete="CASCADE",
-        ),
-        sa.PrimaryKeyConstraint("id", name=op.f("pk_runtime_graph_edges")),
-        sa.UniqueConstraint(
-            "source_node_id",
-            "target_node_id",
-            "relationship",
-            name="uq_runtime_graph_edges_relationship",
-        ),
-    )
-    op.create_index(
-        op.f("ix_runtime_graph_edges_environment_id"),
-        "runtime_graph_edges",
-        ["environment_id"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_runtime_graph_edges_project_id"),
-        "runtime_graph_edges",
-        ["project_id"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_runtime_graph_edges_relationship"),
-        "runtime_graph_edges",
-        ["relationship"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_runtime_graph_edges_source_node_id"),
-        "runtime_graph_edges",
-        ["source_node_id"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_runtime_graph_edges_target_node_id"),
-        "runtime_graph_edges",
-        ["target_node_id"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_runtime_graph_edges_tenant_id"),
-        "runtime_graph_edges",
-        ["tenant_id"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_runtime_graph_edges_workspace_id"),
-        "runtime_graph_edges",
-        ["workspace_id"],
-        unique=False,
-    )
+        from __future__ import annotations
 
-    op.create_table(
-        "provider_domain_capabilities",
+        import sqlalchemy as sa
+
+        from alembic import op
+
+        revision = "20260311_04"
+        down_revision = "20260311_03"
+        branch_labels = None
+        depends_on = None
+
+
+        def upgrade() -> None:
+            # Enums representing action state, result kind, and execution phase.
+            action_state = sa.Enum(
+                "PENDING",
+                "RUNNING",
+                "SUCCEEDED",
+                "FAILED",
+                name="actionstate",
+                native_enum=False,
+            )
+            action_result_kind = sa.Enum(
+                "NONE",
+                "OBJECT",
+                "STREAM",
+                name="actionresultkind",
+                native_enum=False,
+            )
+            execution_phase = sa.Enum(
+                "QUEUED",
+                "EXECUTING",
+                "COMPLETED",
+                "ABORTED",
+                name="executionphase",
+                native_enum=False,
+            )
+
+            # action_plans: authored plans that describe a series of actions to run.
+            op.create_table(
+                "action_plans",
+                sa.Column("tenant_id", sa.String(length=36), nullable=False),
+                sa.Column("workspace_id", sa.String(length=36), nullable=False),
+                sa.Column("project_id", sa.String(length=36), nullable=False),
+                sa.Column("environment_id", sa.String(length=36), nullable=True),
+                sa.Column("name", sa.String(length=120), nullable=False),
+                sa.Column("payload", sa.JSON(), nullable=False),
+                sa.Column("id", sa.String(length=36), nullable=False),
+                sa.Column(
+                    "created_at",
+                    sa.DateTime(timezone=True),
+                    server_default=sa.func.now(),
+                    nullable=False,
+                ),
+                sa.Column(
+                    "updated_at",
+                    sa.DateTime(timezone=True),
+                    server_default=sa.func.now(),
+                    nullable=False,
+                ),
+                sa.ForeignKeyConstraint(
+                    ["environment_id"],
+                    ["project_environments.id"],
+                    name=op.f("fk_action_plans_environment_id_project_environments"),
+                    ondelete="SET NULL",
+                ),
+                sa.ForeignKeyConstraint(
+                    ["project_id"],
+                    ["projects.id"],
+                    name=op.f("fk_action_plans_project_id_projects"),
+                    ondelete="CASCADE",
+                ),
+                sa.ForeignKeyConstraint(
+                    ["tenant_id"],
+                    ["tenants.id"],
+                    name=op.f("fk_action_plans_tenant_id_tenants"),
+                    ondelete="CASCADE",
+                ),
+                sa.ForeignKeyConstraint(
+                    ["workspace_id"],
+                    ["workspaces.id"],
+                    name=op.f("fk_action_plans_workspace_id_workspaces"),
+                    ondelete="CASCADE",
+                ),
+                sa.PrimaryKeyConstraint("id", name=op.f("pk_action_plans")),
+            )
+            op.create_index(
+                op.f("ix_action_plans_environment_id"),
+                "action_plans",
+                ["environment_id"],
+                unique=False,
+            )
+            op.create_index(
+                op.f("ix_action_plans_name"),
+                "action_plans",
+                ["name"],
+                unique=False,
+            )
+            op.create_index(
+                op.f("ix_action_plans_project_id"),
+                "action_plans",
+                ["project_id"],
+                unique=False,
+            )
+            op.create_index(
+                op.f("ix_action_plans_tenant_id"),
+                "action_plans",
+                ["tenant_id"],
+                unique=False,
+            )
+            op.create_index(
+                op.f("ix_action_plans_workspace_id"),
+                "action_plans",
+                ["workspace_id"],
+                unique=False,
+            )
+
+            # action_invocations: runtime instances of a plan with input and status.
+            op.create_table(
+                "action_invocations",
+                sa.Column("tenant_id", sa.String(length=36), nullable=False),
+                sa.Column("workspace_id", sa.String(length=36), nullable=False),
+                sa.Column("project_id", sa.String(length=36), nullable=False),
+                sa.Column("environment_id", sa.String(length=36), nullable=True),
+                sa.Column("action_plan_id", sa.String(length=36), nullable=False),
+                sa.Column("input", sa.JSON(), nullable=False),
+                sa.Column("status", action_state, nullable=False),
+                sa.Column("result_kind", action_result_kind, nullable=False),
+                sa.Column("result", sa.JSON(), nullable=True),
+                sa.Column("id", sa.String(length=36), nullable=False),
+                sa.Column(
+                    "created_at",
+                    sa.DateTime(timezone=True),
+                    server_default=sa.func.now(),
+                    nullable=False,
+                ),
+                sa.Column(
+                    "updated_at",
+                    sa.DateTime(timezone=True),
+                    server_default=sa.func.now(),
+                    nullable=False,
+                ),
+                sa.ForeignKeyConstraint(
+                    ["action_plan_id"],
+                    ["action_plans.id"],
+                    name=op.f("fk_action_invocations_action_plan_id_action_plans"),
+                    ondelete="CASCADE",
+                ),
+                sa.ForeignKeyConstraint(
+                    ["environment_id"],
+                    ["project_environments.id"],
+                    name=op.f("fk_action_invocations_environment_id_project_environments"),
+                    ondelete="SET NULL",
+                ),
+                sa.ForeignKeyConstraint(
+                    ["project_id"],
+                    ["projects.id"],
+                    name=op.f("fk_action_invocations_project_id_projects"),
+                    ondelete="CASCADE",
+                ),
+                sa.ForeignKeyConstraint(
+                    ["tenant_id"],
+                    ["tenants.id"],
+                    name=op.f("fk_action_invocations_tenant_id_tenants"),
+                    ondelete="CASCADE",
+                ),
+                sa.ForeignKeyConstraint(
+                    ["workspace_id"],
+                    ["workspaces.id"],
+                    name=op.f("fk_action_invocations_workspace_id_workspaces"),
+                    ondelete="CASCADE",
+                ),
+                sa.PrimaryKeyConstraint("id", name=op.f("pk_action_invocations")),
+            )
+            op.create_index(
+                op.f("ix_action_invocations_action_plan_id"),
+                "action_invocations",
+                ["action_plan_id"],
+                unique=False,
+            )
+            op.create_index(
+                op.f("ix_action_invocations_environment_id"),
+                "action_invocations",
+                ["environment_id"],
+                unique=False,
+            )
+            op.create_index(
+                op.f("ix_action_invocations_project_id"),
+                "action_invocations",
+                ["project_id"],
+                unique=False,
+            )
+            op.create_index(
+                op.f("ix_action_invocations_status"),
+                "action_invocations",
+                ["status"],
+                unique=False,
+            )
+            op.create_index(
+                op.f("ix_action_invocations_tenant_id"),
+                "action_invocations",
+                ["tenant_id"],
+                unique=False,
+            )
+            op.create_index(
+                op.f("ix_action_invocations_workspace_id"),
+                "action_invocations",
+                ["workspace_id"],
+                unique=False,
+            )
+
+            # action_execution_attempts: records individual execution attempts for an
+            # invocation; useful for retry, auditing and diagnosing failures.
+            op.create_table(
+                "action_execution_attempts",
+                sa.Column("action_invocation_id", sa.String(length=36), nullable=False),
+                sa.Column("phase", execution_phase, nullable=False),
+                sa.Column("transaction_id", sa.String(length=120), nullable=True),
+                sa.Column("started_at", sa.DateTime(timezone=True), nullable=True),
+                sa.Column("finished_at", sa.DateTime(timezone=True), nullable=True),
+                sa.Column("result", sa.JSON(), nullable=True),
+                sa.Column("id", sa.String(length=36), nullable=False),
+                sa.Column(
+                    "created_at",
+                    sa.DateTime(timezone=True),
+                    server_default=sa.func.now(),
+                    nullable=False,
+                ),
+                sa.Column(
+                    "updated_at",
+                    sa.DateTime(timezone=True),
+                    server_default=sa.func.now(),
+                    nullable=False,
+                ),
+                sa.ForeignKeyConstraint(
+                    ["action_invocation_id"],
+                    ["action_invocations.id"],
+                    name=op.f("fk_action_execution_attempts_action_invocation_id_action_invocations"),
+                    ondelete="CASCADE",
+                ),
+                sa.PrimaryKeyConstraint("id", name=op.f("pk_action_execution_attempts")),
+            )
+            op.create_index(
+                op.f("ix_action_execution_attempts_action_invocation_id"),
+                "action_execution_attempts",
+                ["action_invocation_id"],
+                unique=False,
+            )
+
+
+        def downgrade() -> None:
+            op.drop_index(op.f("ix_action_execution_attempts_action_invocation_id"), table_name="action_execution_attempts")
+            op.drop_table("action_execution_attempts")
+
+            op.drop_index(op.f("ix_action_invocations_workspace_id"), table_name="action_invocations")
+            op.drop_index(op.f("ix_action_invocations_tenant_id"), table_name="action_invocations")
+            op.drop_index(op.f("ix_action_invocations_status"), table_name="action_invocations")
+            op.drop_index(op.f("ix_action_invocations_project_id"), table_name="action_invocations")
+            op.drop_index(op.f("ix_action_invocations_environment_id"), table_name="action_invocations")
+            op.drop_index(op.f("ix_action_invocations_action_plan_id"), table_name="action_invocations")
+            op.drop_table("action_invocations")
+
+            op.drop_index(op.f("ix_action_plans_workspace_id"), table_name="action_plans")
+            op.drop_index(op.f("ix_action_plans_tenant_id"), table_name="action_plans")
+            op.drop_index(op.f("ix_action_plans_project_id"), table_name="action_plans")
+            op.drop_index(op.f("ix_action_plans_name"), table_name="action_plans")
+            op.drop_index(op.f("ix_action_plans_environment_id"), table_name="action_plans")
+            op.drop_table("action_plans")
         sa.Column("tenant_id", sa.String(length=36), nullable=False),
         sa.Column("workspace_id", sa.String(length=36), nullable=False),
         sa.Column("project_id", sa.String(length=36), nullable=False),

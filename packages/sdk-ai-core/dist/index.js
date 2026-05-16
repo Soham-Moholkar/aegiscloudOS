@@ -1,12 +1,44 @@
 import { aiCoreEventSchema } from "@aegiscloud/contracts";
+const CONTEXT_PROPERTY_KEYS = [
+    "region",
+    "countryCode",
+    "city",
+    "latitude",
+    "longitude",
+    "providerRegion",
+    "entityType",
+    "entityId",
+    "parentEntityId",
+    "serviceName",
+    "processName",
+    "hostName",
+    "clusterName",
+    "route",
+    "topologyTags",
+];
+function mergeContextIntoProperties(base, context) {
+    const contextProperties = {};
+    if (context) {
+        for (const key of CONTEXT_PROPERTY_KEYS) {
+            const value = context[key];
+            if (value !== undefined) {
+                contextProperties[key] = value;
+            }
+        }
+    }
+    return {
+        ...contextProperties,
+        ...base,
+    };
+}
 export function createModelEvent(input) {
     const event = aiCoreEventSchema.parse(input);
-    const properties = {
+    const properties = mergeContextIntoProperties({
         modelProvider: event.modelProvider,
         modelName: event.modelName,
         latencyMs: event.latencyMs,
         ...event.metadata,
-    };
+    }, input);
     if (event.promptVersionTag) {
         properties.promptVersionTag = event.promptVersionTag;
     }

@@ -1,0 +1,43 @@
+graph TD
+    ROOT["<b>AegisCloud OS Website</b><br/>Root Layout & Design System"]
+    
+    ROOT --> PUBLIC["<b>PUBLIC MARKETING</b><br/>Visitor-Facing Pages"]
+    ROOT --> AUTH["<b>AUTHENTICATED</b><br/>Operator Portal"]
+    
+    PUBLIC --> HERO["<b>/ Home</b><br/>Hero, Value Props, Trust<br/>Modes, Capabilities, SDK"]
+    PUBLIC --> PRODUCT["<b>/product</b><br/>Product Mechanics<br/>Control Plane, Runtime Graph<br/>Automation Loop"]
+    PUBLIC --> SOLUTIONS["<b>/solutions</b><br/>Segment-Specific<br/>SaaS, AI, Recsys, E-commerce"]
+    PUBLIC --> PLATFORM["<b>/platform</b><br/>Architecture Deep-Dive<br/>Stack, Modes, Lifecycle<br/>Credential Flow"]
+    PUBLIC --> SDK["<b>/sdk</b><br/>SDK Hub & Integration<br/>Package Map, Guides<br/>Starter Bundles"]
+    PUBLIC --> OBSERVABILITY["<b>/observability</b><br/>Dashboard Preview<br/>Charts, Console, Metrics"]
+    PUBLIC --> PRICING["<b>/pricing</b><br/>Business Model<br/>Mode A vs B, Savings<br/>FAQ"]
+    PUBLIC --> SECURITY["<b>/security</b><br/>Trust & Compliance<br/>Credential Lifecycle<br/>Audit Trail"]
+    PUBLIC --> ABOUT["<b>/about</b><br/>Mission & Vision<br/>Why Now, Differentiation"]
+    PUBLIC --> CONTACT["<b>/contact</b><br/>Lead Capture<br/>Qualification Form"]
+    PUBLIC --> LEGAL["<b>/privacy, /terms</b><br/>Legal Pages"]
+    
+    SDK --> PKGDIR["<b>/sdk/packages</b><br/>Package Directory"]
+    PKGDIR --> PKGDETAIL["<b>/sdk/packages/[slug]</b><br/>Individual Package Guide<br/>Install, Capabilities<br/>Starter Bundle"]
+    
+    AUTH --> SHELL["<b>Portal Shell</b><br/>Sidebar + Topbar + Content"]
+    SHELL --> OVERVIEW["<b>/app/overview</b><br/>Cross-Domain Summary"]
+    SHELL --> OPS["<b>/app/operations</b><br/>Traffic & Incidents"]
+    SHELL --> AUTOPILOT["<b>/app/cloud-autopilot</b><br/>Automation & Savings"]
+    SHELL --> AI["<b>/app/ai-intelligence</b><br/>Model Monitoring"]
+    SHELL --> FINANCE["<b>/app/finance</b><br/>Billing Dashboard"]
+    SHELL --> ORCHESTRATION["<b>/app/orchestration</b><br/>Runtime Graph"]
+    SHELL --> DATABASE["<b>/app/database</b><br/>Data Explorer"]
+    SHELL --> SECURITY_PORTAL["<b>/app/security</b><br/>Auth & Policy"]
+    SHELL --> AUDIT["<b>/app/audit</b><br/>Change History"]
+    SHELL --> INTEGRATIONS["<b>/app/integrations</b><br/>SDK & API Keys"]
+    SHELL --> COMMUNICATION["<b>/app/communication</b><br/>Messages"]
+    
+    style ROOT fill:#000000,stroke:#7c9ec4,color:#edf2f7,stroke-width:2px
+    style PUBLIC fill:#020406,stroke:#7c9ec4,color:#edf2f7
+    style AUTH fill:#020406,stroke:#66aea6,color:#edf2f7
+    style SHELL fill:#05090d,stroke:#66aea6,color:#edf2f7
+    style HERO fill:#0a1015,stroke:#88a9cc,color:#edf2f7
+    style PRODUCT fill:#0a1015,stroke:#88a9cc,color:#edf2f7
+    style SOLUTIONS fill:#0a1015,stroke:#88a9cc,color:#edf2f7
+    style PLATFORM fill:#0a1015,stroke:#88a9cc,color:#edf2f7
+    style SDK fill:#0a1015,stroke:#88a9cc,color:#edf2f7

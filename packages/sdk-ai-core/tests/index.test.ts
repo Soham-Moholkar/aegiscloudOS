@@ -87,4 +87,21 @@ describe("@aegiscloud/sdk-ai-core", () => {
       expect.objectContaining({}),
     );
   });
+
+  it("preserves request context properties on model events", () => {
+    const event = createModelEvent({
+      modelProvider: "openai",
+      modelName: "gpt-5",
+      latencyMs: 182,
+      serviceName: "agent-runtime",
+      route: "/chat",
+      topologyTags: ["llm", "primary"],
+    });
+
+    expect(event.properties).toMatchObject({
+      serviceName: "agent-runtime",
+      route: "/chat",
+      topologyTags: ["llm", "primary"],
+    });
+  });
 });

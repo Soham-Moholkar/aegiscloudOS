@@ -1,4 +1,4 @@
-import type { RetryPolicy } from "@aegiscloud/shared-types";
+import type { JsonObject, RequestContext, RetryPolicy } from "@aegiscloud/shared-types";
 export interface ResolvedRetryPolicy extends RetryPolicy {
     maxDelayMs: number;
     backoffMultiplier: number;
@@ -34,6 +34,8 @@ export declare function toIsoTimestamp(input?: Date | string): string;
 export declare function normalizeBaseUrl(baseUrl?: string): string;
 export declare function buildApiUrl(baseUrl: string | undefined, path: string): string;
 export declare function mergeProperties<T extends Record<string, unknown>>(base: T, extra?: Record<string, unknown>): T & Record<string, unknown>;
+export declare function pickContextProperties(context?: Partial<RequestContext>): JsonObject;
+export declare function mergeContextIntoProperties(base?: JsonObject, ...contexts: Array<Partial<RequestContext> | undefined>): JsonObject;
 export declare function estimateJsonByteLength(value: unknown): number;
 export declare function clampInteger(value: number, minimum: number, maximum: number): number;
 export declare function clampNumber(value: number, minimum: number, maximum: number): number;

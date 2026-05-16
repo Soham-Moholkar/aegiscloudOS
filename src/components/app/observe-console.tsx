@@ -60,6 +60,7 @@ import { PortalInlinePending } from "@/components/app/portal-state";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { getResponsiveChartSizing } from "@/components/ui/chart";
 import { ChartHeader, ChartLegend, ChartWrapper } from "@/components/ui/chart";
 import {
   Drawer,
@@ -236,7 +237,7 @@ function ObserveChartCard({
         actions={<Badge variant="outline">{chart.variant}</Badge>}
       />
       {chart.variant === "donut" ? (
-        <ResponsiveContainer width="100%" height={chartHeight}>
+        <ResponsiveContainer {...getResponsiveChartSizing(chartHeight)}>
           <PieChart>
             <Pie
               data={chart.points}
@@ -254,7 +255,7 @@ function ObserveChartCard({
           </PieChart>
         </ResponsiveContainer>
       ) : chart.variant === "bar" || chart.variant === "stacked-bar" ? (
-        <ResponsiveContainer width="100%" height={chartHeight}>
+        <ResponsiveContainer {...getResponsiveChartSizing(chartHeight)}>
           <BarChart data={chart.points}>
             <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
             <XAxis dataKey="label" tick={{ fill: "rgba(214,225,236,0.72)", fontSize: 12 }} axisLine={false} tickLine={false} />
@@ -267,7 +268,7 @@ function ObserveChartCard({
           </BarChart>
         </ResponsiveContainer>
       ) : chart.variant === "area" ? (
-        <ResponsiveContainer width="100%" height={chartHeight}>
+        <ResponsiveContainer {...getResponsiveChartSizing(chartHeight)}>
           <AreaChart data={chart.points}>
             <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
             <XAxis dataKey="label" tick={{ fill: "rgba(214,225,236,0.72)", fontSize: 12 }} axisLine={false} tickLine={false} />
@@ -280,7 +281,7 @@ function ObserveChartCard({
           </AreaChart>
         </ResponsiveContainer>
       ) : (
-        <ResponsiveContainer width="100%" height={chartHeight}>
+        <ResponsiveContainer {...getResponsiveChartSizing(chartHeight)}>
           <LineChart data={chart.points}>
             <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
             <XAxis dataKey="label" tick={{ fill: "rgba(214,225,236,0.72)", fontSize: 12 }} axisLine={false} tickLine={false} />
@@ -795,7 +796,7 @@ function WidgetChart({ widget }: { widget: ObserveDashboardWidget }) {
 
   if (widget.visualization === "donut") {
     return (
-      <ResponsiveContainer width="100%" height={220}>
+      <ResponsiveContainer {...getResponsiveChartSizing(220)}>
         <PieChart>
           <Pie data={points} dataKey="value" nameKey="label" innerRadius={40} outerRadius={72}>
             {points.map((point, index) => (
@@ -810,7 +811,7 @@ function WidgetChart({ widget }: { widget: ObserveDashboardWidget }) {
 
   if (widget.visualization === "bar") {
     return (
-      <ResponsiveContainer width="100%" height={220}>
+      <ResponsiveContainer {...getResponsiveChartSizing(220)}>
         <BarChart data={points}>
           <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
           <XAxis dataKey="label" tick={{ fill: "rgba(214,225,236,0.72)", fontSize: 12 }} axisLine={false} tickLine={false} />
@@ -823,7 +824,7 @@ function WidgetChart({ widget }: { widget: ObserveDashboardWidget }) {
   }
 
   return (
-    <ResponsiveContainer width="100%" height={220}>
+    <ResponsiveContainer {...getResponsiveChartSizing(220)}>
       <LineChart data={points}>
         <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
         <XAxis dataKey="label" tick={{ fill: "rgba(214,225,236,0.72)", fontSize: 12 }} axisLine={false} tickLine={false} />

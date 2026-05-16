@@ -14,6 +14,7 @@ import {
 
 import { auditRows, savingsSeries, trafficSeries } from "@/content/observability";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getResponsiveChartSizing } from "@/components/ui/chart";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export function ObservabilityConsole() {
@@ -47,7 +48,7 @@ export function ObservabilityConsole() {
           </div>
           <div className="h-72 w-full rounded-[1.5rem] border border-border/60 bg-surface-muted/65 p-4">
             {mounted ? (
-              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={288}>
+              <ResponsiveContainer {...getResponsiveChartSizing(288, { fillParent: true })}>
                 <AreaChart data={trafficSeries}>
                   <defs>
                     <linearGradient id="requestsGradient" x1="0" y1="0" x2="0" y2="1">
@@ -83,7 +84,7 @@ export function ObservabilityConsole() {
         <CardContent className="space-y-4">
           <div className="h-72 w-full rounded-[1.5rem] border border-border/60 bg-surface-muted/65 p-4">
             {mounted ? (
-              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={288}>
+              <ResponsiveContainer {...getResponsiveChartSizing(288, { fillParent: true })}>
                 <BarChart data={savingsSeries}>
                   <CartesianGrid stroke="rgba(143,170,196,0.12)" vertical={false} />
                   <XAxis dataKey="area" axisLine={false} tickLine={false} tick={{ fill: "#9caab8", fontSize: 12 }} />

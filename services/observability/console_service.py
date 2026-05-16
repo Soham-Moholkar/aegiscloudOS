@@ -15,6 +15,7 @@ from services.observability.service import (
     _chart,
     _chart_point,
     _format_count,
+    _format_ms,
     _metric,
     build_dashboard_detail_payload as legacy_build_dashboard_detail_payload,
     build_dashboards_payload as legacy_build_dashboards_payload,
@@ -95,12 +96,49 @@ REGION_BLUEPRINTS = [
     },
 ]
 
+REGION_CODE_ALIASES = {
+    "us": "us-east-1",
+    "usa": "us-east-1",
+    "in": "ap-south-1",
+    "ie": "eu-west-1",
+    "sg": "ap-southeast-1",
+    "br": "sa-east-1",
+}
+
+
+def _project_world_coordinates(latitude: float, longitude: float) -> tuple[float, float]:
+    x = 6 + ((longitude + 180.0) / 360.0) * 88
+    y = 8 + ((90.0 - latitude) / 180.0) * 74
+    return (round(max(4.0, min(96.0, x)), 2), round(max(8.0, min(92.0, y)), 2))
+
+
+def _normalize_region_code(code: str | None) -> str | None:
+    if not code:
+        return None
+    normalized = str(code).strip().lower()
+    return REGION_CODE_ALIASES.get(normalized, normalized)
+
+
+def _find_region_blueprint(code: str | None) -> dict[str, Any] | None:
+    normalized = _normalize_region_code(code)
+    if normalized is None:
+        return None
+    for blueprint in REGION_BLUEPRINTS:
+        if blueprint["code"] == normalized:
+            return blueprint
+        if blueprint["country_code"].lower() == normalized:
+            return blueprint
+        if blueprint["city"].lower() == normalized:
+            return blueprint
+        if blueprint["label"].lower() == normalized.replace("-", " "):
+            return blueprint
+    return None
+
 
 def _resolve_region_blueprint(code: str | None, fallback_index: int = 0) -> dict[str, Any]:
-    if code:
-        match = next((item for item in REGION_BLUEPRINTS if item["code"] == code), None)
-        if match:
-            return match
+    match = _find_region_blueprint(code)
+    if match:
+        return match
     return REGION_BLUEPRINTS[fallback_index % len(REGION_BLUEPRINTS)]
 
 
@@ -180,7 +218,13 @@ def _build_region_stats(
         bucket.setdefault("clusters", 0)
         bucket.setdefault("providers", Counter())
         bucket["traffic"] += int((event.properties or {}).get("requests", 1) or 1)
-        bucket["sessions"] += int((event.properties or {}).get("page_views", 0) or 0) or 1
+        bucket["sessions"] += int(
+            (event.properties or {}).get("active_sessions")
+            or (event.properties or {}).get("sessions")
+            or (event.properties or {}).get("page_views")
+            or (event.properties or {}).get("requests")
+            or 1
+        )
         latency_value = (event.properties or {}).get("latency_ms")
         if latency_value is not None:
             bucket["latency_values"].append(float(latency_value))
@@ -206,7 +250,14 @@ def _build_region_stats(
             continue
         avg_latency = round(mean(bucket["latency_values"]), 1) if bucket["latency_values"] else 0.0
         error_rate = round(bucket["error_count"] / max(bucket["traffic"], 1), 3)
-        tone = "critical" if bucket["problem_count"] >= 3 else "warning" if error_rate > 0.12 else "healthy"
+        x, y = _project_world_coordinates(bucket["latitude"], bucket["longitude"])
+        tone = (
+            "critical"
+            if bucket["problem_count"] >= 3 or error_rate >= 0.08
+            else "warning"
+            if bucket["problem_count"] > 0 or error_rate >= 0.02 or avg_latency >= 350
+            else "healthy"
+        )
         rows.append(
             {
                 "id": slugify(f"{mode}-{code}"),
@@ -216,8 +267,8 @@ def _build_region_stats(
                 "city": bucket["city"],
                 "latitude": bucket["latitude"],
                 "longitude": bucket["longitude"],
-                "x": bucket["x"],
-                "y": bucket["y"],
+                "x": x,
+                "y": y,
                 "traffic": bucket["traffic"],
                 "sessions": bucket["sessions"],
                 "latency_ms": avg_latency,
@@ -247,6 +298,28 @@ def _build_region_stats(
         reverse=True,
     )
     return rows[:6]
+
+
+def _build_apdex_like_score(regions: list[dict[str, Any]]) -> str:
+    if not regions:
+        return "0.00"
+    total_weight = sum(max(region["sessions"], region["traffic"], 1) for region in regions)
+    weighted_score = 0.0
+    for region in regions:
+        weight = max(region["sessions"], region["traffic"], 1)
+        latency_penalty = (
+            0.0
+            if region["latency_ms"] <= 180
+            else 0.08
+            if region["latency_ms"] <= 300
+            else 0.18
+            if region["latency_ms"] <= 450
+            else 0.32
+        )
+        error_penalty = min(0.55, region["error_rate"] * 4)
+        problem_penalty = min(0.2, region["problem_count"] * 0.05)
+        weighted_score += max(0.05, 1 - latency_penalty - error_penalty - problem_penalty) * weight
+    return f"{weighted_score / total_weight:.2f}"
 
 
 def _build_graph_clusters(nodes: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -1089,6 +1162,7 @@ def build_map_payload(snapshot: ObserveSnapshot) -> dict[str, Any]:
     problems = _build_problems(snapshot, services)
     user_regions = _build_region_stats(snapshot, services, problems, mode="user")
     infra_regions = _build_region_stats(snapshot, services, problems, mode="infra")
+    apdex_like_score = _build_apdex_like_score(user_regions)
     return {
         "title": "Global map",
         "summary": [
@@ -1117,7 +1191,11 @@ def build_map_payload(snapshot: ObserveSnapshot) -> dict[str, Any]:
                         _format_count(sum(region["sessions"] for region in user_regions)),
                         detail="Live session estimate",
                     ),
-                    _metric("Apdex-like posture", "0.92", detail="Composite satisfaction score"),
+                    _metric(
+                        "Apdex-like posture",
+                        apdex_like_score,
+                        detail="Composite satisfaction score",
+                    ),
                 ],
                 "regions": user_regions,
             },
@@ -1138,6 +1216,51 @@ def build_map_payload(snapshot: ObserveSnapshot) -> dict[str, Any]:
                 ],
                 "regions": infra_regions,
             },
+        ],
+    }
+
+
+def build_map_region_detail_payload(
+    snapshot: ObserveSnapshot,
+    region_code: str,
+    *,
+    mode: str | None = None,
+) -> dict[str, Any]:
+    payload = build_map_payload(snapshot)
+    requested_mode = mode or payload["default_mode"]
+    mode_payload = next(
+        (item for item in payload["modes"] if item["key"] == requested_mode),
+        payload["modes"][0] if payload["modes"] else None,
+    )
+    if mode_payload is None:
+        raise ValueError("No map data is available.")
+
+    region = next(
+        (
+            item
+            for item in mode_payload["regions"]
+            if item["code"].lower() == region_code.lower()
+        ),
+        None,
+    )
+    if region is None:
+        raise ValueError(f"Region {region_code!r} was not found in map mode {mode_payload['key']!r}.")
+
+    peers = sorted(
+        (item for item in mode_payload["regions"] if item["code"] != region["code"]),
+        key=lambda item: (item["sessions"] or item["traffic"], item["traffic"]),
+        reverse=True,
+    )[:4]
+    return {
+        "title": f"{region['label']} regional drill-down",
+        "mode": mode_payload["key"],
+        "region": region,
+        "peers": peers,
+        "summary": [
+            _metric("Traffic", _format_count(region["traffic"]), detail="Requests in selected range"),
+            _metric("Sessions", _format_count(region["sessions"]), detail="Estimated active sessions"),
+            _metric("Latency", _format_ms(region["latency_ms"]), detail="Mean observed latency"),
+            _metric("Problems", str(region["problem_count"]), detail="Open regional issue count"),
         ],
     }
 

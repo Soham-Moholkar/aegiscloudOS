@@ -471,6 +471,14 @@ class ObserveMapResponse(BaseModel):
     modes: list[ObserveMapMode]
 
 
+class ObserveMapRegionDetailResponse(BaseModel):
+    title: str
+    mode: str
+    region: ObserveRegionStat
+    peers: list[ObserveRegionStat]
+    summary: list[ObserveMetric]
+
+
 class ObserveDashboardsResponse(BaseModel):
     title: str
     summary: list[ObserveMetric]

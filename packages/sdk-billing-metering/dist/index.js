@@ -1,4 +1,36 @@
 import { billingMeterRecordSchema, billingUsageEventSchema, budgetEventSchema, forecastMarkerSchema, } from "@aegiscloud/contracts";
+const CONTEXT_PROPERTY_KEYS = [
+    "region",
+    "countryCode",
+    "city",
+    "latitude",
+    "longitude",
+    "providerRegion",
+    "entityType",
+    "entityId",
+    "parentEntityId",
+    "serviceName",
+    "processName",
+    "hostName",
+    "clusterName",
+    "route",
+    "topologyTags",
+];
+function mergeContextIntoProperties(base, context) {
+    const contextProperties = {};
+    if (context) {
+        for (const key of CONTEXT_PROPERTY_KEYS) {
+            const value = context[key];
+            if (value !== undefined) {
+                contextProperties[key] = value;
+            }
+        }
+    }
+    return {
+        ...contextProperties,
+        ...base,
+    };
+}
 function buildBillingOptions(input) {
     return {
         occurredAt: input.occurredAt,
@@ -11,7 +43,7 @@ export function createUsageEvent(input) {
     const event = billingUsageEventSchema.parse(input);
     return {
         eventName: "billing.usage",
-        properties: {
+        properties: mergeContextIntoProperties({
             meter: event.meter,
             quantity: event.quantity,
             unit: event.unit,
@@ -19,7 +51,7 @@ export function createUsageEvent(input) {
             ...(event.category ? { category: event.category } : {}),
             ...(event.budgetName ? { budgetName: event.budgetName } : {}),
             ...event.metadata,
-        },
+        }, input),
         options: buildBillingOptions(event),
     };
 }
@@ -27,7 +59,7 @@ export function createMeterRecordEvent(input) {
     const event = billingMeterRecordSchema.parse(input);
     return {
         eventName: "billing.meter_recorded",
-        properties: {
+        properties: mergeContextIntoProperties({
             meter: event.meter,
             quantity: event.quantity,
             unit: event.unit,
@@ -36,7 +68,7 @@ export function createMeterRecordEvent(input) {
             ...(event.category ? { category: event.category } : {}),
             ...(event.forecastWindow ? { forecastWindow: event.forecastWindow } : {}),
             ...event.metadata,
-        },
+        }, input),
         options: buildBillingOptions(event),
     };
 }
@@ -44,13 +76,13 @@ export function createBudgetAlertEvent(input) {
     const event = budgetEventSchema.parse(input);
     return {
         eventName: "billing.budget_alert",
-        properties: {
+        properties: mergeContextIntoProperties({
             budgetName: event.budgetName,
             thresholdPercent: event.thresholdPercent,
             currentSpend: event.currentSpend,
             ...(event.plannedSpend !== undefined ? { plannedSpend: event.plannedSpend } : {}),
             ...event.metadata,
-        },
+        }, input),
         options: buildBillingOptions(event),
     };
 }
@@ -58,13 +90,13 @@ export function createForecastMarkerEvent(input) {
     const event = forecastMarkerSchema.parse(input);
     return {
         eventName: "billing.forecast_marker",
-        properties: {
+        properties: mergeContextIntoProperties({
             forecastName: event.forecastName,
             forecastWindow: event.forecastWindow,
             estimatedAmount: event.estimatedAmount,
             ...(event.currency ? { currency: event.currency } : {}),
             ...event.metadata,
-        },
+        }, input),
         options: buildBillingOptions(event),
     };
 }
