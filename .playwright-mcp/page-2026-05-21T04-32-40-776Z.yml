@@ -1,0 +1,43 @@
+- generic [active] [ref=e1]:
+  - main [ref=e3]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - paragraph [ref=e7]: Authenticated product surface
+        - heading "A separate client dashboard now lives under /app/*." [level=1] [ref=e8]
+        - paragraph [ref=e9]: "The public pages remain marketing and explainer surfaces. This sign-in opens the real client-facing portal: overview, operations, cloud autopilot, AI intelligence, finance, orchestration, security, audit, integrations, and communication."
+      - generic [ref=e10]:
+        - generic [ref=e11]:
+          - generic [ref=e13]:
+            - img [ref=e15]
+            - generic [ref=e18]:
+              - generic [ref=e19]: Portal access
+              - generic [ref=e20]: Session-backed access to the authenticated product surface.
+          - generic [ref=e21]:
+            - button "Client demo client@acme.demo Nadia Rao, client admin for Storefront Pulse." [ref=e22]:
+              - paragraph [ref=e23]: Client demo
+              - paragraph [ref=e24]: client@acme.demo
+              - paragraph [ref=e25]: Nadia Rao, client admin for Storefront Pulse.
+            - button "Operator demo ops@aegiscloud.demo Marcus Hale, operator lead for Cloud Autopilot." [ref=e26]:
+              - paragraph [ref=e27]: Operator demo
+              - paragraph [ref=e28]: ops@aegiscloud.demo
+              - paragraph [ref=e29]: Marcus Hale, operator lead for Cloud Autopilot.
+        - generic [ref=e30]:
+          - generic [ref=e32]:
+            - img [ref=e34]
+            - generic [ref=e37]:
+              - generic [ref=e38]: Sign in to AegisCloud Portal
+              - generic [ref=e39]: "The public website remains intact. This sign-in takes you into the real client-facing dashboard under `/app/*`."
+          - generic [ref=e41]:
+            - generic [ref=e42]:
+              - generic [ref=e43]: Email
+              - textbox "Email" [ref=e44]: client@acme.demo
+            - generic [ref=e45]:
+              - generic [ref=e46]: Password
+              - textbox "Password" [ref=e47]: demo-client-123
+            - button "Open authenticated app" [ref=e48]:
+              - text: Open authenticated app
+              - img
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=e54] [cursor=pointer]:
+    - img [ref=e55]
+  - alert [ref=e58]

@@ -307,10 +307,10 @@ function DashboardMissionControl({
 }) {
   const previewSeries = buildPreviewSeries(surface);
   const pulseStats = buildSurfacePulse(surface);
-  const operatorQueue = [...surface.alerts, ...surface.cards, ...surface.feed.flatMap((feed) => feed.items)].slice(0, 4);
+  const operatorQueue = [...surface.alerts, ...surface.cards, ...surface.feed.flatMap((feed) => feed.items)].slice(0, 5);
 
   return (
-    <Card className="overflow-hidden border border-white/6 bg-[radial-gradient(circle_at_top_left,rgba(76,121,255,0.18),transparent_24%),radial-gradient(circle_at_80%_0%,rgba(73,198,173,0.14),transparent_20%),linear-gradient(180deg,#141922,#0b1017)] shadow-[0_24px_80px_rgba(2,8,20,0.55)]">
+    <Card className="overflow-hidden rounded-[0.45rem] border border-white/8 bg-[linear-gradient(180deg,#353535,#282a2d_48%,#191b1e)] shadow-[0_24px_80px_rgba(0,0,0,0.52)]">
       <CardContent className="grid gap-5 px-5 py-5 xl:grid-cols-[1.2fr_0.8fr] xl:px-6">
         <div className="grid gap-5">
           <div className="flex flex-wrap items-center gap-2">
@@ -343,11 +343,11 @@ function DashboardMissionControl({
             </div>
           </div>
 
-          <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-4">
-            {surface.summary.slice(0, 4).map((metric, index) => (
+          <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+            {surface.summary.slice(0, 6).map((metric, index) => (
               <div
                 key={`mission-${metric.label}`}
-                className="rounded-[1.2rem] border border-white/8 bg-white/[0.045] px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+                className="rounded-[0.45rem] border border-white/8 bg-[#111]/75 px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
               >
                 <p className="text-[10px] uppercase tracking-[0.28em] text-slate-400">{metric.label}</p>
                 <p className="mt-3 text-[1.9rem] leading-none text-slate-50">{metric.value}</p>
@@ -361,7 +361,7 @@ function DashboardMissionControl({
           </div>
 
           {previewSeries.length ? (
-            <div className="rounded-[1.25rem] border border-white/8 bg-black/18 p-4">
+            <div className="rounded-[0.45rem] border border-white/8 bg-[#111]/70 p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Telemetry preview</p>
@@ -373,7 +373,7 @@ function DashboardMissionControl({
                   {surface.charts[0]?.title ?? "Overview"}
                 </Badge>
               </div>
-              <div className="mt-4 h-40 rounded-[1rem] border border-white/6 bg-[linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.2))] px-2 py-2">
+              <div className="mt-4 h-40 rounded-[0.5rem] border border-white/6 bg-[linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.2))] px-2 py-2">
                 <ResponsiveContainer {...getResponsiveChartSizing(160, { fillParent: true })}>
                   <AreaChart data={previewSeries}>
                     <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
@@ -390,7 +390,7 @@ function DashboardMissionControl({
         </div>
 
         <div className="grid gap-4">
-          <div className="rounded-[1.2rem] border border-white/8 bg-white/[0.045] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+          <div className="rounded-[0.45rem] border border-white/8 bg-[#111]/75 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm font-medium text-slate-50">Surface pulse</p>
               <Badge variant="outline" className="border-white/12 bg-white/5 text-slate-100">
@@ -399,7 +399,7 @@ function DashboardMissionControl({
             </div>
             <div className="mt-4 grid gap-3 md:grid-cols-2">
               {pulseStats.map((stat) => (
-                <div key={`pulse-${stat.label}`} className="rounded-[1rem] border border-white/8 bg-black/18 px-4 py-3">
+                <div key={`pulse-${stat.label}`} className="rounded-[0.5rem] border border-white/8 bg-black/18 px-4 py-3">
                   <p className="text-[10px] uppercase tracking-[0.24em] text-slate-400">{stat.label}</p>
                   <p className="mt-2 text-xl font-medium text-slate-50">{stat.value}</p>
                   <p className="mt-1 text-xs leading-6 text-slate-400">{stat.detail}</p>
@@ -575,7 +575,7 @@ function DashboardChartCard({
               paddingAngle={3}
             >
               {chart.points.map((point, index) => (
-                <Cell key={point.label} fill={pieColors[index % pieColors.length]} />
+                <Cell key={`${chart.key}-${point.label}-${index}`} fill={pieColors[index % pieColors.length]} />
               ))}
             </Pie>
             <SurfaceTooltip />

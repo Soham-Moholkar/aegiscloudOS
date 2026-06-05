@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "createdAt": "2026-05-21T03:45:45.404Z",
+  "accounts": {
+    "acct_a14ca85a-8414-45b2-9279-bf0b7b6de0ea": {
+      "id": "acct_a14ca85a-8414-45b2-9279-bf0b7b6de0ea",
+      "name": "Mobile Tester",
+      "email": "mobile.tester@example.com",
+      "createdAt": "2026-05-21T03:45:45.405Z",
+      "updatedAt": "2026-05-21T03:47:11.509Z"
+    },
+    "acct_e7d29c09-bc8c-4b80-85ac-5945d73aa5c5": {
+      "id": "acct_e7d29c09-bc8c-4b80-85ac-5945d73aa5c5",
+      "name": "Mobile Tester",
+      "email": "mobile.tester+091759@example.com",
+      "createdAt": "2026-05-21T03:47:59.136Z",
+      "updatedAt": "2026-05-21T03:47:59.182Z"
+    },
+    "acct_5a599e7e-47bd-4112-9b29-3277229bb461": {
+      "id": "acct_5a599e7e-47bd-4112-9b29-3277229bb461",
+      "name": "Mobile Tester",
+      "email": "mobile.tester+091900@example.com",
+      "createdAt": "2026-05-21T03:49:00.181Z",
+      "updatedAt": "2026-05-21T03:49:00.230Z"
+    },
+    "acct_1dc49d0d-e788-4d4d-adee-93608b2f3604": {
+      "id": "acct_1dc49d0d-e788-4d4d-adee-93608b2f3604",
+      "name": "QA Mobile User",
+      "email": "qa.1779336015713@example.com",
+      "createdAt": "2026-05-21T04:00:15.781Z",
+      "updatedAt": "2026-05-21T04:00:16.401Z"
+    },
+    "acct_c7c457b5-f0cc-4c87-a65a-a2be318cfa17": {
+      "id": "acct_c7c457b5-f0cc-4c87-a65a-a2be318cfa17",
+      "name": "Phone User",
+      "email": "phone.user.094212@example.com",
+      "createdAt": "2026-05-21T04:12:13.069Z",
+      "updatedAt": "2026-05-21T04:12:13.254Z",
+      "passwordHash": "a8ee0f1dffc00876d2473ee1c3638787:9d9a424a5fa4d8c6eb0197f6ffd4250a7557db2c86e0cb0d45489ab6509144d4"
+    },
+    "acct_e63c85e1-20d7-483c-945b-0128ed118a9e": {
+      "id": "acct_e63c85e1-20d7-483c-945b-0128ed118a9e",
+      "name": "Node Security",
+      "email": "node.1779336775041@example.com",
+      "createdAt": "2026-05-21T04:12:55.122Z",
+      "updatedAt": "2026-05-21T04:12:55.248Z",
+      "passwordHash": "12669af6db302adb3d95cdce72efe2c5:9314a7afa7ebfb76a355cd03da113972d5fe7e17c1e689293db94277a9f1b558"
+    },
+    "acct_5d87523a-2c96-4557-acc8-327c804b0663": {
+      "id": "acct_5d87523a-2c96-4557-acc8-327c804b0663",
+      "name": "Browser Phone Tester",
+      "email": "browser.1779336861068@example.com",
+      "createdAt": "2026-05-21T04:14:21.371Z",
+      "updatedAt": "2026-05-21T04:14:22.073Z",
+      "passwordHash": "53cdbcf019bda3e629fb0835f0c9ce0f:1846375d3d20064b0835a8412f5100d7f9ee1dd4e2ae6fc65ec22b1e0c3bf4c0"
+    }
+  },
+  "feedback": [
+    {
+      "id": "fb_b4d181d7-1026-4177-90f5-70a545e58f4a",
+      "accountId": "acct_a14ca85a-8414-45b2-9279-bf0b7b6de0ea",
+      "colorId": "aurora-cyan",
+      "action": "like",
+      "createdAt": "2026-05-21T03:47:11.501Z"
+    },
+    {
+      "id": "fb_962c7ca3-b3e2-4fc2-9d7b-25531b1c6039",
+      "accountId": "acct_a14ca85a-8414-45b2-9279-bf0b7b6de0ea",
+      "colorId": "violet-surge",
+      "action": "like",
+      "createdAt": "2026-05-21T03:47:11.506Z"
+    },
+    {
+      "id": "fb_90658f3e-098a-4d2e-be60-efacb9041137",
+      "accountId": "acct_a14ca85a-8414-45b2-9279-bf0b7b6de0ea",
+      "colorId": "espresso",
+      "action": "dislike",
+      "createdAt": "2026-05-21T03:47:11.509Z"
+    },
+    {
+      "id": "fb_6b190e34-758e-4af3-ace8-289152dd7613",
+      "accountId": "acct_e7d29c09-bc8c-4b80-85ac-5945d73aa5c5",
+      "colorId": "aurora-cyan",
+      "action": "like",
+      "createdAt": "2026-05-21T03:47:59.177Z"
+    },
+    {
+      "id": "fb_be5165a3-cfb7-441e-ae88-5c5da31432ab",
+      "accountId": "acct_e7d29c09-bc8c-4b80-85ac-5945d73aa5c5",
+      "colorId": "violet-surge",
+      "action": "like",
+      "createdAt": "2026-05-21T03:47:59.180Z"
+    },
+    {
+      "id": "fb_2f586d31-a9a8-412b-b8e7-eb4f248282d1",
+      "accountId": "acct_e7d29c09-bc8c-4b80-85ac-5945d73aa5c5",
+      "colorId": "espresso",
+      "action": "dislike",
+      "createdAt": "2026-05-21T03:47:59.182Z"
+    },
+    {
+      "id": "fb_38c38dd9-f220-4e0a-b539-ae00283123f0",
+      "accountId": "acct_5a599e7e-47bd-4112-9b29-3277229bb461",
+      "colorId": "aurora-cyan",
+      "action": "like",
+      "createdAt": "2026-05-21T03:49:00.224Z"
+    },
+    {
+      "id": "fb_f216c727-8fa2-44f2-8d1c-4d687ce18ebd",
+      "accountId": "acct_5a599e7e-47bd-4112-9b29-3277229bb461",
+      "colorId": "violet-surge",
+      "action": "like",
+      "createdAt": "2026-05-21T03:49:00.228Z"
+    },
+    {
+      "id": "fb_0dd46adc-6aad-41dd-8b7f-234b177590e2",
+      "accountId": "acct_5a599e7e-47bd-4112-9b29-3277229bb461",
+      "colorId": "espresso",
+      "action": "dislike",
+      "createdAt": "2026-05-21T03:49:00.230Z"
+    },
+    {
+      "id": "fb_181440b8-a5f6-4388-b310-a1300b6d1835",
+      "accountId": "acct_1dc49d0d-e788-4d4d-adee-93608b2f3604",
+      "colorId": "aurora-cyan",
+      "action": "like",
+      "createdAt": "2026-05-21T04:00:16.321Z"
+    },
+    {
+      "id": "fb_1a3964d8-c385-49e8-8887-ddda21a21934",
+      "accountId": "acct_1dc49d0d-e788-4d4d-adee-93608b2f3604",
+      "colorId": "violet-surge",
+      "action": "like",
+      "createdAt": "2026-05-21T04:00:16.367Z"
+    },
+    {
+      "id": "fb_ff1af88c-3e29-448e-a276-073f4eb1beda",
+      "accountId": "acct_1dc49d0d-e788-4d4d-adee-93608b2f3604",
+      "colorId": "espresso",
+      "action": "dislike",
+      "createdAt": "2026-05-21T04:00:16.401Z"
+    },
+    {
+      "id": "fb_09dbd3d8-6e28-44f6-88d2-893111a77aff",
+      "accountId": "acct_c7c457b5-f0cc-4c87-a65a-a2be318cfa17",
+      "colorId": "aurora-cyan",
+      "action": "like",
+      "createdAt": "2026-05-21T04:12:13.234Z"
+    },
+    {
+      "id": "fb_7411f578-f763-4169-9b0a-2eebc0e8522a",
+      "accountId": "acct_c7c457b5-f0cc-4c87-a65a-a2be318cfa17",
+      "colorId": "espresso",
+      "action": "dislike",
+      "createdAt": "2026-05-21T04:12:13.254Z"
+    },
+    {
+      "id": "fb_85f893ec-b89d-49af-a2e7-ceb92b65b844",
+      "accountId": "acct_5d87523a-2c96-4557-acc8-327c804b0663",
+      "colorId": "aurora-cyan",
+      "action": "like",
+      "createdAt": "2026-05-21T04:14:22.023Z"
+    },
+    {
+      "id": "fb_d4eb455a-acb7-4269-87b0-5803726e45a1",
+      "accountId": "acct_5d87523a-2c96-4557-acc8-327c804b0663",
+      "colorId": "espresso",
+      "action": "dislike",
+      "createdAt": "2026-05-21T04:14:22.073Z"
+    }
+  ],
+  "sessions": {
+    "sess_u1GGLr_NZpxT1f7YJMbAoXSguuwFmXAy": {
+      "id": "sess_u1GGLr_NZpxT1f7YJMbAoXSguuwFmXAy",
+      "accountId": "acct_c7c457b5-f0cc-4c87-a65a-a2be318cfa17",
+      "csrfToken": "csrf_Jt1iGovMM2LH7h_ic9-jW8_yD5tWOKq7",
+      "createdAt": "2026-05-21T04:12:13.196Z",
+      "expiresAt": "2026-05-21T12:12:13.196Z"
+    },
+    "sess_gzyKcj1h6CyjMm4OE2vHe7YXrpLiFRMw": {
+      "id": "sess_gzyKcj1h6CyjMm4OE2vHe7YXrpLiFRMw",
+      "accountId": "acct_e63c85e1-20d7-483c-945b-0128ed118a9e",
+      "csrfToken": "csrf_PjBeQWvMcQraobGsFCTp4dNW08HXkXRo",
+      "createdAt": "2026-05-21T04:12:55.248Z",
+      "expiresAt": "2026-05-21T12:12:55.248Z"
+    },
+    "sess_Te2c5ah67VWJ2ZGINYsfzTNYc3PDhCud": {
+      "id": "sess_Te2c5ah67VWJ2ZGINYsfzTNYc3PDhCud",
+      "accountId": "acct_5d87523a-2c96-4557-acc8-327c804b0663",
+      "csrfToken": "csrf_WwmDGdx0IMQqtXbYAZ7lQWnoC7lUXPB3",
+      "createdAt": "2026-05-21T04:14:21.522Z",
+      "expiresAt": "2026-05-21T12:14:21.522Z"
+    }
+  }
+}

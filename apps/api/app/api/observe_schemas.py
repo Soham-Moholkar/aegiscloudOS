@@ -89,6 +89,16 @@ class ObserveProblem(BaseModel):
     metrics: dict[str, Any]
 
 
+class ObserveProblemOpsItem(BaseModel):
+    id: str
+    label: str
+    value: str
+    detail: str | None = None
+    tone: str
+    href: str | None = None
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
 class ObserveService(BaseModel):
     id: str
     title: str
@@ -351,6 +361,10 @@ class ObserveProblemsResponse(BaseModel):
     problems: list[ObserveProblem]
     activity: list[ObserveActivityItem]
     regions: list[ObserveRegionStat] = Field(default_factory=list)
+    triage_lanes: list[ObserveProblemOpsItem] = Field(default_factory=list)
+    impacted_services: list[ObserveProblemOpsItem] = Field(default_factory=list)
+    runbooks: list[ObserveProblemOpsItem] = Field(default_factory=list)
+    automation_queue: list[ObserveProblemOpsItem] = Field(default_factory=list)
 
 
 class ObserveProblemDetailResponse(BaseModel):

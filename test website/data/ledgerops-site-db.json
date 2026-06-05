@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "siteId": "ledgerops",
+  "name": "LedgerOps Exchange",
+  "createdAt": "2026-05-21T04:13:13.518Z",
+  "visits": [
+    {
+      "id": "visit_eafbaa92-70d4-4086-80c8-358abed42f54",
+      "createdAt": "2026-05-21T08:38:34.702Z",
+      "type": "visit",
+      "route": "/payments",
+      "ip": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.8457"
+    },
+    {
+      "id": "visit_d41deda8-c430-46e8-bf62-ace95029e5d4",
+      "createdAt": "2026-05-21T04:24:07.125Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "127.0.0.1",
+      "userAgent": "Codex local server discovery"
+    },
+    {
+      "id": "visit_ec194de7-7e87-44ea-b992-cb617fb10110",
+      "createdAt": "2026-05-21T04:13:13.520Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.8457"
+    }
+  ],
+  "actions": [
+    {
+      "id": "act_e35ae90d-426b-4a22-969b-0bd9cee3f2ed",
+      "createdAt": "2026-05-21T08:38:34.702Z",
+      "type": "visit",
+      "route": "/payments",
+      "ip": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.8457"
+    },
+    {
+      "id": "act_436959d1-d41a-4adc-a91c-3daa0bd39bb6",
+      "createdAt": "2026-05-21T04:24:07.125Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "127.0.0.1",
+      "userAgent": "Codex local server discovery"
+    },
+    {
+      "id": "act_25e5c0c8-9452-432a-92ea-c710a099b938",
+      "createdAt": "2026-05-21T04:13:13.520Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.8457"
+    }
+  ],
+  "securityEvents": []
+}

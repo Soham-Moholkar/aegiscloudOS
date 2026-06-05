@@ -1,0 +1,62 @@
+{
+  "project_id": "fe1fb702-02bf-4bc6-8b2d-4a118055104e",
+  "trained_at": "2026-05-21T08:04:09.849307+00:00",
+  "status": "trained",
+  "sample_count": 2,
+  "feature_count": 7,
+  "forecast_next_cycle_usd": 357700.0,
+  "anomaly_count": 0,
+  "optimization_potential_usd": 2794.8,
+  "confidence": 0.3682,
+  "model_cards": [
+    {
+      "key": "finance-forecast-ensemble-v1",
+      "algorithm": "weighted moving average + category seasonality features",
+      "trained_on_records": 2,
+      "quality_score": 0.3682,
+      "drift_score": 0.0717,
+      "status": "trained",
+      "summary": "Predicts next-cycle spend from scoped cost records and billing telemetry."
+    },
+    {
+      "key": "finance-anomaly-detector-v1",
+      "algorithm": "robust median absolute deviation detector",
+      "trained_on_records": 2,
+      "quality_score": 0.3682,
+      "drift_score": 0.0,
+      "status": "trained",
+      "summary": "Flags unusual spend by category without requiring external services."
+    },
+    {
+      "key": "finance-optimization-ranker-v1",
+      "algorithm": "cost-concentration ranking with savings guardrails",
+      "trained_on_records": 2,
+      "quality_score": 0.3682,
+      "drift_score": 0.0359,
+      "status": "trained",
+      "summary": "Ranks finance optimization opportunities for approval-gated orchestration."
+    }
+  ],
+  "forecast_points": [
+    {
+      "label": "2026-03-12",
+      "value": 10810.0
+    },
+    {
+      "label": "2026-05-18",
+      "value": 12480.0
+    },
+    {
+      "label": "next-cycle",
+      "value": 357700.0
+    }
+  ],
+  "anomalies": [],
+  "recommendations": [
+    "Prioritize compute optimization first; it represents 23290.0 USD in scoped spend.",
+    "Cost concentration is high; require human review before automated savings actions.",
+    "Use anomaly findings as approval gates before invoice issuance.",
+    "Retrain after cost intake, savings records, or billing usage events change materially."
+  ],
+  "artifact_path": ".runtime/finance-ml/fe1fb702-02bf-4bc6-8b2d-4a118055104e.json"
+}

@@ -1,0 +1,58 @@
+- generic [active] [ref=e1]:
+  - main [ref=e3]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - paragraph [ref=e7]: Authenticated product surface
+        - heading "A separate client dashboard now lives under /app/*." [level=1] [ref=e8]
+        - paragraph [ref=e9]: "The public pages remain marketing and explainer surfaces. This sign-in opens the real client-facing portal: overview, operations, cloud autopilot, AI intelligence, finance, orchestration, security, audit, integrations, and communication."
+      - generic [ref=e10]:
+        - generic [ref=e11]:
+          - generic [ref=e13]:
+            - img [ref=e15]
+            - generic [ref=e18]:
+              - generic [ref=e19]: Portal access
+              - generic [ref=e20]: Session-backed access to the authenticated product surface.
+          - generic [ref=e21]:
+            - button "Client demo client@acme.demo Nadia Rao, client admin for Storefront Pulse." [ref=e22]:
+              - paragraph [ref=e23]: Client demo
+              - paragraph [ref=e24]: client@acme.demo
+              - paragraph [ref=e25]: Nadia Rao, client admin for Storefront Pulse.
+            - button "Operator demo ops@aegiscloud.demo Marcus Hale, operator lead for Cloud Autopilot." [ref=e26]:
+              - paragraph [ref=e27]: Operator demo
+              - paragraph [ref=e28]: ops@aegiscloud.demo
+              - paragraph [ref=e29]: Marcus Hale, operator lead for Cloud Autopilot.
+            - button "CareFlow website careflow@aegiscloud.demo Website-specific login for CareFlow Clinics traffic." [ref=e30]:
+              - paragraph [ref=e31]: CareFlow website
+              - paragraph [ref=e32]: careflow@aegiscloud.demo
+              - paragraph [ref=e33]: Website-specific login for CareFlow Clinics traffic.
+            - button "LedgerOps website ledgerops@aegiscloud.demo Website-specific login for LedgerOps Exchange traffic." [ref=e34]:
+              - paragraph [ref=e35]: LedgerOps website
+              - paragraph [ref=e36]: ledgerops@aegiscloud.demo
+              - paragraph [ref=e37]: Website-specific login for LedgerOps Exchange traffic.
+            - button "ColorSense website colorsense@aegiscloud.demo Website-specific login for ColorSense recommendations." [ref=e38]:
+              - paragraph [ref=e39]: ColorSense website
+              - paragraph [ref=e40]: colorsense@aegiscloud.demo
+              - paragraph [ref=e41]: Website-specific login for ColorSense recommendations.
+            - button "Synthetic data synthetic@aegiscloud.demo Synthetic load and seeded telemetry review account." [ref=e42]:
+              - paragraph [ref=e43]: Synthetic data
+              - paragraph [ref=e44]: synthetic@aegiscloud.demo
+              - paragraph [ref=e45]: Synthetic load and seeded telemetry review account.
+        - generic [ref=e46]:
+          - generic [ref=e48]:
+            - img [ref=e50]
+            - generic [ref=e53]:
+              - generic [ref=e54]: Sign in to AegisCloud Portal
+              - generic [ref=e55]: "The public website remains intact. This sign-in takes you into the real client-facing dashboard under `/app/*`."
+          - generic [ref=e57]:
+            - generic [ref=e58]:
+              - generic [ref=e59]: Email
+              - textbox "Email" [ref=e60]: client@acme.demo
+            - generic [ref=e61]:
+              - generic [ref=e62]: Password
+              - textbox "Password" [ref=e63]: demo-client-123
+            - button "Open authenticated app" [ref=e64]:
+              - text: Open authenticated app
+              - img
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=e70] [cursor=pointer]:
+    - img [ref=e71]

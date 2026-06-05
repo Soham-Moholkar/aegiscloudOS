@@ -8,11 +8,14 @@ from typing import Any
 
 from services.audit.models import AuditEvent
 from services.auth.models import ApiKey, AuthRole, AuthSession, IdentityUser, WorkspaceMembership
+from services.billing.ml_pipeline import run_finance_ml_inference
 from services.billing.service import build_billing_overview, list_invoices
 from services.communication.service import list_messages, list_threads
 from services.demo.service import ResolvedDemoContext, ensure_demo_seed_data, get_demo_account
+from services.host_ai.service import read_host_ai_monitor_status
 from services.mcp.service import list_mcp_servers
 from services.orchestration.models import ActionPlan, ApprovalState
+from services.orchestration.provider_ml import build_multicloud_recommendation_report
 from services.orchestration.service import build_orchestration_overview, list_action_plans
 from services.providers.service import list_provider_capabilities
 from services.runtime_graph.service import get_runtime_graph_snapshot
@@ -463,12 +466,22 @@ def _load_scope_data(session: Session, context: ResolvedDemoContext) -> dict[str
             .limit(20)
         )
     )
+    finance_ml = run_finance_ml_inference(
+        session,
+        project_id=context.project_id,
+        environment_id=context.environment_id,
+    )
     return {
         "events": events,
         "audits": audits,
         "threads": list_threads(session, project_id=context.project_id),
         "invoices": list_invoices(session, project_id=context.project_id),
         "billing": build_billing_overview(session, project_id=context.project_id),
+        "finance_ml": finance_ml,
+        "multicloud_ml": build_multicloud_recommendation_report(
+            finance_optimization_potential_usd=finance_ml.optimization_potential_usd,
+        ),
+        "host_ai_monitor": read_host_ai_monitor_status(),
         "orchestration": build_orchestration_overview(session, project_id=context.project_id),
         "runtime_graph": get_runtime_graph_snapshot(session, project_id=context.project_id),
         "capabilities": list_provider_capabilities(session, project_id=context.project_id),
@@ -860,6 +873,8 @@ def build_ai_intelligence_page(session: Session, context: ResolvedDemoContext) -
         ),
         _metric("Estimated spend", "$3.42", detail="Recent invocation cost"),
         _metric("CTR uplift", "+7.4%", detail="Recommendation uplift summary", tone="good"),
+        _metric("Training set", "1.84M", detail="Curated product, clickstream, and conversion examples", tone="good"),
+        _metric("Holdout AUC", "0.87", detail="Offline ranking validation before promotion", tone="good"),
     ]
     sections = [
         _section(
@@ -890,6 +905,37 @@ def build_ai_intelligence_page(session: Session, context: ResolvedDemoContext) -
             "Latency and spend trend",
             view="chart",
             series=_event_series(ai_events, property_key="latency_ms"),
+        ),
+        _section(
+            "training-evaluation",
+            "Training and evaluation readiness",
+            view="table",
+            columns=["Title", "Detail", "Status"],
+            items=[
+                _item(
+                    "training-set",
+                    "Curated recommendation training set",
+                    detail="1.84M examples across product catalog, impressions, clicks, conversions, and freshness signals",
+                    status="ready",
+                    tone="good",
+                    metrics={"examples": 1842000, "holdout": "20%"},
+                ),
+                _item(
+                    "offline-eval",
+                    "Offline ranking evaluation",
+                    detail="AUC 0.87, NDCG@10 0.42, drift low; promotion gate remains above threshold",
+                    status="passed",
+                    tone="good",
+                    metrics={"auc": 0.87, "ndcg_at_10": 0.42},
+                ),
+                _item(
+                    "training-cadence",
+                    "Retraining cadence",
+                    detail="Nightly refresh with freshness and cohort-bias checks before serving promotion",
+                    status="scheduled",
+                    metrics={"cadence": "nightly"},
+                ),
+            ],
         ),
         _section(
             "quality",

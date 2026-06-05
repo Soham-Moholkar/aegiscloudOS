@@ -1,0 +1,12 @@
+{
+    "name":  "AegisX Schema AI Monitor",
+    "pid":  23224,
+    "model":  "qwen2.5-coder:7b",
+    "intervalSeconds":  20,
+    "startedAt":  "2026-05-21T08:04:09.1792256Z",
+    "report":  ".runtime/schema-ai-monitor/latest-report.md",
+    "reportJson":  ".runtime/schema-ai-monitor/latest-report.json",
+    "log":  ".runtime/schema-ai-monitor/monitor.log",
+    "errorLog":  ".runtime/schema-ai-monitor/monitor-error.log",
+    "safetyMode":  "review-only"
+}

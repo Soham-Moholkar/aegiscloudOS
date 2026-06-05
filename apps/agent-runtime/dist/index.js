@@ -1,51 +1,38 @@
-/*
- * Annotated runtime bundle (compiled JS). This file contains a small
- * orchestration helper that runs a planner -> executor -> verifier
- * lifecycle and emits lightweight checkpoints for tracing progress.
- */
-
-// Create a timestamped checkpoint object used to record progress during the
-// runtime cycle. Kept as a small helper to ensure consistent shape and
-// timestamp formatting.
+// Helper to produce a timestamped `AgentRuntimeCheckpoint`. Keeps the
+// checkpoint creation logic in one place to ensure consistent timestamps
+// and field ordering.
 function checkpoint(actionPlanId, state, summary) {
     return {
         actionPlanId,
         state,
         summary,
+        // Record the checkpoint time in ISO-8601 (UTC) for portability.
         updatedAt: new Date().toISOString(),
     };
 }
-
-// Runs the full planner->executor->verifier cycle. The planner, executor and
-// verifier are passed as pluggable objects so the runtime is agnostic to the
-// concrete implementations (synchronous or asynchronous implementations are
-// both supported because we await their results).
 export async function runAgentRuntimeCycle(planner, executor, verifier, input) {
-    // Record that planning has begun for the provided action plan id.
+    // Begin the cycle: record that planning has started.
     const checkpoints = [
         checkpoint(input.actionPlanId, "planning", "Planner received the action plan."),
     ];
-
-    // Ask the planner to produce an execution plan; await covers both sync
-    // and async implementations.
+    // Run the planner to produce an execution plan. The planner may be
+    // synchronous or asynchronous; await covers both cases.
     const execution = await planner.plan(input);
-
-    // If the plan requires approval, transition to awaiting-approval
-    // otherwise proceed directly to execution.
+    // If approval is required, mark the checkpoint as awaiting approval
+    // otherwise transition into execution immediately.
     checkpoints.push(checkpoint(input.actionPlanId, input.approvalRequired ? "awaiting-approval" : "executing", input.approvalRequired
         ? "Plan staged for approval before execution."
         : "Plan moved directly into execution."));
-
-    // Execute the plan and record the summary returned by the executor.
+    // Execute the generated plan. The executor returns a small summary that
+    // is recorded and later used to inform verification.
     const executionResult = await executor.execute(execution);
     checkpoints.push(checkpoint(input.actionPlanId, "verifying", executionResult.summary));
-
-    // Run verification and emit a final checkpoint indicating pass/fail.
+    // Run verification using the original input's expected outcome and
+    // collect pass/fail state and summary.
     const verification = await verifier.verify(input);
     checkpoints.push(checkpoint(input.actionPlanId, verification.passed ? "completed" : "failed", verification.summary));
-
-    // Return the timeline of checkpoints plus the produced execution plan
-    // and the verification result so callers can inspect and display them.
+    // Return the collected checkpoints, the execution plan, and verification
+    // result so callers can display progress and final outcome.
     return {
         checkpoints,
         execution,

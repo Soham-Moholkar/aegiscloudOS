@@ -364,7 +364,8 @@ def load_snapshot(
         project_id=project_id,
         environment_id=environment_id,
     )
-    ensure_observability_assets(session, auth_session, context)
+    if ensure_observability_assets(session, auth_session, context):
+        session.commit()
     seedless = ObserveSnapshot(
         context=context,
         range_key=range_key or "7d",
@@ -479,10 +480,23 @@ def _build_service_inventory(snapshot: ObserveSnapshot) -> list[dict[str, Any]]:
         )
         services[service_id]["service_key"] = node.node_key
 
+    def service_identity(event: TelemetryEvent, route: object) -> tuple[str, str, str]:
+        service_name = str(
+            _event_prop(event, "serviceName", _event_prop(event, "service_name", ""))
+            or ""
+        ).strip()
+        if service_name:
+            return (
+                slugify(service_name),
+                service_name.replace("-", " ").replace("_", " ").title(),
+                str(_event_prop(event, "entityType", "service") or "service"),
+            )
+        return _route_to_service(route)
+
     for event in snapshot.events:
         route = _event_prop(event, "route")
-        if event.event_name == "api.latency":
-            service_id, title, category = _route_to_service(route)
+        if event.event_name in {"api.latency", "web.route_performance", "page_view", "service.health"}:
+            service_id, title, category = service_identity(event, route)
             service = services.setdefault(
                 service_id,
                 _new_service_record(
@@ -493,7 +507,9 @@ def _build_service_inventory(snapshot: ObserveSnapshot) -> list[dict[str, Any]]:
                     entrypoint=bool(route),
                 ),
             )
-            latency_ms = float(_event_prop(event, "latency_ms", 0) or 0)
+            latency_ms = float(
+                _event_prop(event, "latency_ms", _event_prop(event, "latencyMs", 0)) or 0
+            )
             service["latencies"].append(latency_ms)
             requests = int(_event_prop(event, "requests", 1) or 1)
             service["requests"] += requests
@@ -510,6 +526,14 @@ def _build_service_inventory(snapshot: ObserveSnapshot) -> list[dict[str, Any]]:
             service_health = str(_event_prop(event, "service_health", service["health"]) or service["health"])
             if service_health.lower() in {"degraded", "warning"}:
                 service["health"] = service_health.lower()
+            for dependency_key in ("dependencyName", "dependency_name"):
+                dependency = _event_prop(event, dependency_key)
+                if dependency:
+                    service["dependencies"].add(slugify(str(dependency)))
+            for runtime_key in ("processName", "clusterName", "hostName"):
+                runtime_ref = _event_prop(event, runtime_key)
+                if runtime_ref:
+                    service["dependencies"].add(slugify(str(runtime_ref)))
             if route == "/api/checkout":
                 service["dependencies"].update({"payment-gateway", "catalog-db"})
             elif route == "/api/recommendations":
@@ -520,6 +544,25 @@ def _build_service_inventory(snapshot: ObserveSnapshot) -> list[dict[str, Any]]:
                 service["dependencies"].update({"search-index", "edge-cache"})
             elif route == "/api/deployments/current":
                 service["dependencies"].update({"release-controller"})
+        elif event.event_name == "container.workload":
+            service_id, title, category = service_identity(event, route)
+            service = services.setdefault(
+                service_id,
+                _new_service_record(
+                    service_id=service_id,
+                    title=title,
+                    category=category,
+                    provider=snapshot.context.provider,
+                    entrypoint=False,
+                ),
+            )
+            service["requests"] += int(_event_prop(event, "replicas", 1) or 1)
+            service["latencies"].append(float(_event_prop(event, "queue_depth", 0) or 0) / 4)
+            container_family = _event_prop(event, "container_family")
+            if container_family:
+                service["dependencies"].add(slugify(str(container_family)))
+            if str(_event_prop(event, "autoscale_recommendation", "")).lower() == "scale-out":
+                service["health"] = "warning"
         elif event.event_name == "deployment.health.check":
             services.setdefault(
                 "deployment-api",
@@ -1084,11 +1127,13 @@ def _build_logs(snapshot: ObserveSnapshot, services: list[dict[str, Any]]) -> di
     return {"records": records[:60], "facets": facets, "histogram": histogram}
 
 
-def ensure_observability_assets(session: Session, auth_session: AuthSession, context: Any) -> None:
+def ensure_observability_assets(session: Session, auth_session: AuthSession, context: Any) -> bool:
+    seeded_assets = False
     existing_dashboard = session.scalar(
         select(ObserveDashboard.id).where(ObserveDashboard.project_id == context.project_id)
     )
     if existing_dashboard is None:
+        seeded_assets = True
         executive = ObserveDashboard(
             tenant_id=context.tenant_id,
             workspace_id=context.workspace_id,
@@ -1179,6 +1224,7 @@ def ensure_observability_assets(session: Session, auth_session: AuthSession, con
         select(ObserveNotebook.id).where(ObserveNotebook.project_id == context.project_id)
     )
     if existing_notebook is None:
+        seeded_assets = True
         session.add(
             ObserveNotebook(
                 tenant_id=context.tenant_id,
@@ -1219,6 +1265,7 @@ def ensure_observability_assets(session: Session, auth_session: AuthSession, con
             )
         )
     session.flush()
+    return seeded_assets
 
 
 def _build_overview_charts(

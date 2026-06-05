@@ -1,0 +1,632 @@
+{
+  "apps/api/alembic/versions/20260311_01_foundation.py": {
+    "hash": "048c658312a4414aea8296b7e509de412f5946a1fa9625072e4987a4a3249e71",
+    "size": 18375,
+    "mtimeMs": 1777545515138.2178
+  },
+  "apps/api/alembic/versions/20260311_02_telemetry_foundation.py": {
+    "hash": "83092eac4cb0d7da99b01d436c14940dca7c072cb1acedcfcdb5946960939936",
+    "size": 6198,
+    "mtimeMs": 1777545601534.388
+  },
+  "apps/api/alembic/versions/20260311_03_billing_foundation.py": {
+    "hash": "27bd2c09c479d3c5041518fe48714a844981f1c16f9659f014e94e302f001b45",
+    "size": 23581,
+    "mtimeMs": 1777545836011.0398
+  },
+  "apps/api/alembic/versions/20260311_04_orchestration_foundation.py": {
+    "hash": "adb89d7ba646edeb6abd6ced26ad52c41d34b8ca1e6f2e1c1c427626007c889b",
+    "size": 19663,
+    "mtimeMs": 1779003577992.896
+  },
+  "apps/api/alembic/versions/20260312_05_portal_communication.py": {
+    "hash": "5ea64fd92839a5acd0bbdb0777580858cb40e65f534658ad9e4477a82505adba",
+    "size": 6326,
+    "mtimeMs": 1773257695754.9607
+  },
+  "apps/api/alembic/versions/20260312_06_identity_memberships.py": {
+    "hash": "435f325c9a5847279010f1f3696173efe2f447cdd567af6cfd39181c17d76121",
+    "size": 9775,
+    "mtimeMs": 1773297830967.1892
+  },
+  "apps/api/alembic/versions/20260331_07_observe_console.py": {
+    "hash": "f6dd1c41db3ca236863f4555226decff18fe436a299faa087f6dfe7b899781d9",
+    "size": 11961,
+    "mtimeMs": 1774965316892.0752
+  },
+  "apps/api/alembic/versions/20260331_08_observe_graph_map.py": {
+    "hash": "1886b6da1108af36caf96642ed3bd739b007a4a92f6a2446cdcba6bc56846a81",
+    "size": 16614,
+    "mtimeMs": 1774969388656.5117
+  },
+  "apps/api/app/api/observe_schemas.py": {
+    "hash": "c9f0b795f1eca1abcdc748a040da48643f352cdb80317cef7ed4295a3387c457",
+    "size": 14104,
+    "mtimeMs": 1778940390928.8025
+  },
+  "apps/api/app/api/routers/__init__.py": {
+    "hash": "08125f25df6aadc1a973698f7a9a66f3dbb85076650c1855601a66c4261601e3",
+    "size": 35,
+    "mtimeMs": 1773237331437.0347
+  },
+  "apps/api/app/api/routers/auth.py": {
+    "hash": "0e93cf7f9042ac805fbb99de2fa4c03398c97bb85dcc494196bb95f770e2c6cd",
+    "size": 6454,
+    "mtimeMs": 1773311571173.3982
+  },
+  "apps/api/app/api/routers/billing.py": {
+    "hash": "5cf9348dffac4eafa8a600d8de245ed61da54a44af8394fc19a3ba7d7dcabb7c",
+    "size": 18014,
+    "mtimeMs": 1779285958743.346
+  },
+  "apps/api/app/api/routers/dashboard.py": {
+    "hash": "3b2d037503a17f96640d199f5d4de29c27a00c41317f4516a615bc8c572f8488",
+    "size": 2279,
+    "mtimeMs": 1775996123139.4844
+  },
+  "apps/api/app/api/routers/foundation.py": {
+    "hash": "163b4fc2aa3002a8ad6548423eb326de04b90cc56177996c232684604ba744c7",
+    "size": 3118,
+    "mtimeMs": 1773311580772.362
+  },
+  "apps/api/app/api/routers/health.py": {
+    "hash": "0967031624f17dbb7a1ba4c4a3b5c35fda361f537f08bde6fa8f462bba6a018c",
+    "size": 464,
+    "mtimeMs": 1773237331535.5493
+  },
+  "apps/api/app/api/routers/mcp.py": {
+    "hash": "f5126212b63b3a928131322b45479235b35255b9a1950a992802a3ce4d6a4917",
+    "size": 3774,
+    "mtimeMs": 1775996165629.5571
+  },
+  "apps/api/app/api/routers/observe.py": {
+    "hash": "6e1e05c13dbf5e71a9391138c0cd23eaefd695ea15ef6698a9ed4f33e48cc913",
+    "size": 26710,
+    "mtimeMs": 1778915947090.7883
+  },
+  "apps/api/app/api/routers/orchestration.py": {
+    "hash": "63dab434195aff8d5d63ec788b7dc3eef82c5f57f0224b80c33d35e48a51edd9",
+    "size": 15252,
+    "mtimeMs": 1779285799848.8767
+  },
+  "apps/api/app/api/routers/portal.py": {
+    "hash": "413a02d67d0ca02961c21e787a4fe6e1fe347ddab55845c26bd7df17cfcf50fe",
+    "size": 13295,
+    "mtimeMs": 1775810571009.4563
+  },
+  "apps/api/app/api/routers/portal_auth.py": {
+    "hash": "83adabae02a9ad9230d9cebfc741f3f45d22761d88f8bdc1c1c8d30e78df57fe",
+    "size": 5620,
+    "mtimeMs": 1773311591822.741
+  },
+  "apps/api/app/api/routers/portal_data.py": {
+    "hash": "20ad64cf57349e04aa274fcc61c40b0d7f5a39b3524b4bae03e1b3f4348ffc09",
+    "size": 8977,
+    "mtimeMs": 1776008800395.3662
+  },
+  "apps/api/app/api/routers/providers.py": {
+    "hash": "d176d4edcaf55e86e0dbc9f1daa07abb43e69a6576b572a94240ad15ef43db67",
+    "size": 4429,
+    "mtimeMs": 1775996157641.485
+  },
+  "apps/api/app/api/routers/runtime_graph.py": {
+    "hash": "d19e985849d7c2984c67bf64a9537a835e9c7229476acbcde397b7440659811e",
+    "size": 6533,
+    "mtimeMs": 1775996149943.0996
+  },
+  "apps/api/app/api/routers/telemetry.py": {
+    "hash": "b3da9d193c13a0dfab05d84eaeb33e6deeef88531d16bc48be50b5076ea5d57d",
+    "size": 12406,
+    "mtimeMs": 1775998510735.1821
+  },
+  "apps/api/app/api/schemas.py": {
+    "hash": "b45474934d953284ce729562299c007d8c5d7987440097d372016bf5fcb9bb52",
+    "size": 24508,
+    "mtimeMs": 1779271030686.0432
+  },
+  "packages/contracts/src/index.ts": {
+    "hash": "7eeea82d1be91d4c99e52a31a3f7cc8c51771f10929f714befd6671332246971",
+    "size": 11016,
+    "mtimeMs": 1775809233563.8
+  },
+  "packages/sdk-ai-core/src/index.ts": {
+    "hash": "1e66b9e4ec372068cde6a49bd1d778063989759e99bfeef0bc17b2a75bc7722b",
+    "size": 3318,
+    "mtimeMs": 1775809390393.6494
+  },
+  "packages/sdk-billing-metering/src/index.ts": {
+    "hash": "de6062d9a7970044ad0c2516a1df996798c906142c9adaa223f4814b0888e3a9",
+    "size": 5050,
+    "mtimeMs": 1775809390398.6338
+  },
+  "packages/sdk-node/src/index.ts": {
+    "hash": "6024c39f71aee4f9b68e82daba4d0d7453ea0d77151d6a09d35bdcdcd34944eb",
+    "size": 15757,
+    "mtimeMs": 1775809233565.8013
+  },
+  "packages/sdk-python/src/aegiscloud_sdk/__init__.py": {
+    "hash": "47c7ef97a07df819899b9f3266fd71ea61a676b44ab311e57673bd71fdfb780e",
+    "size": 589,
+    "mtimeMs": 1773319476076.5757
+  },
+  "packages/sdk-python/src/aegiscloud_sdk/client.py": {
+    "hash": "059d25fcb43e067720cb0fe8c57244920456a321c90430549c4915f35966eba6",
+    "size": 11382,
+    "mtimeMs": 1773319467362.5913
+  },
+  "packages/sdk-python/src/aegiscloud_sdk/types.py": {
+    "hash": "49b3a8079883e171e193fa1a1758914525f99d39bdf9d190730408a64637878d",
+    "size": 961,
+    "mtimeMs": 1773239646723.7375
+  },
+  "packages/sdk-recsys/src/index.ts": {
+    "hash": "c3675278a1a653b0b2e0e2710240a57b3eb1f482722063dfb20927660e62c352",
+    "size": 5643,
+    "mtimeMs": 1775809390398.6338
+  },
+  "packages/sdk-web/src/index.ts": {
+    "hash": "10c7b7468654a7cf8a58f284f76edadb605e3ed2784177b93f9d8b4cffcbc8ce",
+    "size": 18484,
+    "mtimeMs": 1775809233564.7996
+  },
+  "packages/shared-types/src/index.ts": {
+    "hash": "3dfecb2196726b3324255ad1ee3cfcec086e516948dde459643daff3dd1ea6ec",
+    "size": 8138,
+    "mtimeMs": 1774969312346.808
+  },
+  "services/__init__.py": {
+    "hash": "ce1b906645290f3747e3887be2600631305c32ab494326d46115fcc1b186b2da",
+    "size": 42,
+    "mtimeMs": 1773237331434.7334
+  },
+  "services/analytics/__init__.py": {
+    "hash": "6f312e873d41a88e784f8b6c16af1c0933ab09393a8d3cf36a656b9243ff935f",
+    "size": 38,
+    "mtimeMs": 1773237331435.434
+  },
+  "services/analytics/service.py": {
+    "hash": "f62f9018d10f40ef96b0bb78193bfd751982ce45373ec69f992768554af796c3",
+    "size": 1323,
+    "mtimeMs": 1773237549620.9175
+  },
+  "services/audit/__init__.py": {
+    "hash": "b62fbdd1e3c8b14c0d739757afb70bf8f75f972d9a8bd1d1605697cff50b7dde",
+    "size": 30,
+    "mtimeMs": 1773237331434.7334
+  },
+  "services/audit/models.py": {
+    "hash": "8a1293593c8c1eeae5fd7b97d17fc10089d114bd4cfb1fb50a461e3831f6d842",
+    "size": 1654,
+    "mtimeMs": 1773237331439.6516
+  },
+  "services/audit/service.py": {
+    "hash": "607dc514884293d0d9a11be258aa64401b0003a43a972e1e7e230efb339e0813",
+    "size": 1161,
+    "mtimeMs": 1773236871577.9355
+  },
+  "services/auth/__init__.py": {
+    "hash": "d9e28589cf4b04b646daf24d1e87b6f105e027ab1eaa7cb2e912444ef6231352",
+    "size": 43,
+    "mtimeMs": 1773237331435.434
+  },
+  "services/auth/models.py": {
+    "hash": "8cd84236199026b947c21544b6e3f9311194f2a2ef1f1e6c9bfb383997e48c94",
+    "size": 6100,
+    "mtimeMs": 1773295358429.093
+  },
+  "services/auth/service.py": {
+    "hash": "d24fb9f4ba9cb7db7ab3081b8b536d9dd62ae70f5c1a30b32566c490f5a500fe",
+    "size": 9539,
+    "mtimeMs": 1779265713415.666
+  },
+  "services/billing/__init__.py": {
+    "hash": "d030ab5ea6628681af62e4cd27afa7ecc9e85ee03c4113e77addf25f508b43ce",
+    "size": 31,
+    "mtimeMs": 1773237331439.0696
+  },
+  "services/billing/ml_pipeline.py": {
+    "hash": "678c2437ef7853f247568458b5830e9f2081abdd31c647eb422e6c7196851b40",
+    "size": 13361,
+    "mtimeMs": 1779287011418.3489
+  },
+  "services/billing/models.py": {
+    "hash": "214a596369859108c3e42390b2f40b3a65f9833c5f83f272549050e2aca8cf9c",
+    "size": 5723,
+    "mtimeMs": 1773240834654.2468
+  },
+  "services/billing/service.py": {
+    "hash": "5f5960d82a1cab1799f082661831cb88213297105309b821becb1790fa2b42f3",
+    "size": 10571,
+    "mtimeMs": 1773257695754.9607
+  },
+  "services/communication/models.py": {
+    "hash": "d32d1707fee5207a652774ee70427bf275957ea80dcce7616390b542f3b58c54",
+    "size": 2996,
+    "mtimeMs": 1773257801606.8416
+  },
+  "services/communication/service.py": {
+    "hash": "c44f932cc5bad0640889db481029bb890295da7fc99fec8c1906ef058f8080f3",
+    "size": 2818,
+    "mtimeMs": 1773257801610.439
+  },
+  "services/database.py": {
+    "hash": "4e78575dea1e4e0337c2d57e7474cb7fc4771bce0fbdf8aa49bf124352d71b7d",
+    "size": 1087,
+    "mtimeMs": 1773237331537.214
+  },
+  "services/demo/service.py": {
+    "hash": "ff5cd76c387fef32fe20eef803edce0654ef43f4d20816da4eceac16edc7da51",
+    "size": 41202,
+    "mtimeMs": 1779338829693.6194
+  },
+  "services/deployments/__init__.py": {
+    "hash": "34f12c3406415e88f81e009b51daf0e5c201f191ffb82d75890c50f6d524a678",
+    "size": 36,
+    "mtimeMs": 1773237331439.0696
+  },
+  "services/host_ai/__init__.py": {
+    "hash": "27ca04a9119e810c0b4278a77e47764ddf7f3d69a08ee03e67b3c58cd4853685",
+    "size": 44,
+    "mtimeMs": 1779270955176.604
+  },
+  "services/host_ai/service.py": {
+    "hash": "776f9ddb60e1a52e5a140259de7e62971ff67eb154c1507176a3f8e135c920f2",
+    "size": 4416,
+    "mtimeMs": 1779271484106.7732
+  },
+  "services/mcp/__init__.py": {
+    "hash": "f86cd5cc736948d20fb983b112e8a81c1877d45e7fa0d3f54c10665ff7e596ce",
+    "size": 40,
+    "mtimeMs": 1773237331439.6516
+  },
+  "services/mcp/models.py": {
+    "hash": "87ff038d1adac5cac1a609e52275aa19e0b172aaf34baed8b080247d6d5123c0",
+    "size": 1872,
+    "mtimeMs": 1773243194228.0903
+  },
+  "services/mcp/service.py": {
+    "hash": "348ed0cc88ccd20ed54db2076838832fe2ad3ffbfc7e74e09d16ea9cf8fea2ea",
+    "size": 1476,
+    "mtimeMs": 1773241338655.6985
+  },
+  "services/observability/console_service.py": {
+    "hash": "632becac8b05963c5b71dc45a548710a2c042820fb51cb843c4da68b8e7b48c0",
+    "size": 59521,
+    "mtimeMs": 1779302196615.813
+  },
+  "services/observability/models.py": {
+    "hash": "378cfce920024dc6aeca87f9a74f3f556ad9083489ef680b5ad24aeaa4e117c0",
+    "size": 12062,
+    "mtimeMs": 1774968539824.148
+  },
+  "services/observability/service.py": {
+    "hash": "585ee05c5ac81bb644d21e132e28951a880139da64799539c3ed66e3e5cf9eeb",
+    "size": 80439,
+    "mtimeMs": 1779301919599.3047
+  },
+  "services/orchestration/__init__.py": {
+    "hash": "7ae154b6bd50a10ccc554b603009698bfad20d1ec6dc371320ab592b283e7c44",
+    "size": 46,
+    "mtimeMs": 1773237331435.434
+  },
+  "services/orchestration/interfaces.py": {
+    "hash": "aa5427ea2d722112d845223067cb3f7d1ab782a7e976a3787f93bae3f24133ab",
+    "size": 888,
+    "mtimeMs": 1773241338655.6985
+  },
+  "services/orchestration/models.py": {
+    "hash": "1582e008e410ee0cd384f5ff8d85bc2cd488bf2b228875d2c24f5aa4f491e0b0",
+    "size": 4527,
+    "mtimeMs": 1773243194228.0903
+  },
+  "services/orchestration/provider_ml.py": {
+    "hash": "6f0683dad2bd2f587b3ad8f638d604d7abdc53543adf643f5aeb7c25f1e6c49e",
+    "size": 5508,
+    "mtimeMs": 1779285758242.4402
+  },
+  "services/orchestration/service.py": {
+    "hash": "f60961851ce5ff71634957bc5b9673ae6c43d229021b4d813ce7dedfef77b8c4",
+    "size": 10645,
+    "mtimeMs": 1779338373921.7173
+  },
+  "services/policies/__init__.py": {
+    "hash": "9df153a0fbd46a2850aa4e2c9a4eaff1cf716526ca7791ce8006490f4050aca2",
+    "size": 34,
+    "mtimeMs": 1773237331435.9421
+  },
+  "services/portal/feature_map.py": {
+    "hash": "1b9b72435e2c2138a3617eb01ffce8ee524cf53da631edcd33cd18acfcfdf87f",
+    "size": 15024,
+    "mtimeMs": 1775810506236.532
+  },
+  "services/portal/service.py": {
+    "hash": "b2b551f51658348da966dd8f12f90325eb1a4bceceb1578df50cb67ece5ffe32",
+    "size": 54113,
+    "mtimeMs": 1779287020958.105
+  },
+  "services/portal/surfaces.py": {
+    "hash": "0609efb224ca4ea2cf6d4e75beb37d559536275d11608ea0565dfd6b80f3191b",
+    "size": 101154,
+    "mtimeMs": 1779302101665.6736
+  },
+  "services/projects/__init__.py": {
+    "hash": "43c3fb3bee0bb015dd1e640fc83013208b2b134eb3b8579b917d25712ea82203",
+    "size": 40,
+    "mtimeMs": 1773237331439.0696
+  },
+  "services/projects/models.py": {
+    "hash": "2c5ff57aad15495a0686988250e1b7658e027859eb6042f5db8d535f8b9ec821",
+    "size": 2141,
+    "mtimeMs": 1773237331440.8496
+  },
+  "services/projects/service.py": {
+    "hash": "799cfaadec4db0e974c7a9cbba890048605ddc769eadfef6436e9acaf70603b8",
+    "size": 3221,
+    "mtimeMs": 1773237336175.4858
+  },
+  "services/providers/__init__.py": {
+    "hash": "045b6fcc74717d92a67a29146eb05a638e406687d8287d1bd3cb7ec9e3ccf85c",
+    "size": 49,
+    "mtimeMs": 1773237331435.9421
+  },
+  "services/providers/interfaces.py": {
+    "hash": "9a973594bb5c64ec9205af13fee3d3da7cdf03fcdc1364f528ab78b665f68a9b",
+    "size": 1135,
+    "mtimeMs": 1773241338655.6985
+  },
+  "services/providers/models.py": {
+    "hash": "4372c4d7a250ab063dd26d913d863bf010cccf0161c8180a7e8e67ed011560df",
+    "size": 2136,
+    "mtimeMs": 1773243194228.0903
+  },
+  "services/providers/service.py": {
+    "hash": "0974aa91539b6539cfd3cae8ad054f59bc0b420ae8bb7a665329017a42b4ed1f",
+    "size": 1844,
+    "mtimeMs": 1773243212647.8545
+  },
+  "services/runtime_graph/__init__.py": {
+    "hash": "8e24648963c56f7410bd0752e195f920fcf1cca9df4c84b700234422bcbefd65",
+    "size": 30,
+    "mtimeMs": 1773237331434.7334
+  },
+  "services/runtime_graph/models.py": {
+    "hash": "307636a2b89b71c2ea3b007267d5a682bf09a25b75ac5d80bab24cf026af59a7",
+    "size": 3429,
+    "mtimeMs": 1773243212648.8577
+  },
+  "services/runtime_graph/service.py": {
+    "hash": "066b806a7877916feeb3957a83c8fdacfea19e2f3aae186e2e12d45b514b5dac",
+    "size": 2693,
+    "mtimeMs": 1773241241720.3928
+  },
+  "services/savings/__init__.py": {
+    "hash": "1245ad8af1952eb5f409dc3ef24268014c56649a76ed0e2a82de1e717471ec22",
+    "size": 36,
+    "mtimeMs": 1773237331437.0347
+  },
+  "services/savings/models.py": {
+    "hash": "5355b4e3d2dd8cd59b0eec96f9a0dcb717a60267c9520c3bcb46fe7763a74db6",
+    "size": 3490,
+    "mtimeMs": 1773240808498.1475
+  },
+  "services/savings/service.py": {
+    "hash": "63726b04905123dfac169d247717cbe5cd379976d1a3b84cece205c5496ed64e",
+    "size": 2816,
+    "mtimeMs": 1773240834654.2468
+  },
+  "services/telemetry/__init__.py": {
+    "hash": "510d4d6e4798e3a6d5d730054a4fc1073a280a17a2f3b336e6d828c20fb29459",
+    "size": 46,
+    "mtimeMs": 1773237331437.0347
+  },
+  "services/telemetry/models.py": {
+    "hash": "a5482b693a11552472059e24d11bc3f2c2d513134a65eacb1c419c0718727e03",
+    "size": 2032,
+    "mtimeMs": 1773237885589.6365
+  },
+  "services/telemetry/rate_limit.py": {
+    "hash": "01674021db7b797ed48e53d4c0571e84cc54be5b5f1745998ac8cefc8f8d6ac9",
+    "size": 2969,
+    "mtimeMs": 1773297830950.4011
+  },
+  "services/telemetry/service.py": {
+    "hash": "60214b74f5f4696890905ac56a14ed044cf08e1c49e5f072bb8c6a6fa31aafdb",
+    "size": 2481,
+    "mtimeMs": 1773237750005.4353
+  },
+  "services/tenants/__init__.py": {
+    "hash": "eed63b65b19a868d67603a8fe701ff1b0949ac8722112fd84e029347e17cb9e8",
+    "size": 23,
+    "mtimeMs": 1773237331434.0862
+  },
+  "services/tenants/models.py": {
+    "hash": "49c142db26e47d3fdaa759e3d9fa62dc5a6ac5e42fa4b9f6e8e6fbd97945e047",
+    "size": 508,
+    "mtimeMs": 1773237331437.0347
+  },
+  "services/tenants/service.py": {
+    "hash": "a9ec24c4846096ba63379e2be334ae4e91e25a378f6cc9ab7fc009012ca5e89a",
+    "size": 746,
+    "mtimeMs": 1773237331441.392
+  },
+  "services/utils.py": {
+    "hash": "de6e9271214490678f97d6a8e06fb60183952658ff2d4715c91ac7071ec8e979",
+    "size": 594,
+    "mtimeMs": 1773237331536.0967
+  },
+  "services/workspaces/__init__.py": {
+    "hash": "41f4df8dcbd16eccb50ccd05b621044d900462f00e127423c6683e8125a700c1",
+    "size": 26,
+    "mtimeMs": 1773237331435.9421
+  },
+  "services/workspaces/models.py": {
+    "hash": "c187e985a72553bd900d371a8c97fb8e1ba5b2ecd4d7a7c19a81f05ba50e4ae4",
+    "size": 638,
+    "mtimeMs": 1773237331437.0347
+  },
+  "services/workspaces/service.py": {
+    "hash": "c5605bcb46703bd7c90152dbc6569536747b92bbd972280c54adaeeadd7e870e",
+    "size": 859,
+    "mtimeMs": 1773237331440.8496
+  },
+  "src/components/app/app-sidebar.tsx": {
+    "hash": "5aafdcf0e9b148e289a63177b1031a9dd6f1cf68e3abbdf250aab7c0bfbc9d71",
+    "size": 4340,
+    "mtimeMs": 1774973778686.4788
+  },
+  "src/components/app/app-topbar.tsx": {
+    "hash": "3d60a5007ef800c6733675d98e8d7d3e6cab4e6c69dbc5a2000139396dfd1bd1",
+    "size": 15777,
+    "mtimeMs": 1779301859811.2256
+  },
+  "src/components/app/communication-panel.tsx": {
+    "hash": "1cbcc58e58dcc7d316e3d6455d9b3c4d48523e0eb9d992821891d7bb3f28b6cb",
+    "size": 14074,
+    "mtimeMs": 1773311819860.5686
+  },
+  "src/components/app/copy-button.tsx": {
+    "hash": "6b4b0e32c5fe25b5eb25000fd4085a65ad72a1e8918ec45461a784e5e8a28b69",
+    "size": 744,
+    "mtimeMs": 1773296690848.395
+  },
+  "src/components/app/dashboard-surface-view.tsx": {
+    "hash": "c59ecf9ca4e5dbd5a35a153c5d9f93d1d0dc5cdd510de8695022bd062f9e0cdf",
+    "size": 48253,
+    "mtimeMs": 1779335905359.4543
+  },
+  "src/components/app/database-explorer-panel.tsx": {
+    "hash": "ae00a501d0d6f0672449d1b6b59232f31c9734601f37936a5afd48a7b6384706",
+    "size": 26087,
+    "mtimeMs": 1778995418640.9658
+  },
+  "src/components/app/integrations-panel.tsx": {
+    "hash": "0333fe13293c58d247cc07ffea442137d9d1a5ca71b2b2d70132a76ab2d8cf52",
+    "size": 25279,
+    "mtimeMs": 1776007327749.246
+  },
+  "src/components/app/local-ai-monitor-panel.tsx": {
+    "hash": "42d83e918f58846a108d2a7228e3be0c1ca37a76fb9f7036f4db02baffc43b8b",
+    "size": 6909,
+    "mtimeMs": 1779337789626.6804
+  },
+  "src/components/app/login-form.tsx": {
+    "hash": "043c7077595cdd541aa643b765ba682e5df0694d5c3aa79140fb93078787a36e",
+    "size": 6347,
+    "mtimeMs": 1779350780597.136
+  },
+  "src/components/app/logout-button.tsx": {
+    "hash": "f2a6740d2e4fafe167fa05c10f54fd23cbcc5a69969f4790d878d9c7201861c7",
+    "size": 579,
+    "mtimeMs": 1773311832218.96
+  },
+  "src/components/app/observe-console-workbench.tsx": {
+    "hash": "851172612fc7dd9f948b37e795f72d1d9e3f6bde11d4d7fa49bb8a825a691a6b",
+    "size": 170457,
+    "mtimeMs": 1779350903386.6646
+  },
+  "src/components/app/observe-console.tsx": {
+    "hash": "711884afc374b17b09cce5d17d3ad200dd5f189c9d1e7e0367cfb9492f6e387c",
+    "size": 65803,
+    "mtimeMs": 1779335944991.885
+  },
+  "src/components/app/observe-route-content.tsx": {
+    "hash": "007683edfbdcfc1d1e115fc983bbf08588f75414375adeaf442e6b58f7059715",
+    "size": 11793,
+    "mtimeMs": 1779270566052.2722
+  },
+  "src/components/app/portal-live-bridge.tsx": {
+    "hash": "2f44782d173e49444029adf104a4a5fc58e1774513658bf34fca8c7fc03769da",
+    "size": 1548,
+    "mtimeMs": 1773312773594.517
+  },
+  "src/components/app/portal-page-view.tsx": {
+    "hash": "b225d9ee3cf01482aad4993c05ae37270e672082f383060ef536c503ca002052",
+    "size": 12027,
+    "mtimeMs": 1775996039932.3315
+  },
+  "src/components/app/portal-state.tsx": {
+    "hash": "3c2f53ff12177ef4ab0b024dac5ec0a9f7152bc5f22e192d023d43cb9718af07",
+    "size": 2366,
+    "mtimeMs": 1773307476478.9802
+  },
+  "src/components/app/tool-action-panels.tsx": {
+    "hash": "af426c58b5d977683d0461433112a2ba73ba0e5fa7f2153c8e1c35977111a73c",
+    "size": 37636,
+    "mtimeMs": 1779337817272.46
+  },
+  "src/lib/app-mutation-route.ts": {
+    "hash": "07307ea8ee52ed0a21e01addd9ef2ede4904d3c893ca75a5cbff54d690de2826",
+    "size": 943,
+    "mtimeMs": 1776007011181.6611
+  },
+  "src/lib/app-navigation.ts": {
+    "hash": "c9a64127f528d8be85e54424bf071e24726ccb2c01f890550ec8bb39898f6a8b",
+    "size": 6034,
+    "mtimeMs": 1774969254696.629
+  },
+  "src/lib/app-portal.ts": {
+    "hash": "162e8e2674d58275d3c1af699b1b74df5809b63c0f7b88f88fd69da74af41de3",
+    "size": 940,
+    "mtimeMs": 1773322238372.5068
+  },
+  "src/lib/app-session.ts": {
+    "hash": "d9002050254d26a5af3938f2d36c15820d8518cd928bdd98185e4de00d84aac0",
+    "size": 247,
+    "mtimeMs": 1773255949747.2253
+  },
+  "src/lib/backend-api.ts": {
+    "hash": "cccb72f7babed805621226d2fc48b7640b1942843d9f07658dd7aa4ff2a3484f",
+    "size": 25673,
+    "mtimeMs": 1779285970322.1594
+  },
+  "src/lib/browser-csrf.ts": {
+    "hash": "014803e9d5bc3d3ebbb1f871bc3e731aaa1953f483cde3e3d5d4036a650219ae",
+    "size": 1389,
+    "mtimeMs": 1773312451995.715
+  },
+  "src/lib/button-styles.ts": {
+    "hash": "366b04975d43f2e7e579c64136eba9980c5155eda45f838bbf19f606ec025fff",
+    "size": 709,
+    "mtimeMs": 1773222161368.8901
+  },
+  "src/lib/dashboard-types.ts": {
+    "hash": "372b959295a576fd215142dd1592841c578a1c2ef52bf0948bb0b5d206e6e0c6",
+    "size": 2528,
+    "mtimeMs": 1773322312899.4795
+  },
+  "src/lib/metadata.ts": {
+    "hash": "cff1d00501507f339240df4ea533513bf9fbc51a5f08c763f6e78a62ee30a649",
+    "size": 553,
+    "mtimeMs": 1773227259932.1873
+  },
+  "src/lib/observe-types.ts": {
+    "hash": "9fbbdf84145119159e81e0c40b94624f6f98c52c6f0e9d38e629ca6a441a30ed",
+    "size": 10924,
+    "mtimeMs": 1778940390926.792
+  },
+  "src/lib/portal-types.ts": {
+    "hash": "205e7fa01212ba9b2dd75bf3833a2c51638dd2d93c4be71848d37ae6eaf39dcc",
+    "size": 1978,
+    "mtimeMs": 1773296496948.5913
+  },
+  "src/lib/route-security.ts": {
+    "hash": "3a10bf28e8d733ca2c87e934cea4644c147ab079aa408618d205d007336657be",
+    "size": 2675,
+    "mtimeMs": 1773312432838.079
+  },
+  "src/lib/sdk-bundles.ts": {
+    "hash": "41201839296daf60a830f71b3056e1604bf7397d04c2410ad5efc6a1331e8e64",
+    "size": 5374,
+    "mtimeMs": 1773300267321.25
+  },
+  "src/lib/security-constants.ts": {
+    "hash": "c93f564c9c2aec707db585417871221ff1f6c7464f10e2b7b9c5a9cffda63c05",
+    "size": 99,
+    "mtimeMs": 1773312413062.3003
+  },
+  "src/lib/utils.ts": {
+    "hash": "d1f1e0d62cb8d8d1e04c26e14de842d8a151f75812d81b046c65b5d1fe8e4b27",
+    "size": 169,
+    "mtimeMs": 1773221781763.684
+  }
+}

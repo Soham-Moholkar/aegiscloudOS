@@ -116,11 +116,17 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
   }, []);
 
   function updateParam(key: string, value: string) {
+    updateParams({ [key]: value });
+  }
+
+  function updateParams(changes: Record<string, string | null | undefined>) {
     const next = new URLSearchParams(params.toString());
-    if (value) {
-      next.set(key, value);
-    } else {
-      next.delete(key);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) {
+        next.set(key, value);
+      } else {
+        next.delete(key);
+      }
     }
     router.push(`${pathname}?${next.toString()}`);
   }
@@ -150,8 +156,10 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
               onChange={(event) => {
                 const selectedWorkspace = workspaceOptions.find((item) => item.workspace_id === event.target.value);
                 if (!selectedWorkspace) return;
-                updateParam("project_id", selectedWorkspace.project_id);
-                updateParam("environment_id", selectedWorkspace.environment_id);
+                updateParams({
+                  project_id: selectedWorkspace.project_id,
+                  environment_id: selectedWorkspace.environment_id,
+                });
               }}
             >
               {workspaceOptions.map((item) => (
@@ -170,11 +178,11 @@ export function AppTopbar({ context }: { context: PortalContextDocument }) {
               className="rounded-[0.35rem] border border-white/8 bg-black/20 px-2 py-1.5 text-[12px] text-foreground"
               value={currentProjectId}
               onChange={(event) => {
-                updateParam("project_id", event.target.value);
                 const nextEnvironment = context.contexts.find((item) => item.project_id === event.target.value);
-                if (nextEnvironment) {
-                  updateParam("environment_id", nextEnvironment.environment_id);
-                }
+                updateParams({
+                  project_id: event.target.value,
+                  environment_id: nextEnvironment?.environment_id ?? null,
+                });
               }}
             >
               {projectOptions.map((item) => (

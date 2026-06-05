@@ -1,8 +1,8 @@
 # Repo Intel Map
 
-- Generated: 2026-05-16T07:25:33+00:00
-- Head commit: 4115fdb007c0960bb7d2917609853a1248fc46ac
-- Indexed files: 336
+- Generated: 2026-05-21T08:22:00+00:00
+- Head commit: 713ed67acaf90e2c3ac35292ffcb4536e647bff8
+- Indexed files: 351
 
 ## Purpose
 - Thin repo-intel layer for a mixed monorepo with a Next.js frontend, a FastAPI control plane, backend domain services, and SDK packages.
@@ -28,7 +28,7 @@
 
 ## Major Domains / Modules
 - Frontend app surface: `src/app`, `src/components`, and `src/lib`.
-- Backend service domains: analytics, audit, auth, billing, communication, demo, deployments, mcp, observability, orchestration, policies, portal.
+- Backend service domains: analytics, audit, auth, billing, communication, demo, deployments, host_ai, mcp, observability, orchestration, policies.
 - Package modules: contracts, sdk-ai-core, sdk-billing-metering, sdk-node, sdk-python, sdk-recsys, sdk-web, shared-types, shared-utils.
 
 ## Key Request / Data Flows
@@ -40,8 +40,8 @@
 
 ## Route Surface
 - Next.js pages (17): /, /about, /app, /app/[...slug], /contact, /login, /observability, /platform, /pricing, /privacy, /product, /sdk
-- Next.js API handlers (27): DELETE /api/app/observe/dashboards/[dashboardId]/widgets/[widgetId], GET /api/app-auth/csrf, GET /api/app/audit/export, GET /api/app/live, GET /api/app/sdk-bundle, GET /api/sdk-bundles/[slug], PATCH /api/app/observe/dashboards/[dashboardId], PATCH /api/app/observe/dashboards/[dashboardId]/widgets/[widgetId], POST /api/app-auth/login, POST /api/app-auth/logout
-- FastAPI endpoints (86): DELETE /api/v1/observe/dashboards/{dashboard_id}/widgets/{widget_id}, GET /api/v1/billing/internal-report, GET /api/v1/billing/invoices, GET /api/v1/billing/overview, GET /api/v1/dashboard/events, GET /api/v1/dashboard/overview, GET /api/v1/mcp/servers, GET /api/v1/observe/dashboards, GET /api/v1/observe/dashboards/{dashboard_id}, GET /api/v1/observe/home, GET /api/v1/observe/infra, GET /api/v1/observe/infra/cloud
+- Next.js API handlers (31): DELETE /api/app/observe/dashboards/[dashboardId]/widgets/[widgetId], GET /api/app-auth/csrf, GET /api/app/audit/export, GET /api/app/live, GET /api/app/local-ai-monitor, GET /api/app/sdk-bundle, GET /api/sdk-bundles/[slug], PATCH /api/app/observe/dashboards/[dashboardId], PATCH /api/app/observe/dashboards/[dashboardId]/widgets/[widgetId], POST /api/app-auth/login
+- FastAPI endpoints (89): DELETE /api/v1/observe/dashboards/{dashboard_id}/widgets/{widget_id}, GET /api/v1/billing/internal-report, GET /api/v1/billing/invoices, GET /api/v1/billing/overview, GET /api/v1/dashboard/events, GET /api/v1/dashboard/overview, GET /api/v1/mcp/servers, GET /api/v1/observe/dashboards, GET /api/v1/observe/dashboards/{dashboard_id}, GET /api/v1/observe/home, GET /api/v1/observe/infra, GET /api/v1/observe/infra/cloud
 
 ## Risky / Shared Areas
 - `src/lib/app-session.ts` and `src/lib/route-security.ts`: request/session boundary checks.

@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "siteId": "careflow",
+  "name": "CareFlow Clinics",
+  "createdAt": "2026-05-21T04:13:13.459Z",
+  "visits": [
+    {
+      "id": "visit_00202af9-9867-4922-9835-f8d2bab37b10",
+      "createdAt": "2026-05-21T08:38:34.678Z",
+      "type": "visit",
+      "route": "/appointments",
+      "ip": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.8457"
+    },
+    {
+      "id": "visit_b6a99b96-f13a-4a3b-9d42-1e7dd3e86e1e",
+      "createdAt": "2026-05-21T04:24:07.126Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "127.0.0.1",
+      "userAgent": "Codex local server discovery"
+    },
+    {
+      "id": "visit_3edd2532-6ccd-4ab8-8c3a-856dbba0bf0d",
+      "createdAt": "2026-05-21T04:13:13.461Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.8457"
+    }
+  ],
+  "actions": [
+    {
+      "id": "act_cd815536-0af1-4447-a72d-cb0ddd569ba4",
+      "createdAt": "2026-05-21T08:38:34.678Z",
+      "type": "visit",
+      "route": "/appointments",
+      "ip": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.8457"
+    },
+    {
+      "id": "act_dec525c7-e913-481e-8d7d-b3352b781c1e",
+      "createdAt": "2026-05-21T04:24:07.126Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "127.0.0.1",
+      "userAgent": "Codex local server discovery"
+    },
+    {
+      "id": "act_06f0d5d4-5729-462c-9bfc-6401e466316a",
+      "createdAt": "2026-05-21T04:13:13.461Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.8457"
+    }
+  ],
+  "securityEvents": []
+}

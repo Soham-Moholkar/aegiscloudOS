@@ -1,0 +1,175 @@
+erDiagram
+
+OBSERVE_DASHBOARDS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR slug
+  VARCHAR title
+  TEXT description
+  JSON tags
+  JSON variables
+  JSON saved_filters
+  VARCHAR layout_mode
+  BOOLEAN is_default
+  VARCHAR created_by_subject
+  JSON dashboard_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+OBSERVE_GRAPH_SNAPSHOTS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR snapshot_key
+  VARCHAR name
+  VARCHAR graph_mode
+  JSON summary
+  JSON snapshot_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+OBSERVE_NOTEBOOKS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR slug
+  VARCHAR title
+  TEXT summary
+  JSON tags
+  JSON sections
+  VARCHAR created_by_subject
+  JSON notebook_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+OBSERVE_PROCESS_LINKS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR source_process
+  VARCHAR target_process
+  VARCHAR direction
+  VARCHAR connectivity
+  FLOAT transfer_kbps
+  INTEGER retransmits
+  FLOAT latency_ms
+  JSON link_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+OBSERVE_REGION_STATS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR mode
+  VARCHAR region_code
+  VARCHAR region_label
+  FLOAT latitude
+  FLOAT longitude
+  FLOAT position_x
+  FLOAT position_y
+  JSON metrics
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+OBSERVE_DASHBOARD_WIDGETS {
+  VARCHAR dashboard_id FK
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  INTEGER position
+  VARCHAR widget_type
+  VARCHAR title
+  TEXT description
+  VARCHAR source_app
+  VARCHAR source_ref
+  VARCHAR visualization
+  INTEGER grid_x
+  INTEGER grid_y
+  INTEGER grid_w
+  INTEGER grid_h
+  JSON query_state
+  JSON config
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+OBSERVE_GRAPH_EDGES {
+  VARCHAR snapshot_id FK
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR source_node_key
+  VARCHAR target_node_key
+  VARCHAR relationship
+  VARCHAR direction
+  VARCHAR health_status
+  FLOAT weight
+  JSON edge_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+OBSERVE_GRAPH_NODES {
+  VARCHAR snapshot_id FK
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR node_key
+  VARCHAR label
+  VARCHAR node_type
+  VARCHAR group_key
+  VARCHAR health_status
+  FLOAT position_x
+  FLOAT position_y
+  JSON node_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+TELEMETRY_EVENTS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR api_key_id FK
+  VARCHAR source
+  VARCHAR event_name
+  DATETIME occurred_at
+  DATETIME received_at
+  VARCHAR correlation_id
+  VARCHAR request_id
+  VARCHAR session_id
+  JSON properties
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+OBSERVE_DASHBOARDS ||--o{ OBSERVE_DASHBOARD_WIDGETS : "id to dashboard_id"
+
+OBSERVE_GRAPH_SNAPSHOTS ||--o{ OBSERVE_GRAPH_EDGES : "id to snapshot_id"
+
+OBSERVE_GRAPH_SNAPSHOTS ||--o{ OBSERVE_GRAPH_NODES : "id to snapshot_id"

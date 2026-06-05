@@ -1,0 +1,25 @@
+﻿{
+    "started_at":  "2026-05-20T14:25:33.6636436+05:30",
+    "backend_url":  "http://127.0.0.1:8101",
+    "process_id":  11208,
+    "log":  "E:\\sem 4 projects\\edi\\final project edi 2\\logs\\servers\\local-test-sites-20260520-142530.log",
+    "err":  "E:\\sem 4 projects\\edi\\final project edi 2\\logs\\servers\\local-test-sites-20260520-142530.err",
+    "sites":  [
+                  {
+                      "name":  "Retail Storefront Test Site",
+                      "url":  "http://127.0.0.1:9301",
+                      "health_url":  "http://127.0.0.1:9301/__health",
+                      "load_url":  "http://127.0.0.1:9301/__load?mode=full",
+                      "user":  "client@acme.demo",
+                      "project_slug":  "storefront-pulse"
+                  },
+                  {
+                      "name":  "Operations Control Test Site",
+                      "url":  "http://127.0.0.1:9302",
+                      "health_url":  "http://127.0.0.1:9302/__health",
+                      "load_url":  "http://127.0.0.1:9302/__load?mode=full",
+                      "user":  "ops@aegiscloud.demo",
+                      "project_slug":  "cloud-autopilot"
+                  }
+              ]
+}

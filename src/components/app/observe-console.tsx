@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useMemo, useState } from "react";
+import { startTransition, useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -248,7 +248,7 @@ function ObserveChartCard({
               paddingAngle={3}
             >
               {chart.points.map((point, index) => (
-                <Cell key={point.label} fill={pieColors[index % pieColors.length]} />
+                <Cell key={`${chart.key}-${point.label}-${index}`} fill={pieColors[index % pieColors.length]} />
               ))}
             </Pie>
             <SurfaceTooltip />
@@ -800,7 +800,7 @@ function WidgetChart({ widget }: { widget: ObserveDashboardWidget }) {
         <PieChart>
           <Pie data={points} dataKey="value" nameKey="label" innerRadius={40} outerRadius={72}>
             {points.map((point, index) => (
-              <Cell key={point.label} fill={pieColors[index % pieColors.length]} />
+              <Cell key={`${widget.id}-${point.label}-${index}`} fill={pieColors[index % pieColors.length]} />
             ))}
           </Pie>
           <SurfaceTooltip />
@@ -870,7 +870,7 @@ function WidgetCard({
   }
 
   return (
-    <Card className="border border-border/60 bg-surface/82 shadow-panel">
+    <Card className="h-full border border-border/60 bg-surface/82 shadow-panel">
       <CardHeader className="space-y-2">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -945,6 +945,14 @@ function WidgetCard({
       </CardContent>
     </Card>
   );
+}
+
+function widgetGridSpan(value: number, fallback: number) {
+  return Math.min(12, Math.max(3, Number.isFinite(value) ? value : fallback));
+}
+
+function widgetMinHeight(value: number) {
+  return `${Math.min(520, Math.max(260, value * 96))}px`;
 }
 
 function DashboardBuilder({ data }: { data: ObserveDashboardDetailResponse }) {
@@ -1152,9 +1160,18 @@ function DashboardBuilder({ data }: { data: ObserveDashboardDetailResponse }) {
           </Card>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid auto-rows-auto grid-cols-1 gap-4 lg:grid-cols-12" style={{ gridAutoFlow: "dense" }}>
           {data.widgets.map((widget) => (
-            <WidgetCard key={widget.id} dashboardId={data.dashboard.id} widget={widget} />
+            <div
+              key={widget.id}
+              className="min-w-0 lg:[grid-column:span_var(--widget-span)_/_span_var(--widget-span)]"
+              style={{
+                "--widget-span": widgetGridSpan(widget.grid.w, 6),
+                minHeight: widgetMinHeight(widget.grid.h),
+              } as CSSProperties}
+            >
+              <WidgetCard dashboardId={data.dashboard.id} widget={widget} />
+            </div>
           ))}
         </div>
       </div>

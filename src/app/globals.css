@@ -33,11 +33,11 @@
   --surface-muted: #05090d;
   --surface-strong: #091017;
   --grid-line: rgba(255, 255, 255, 0.04);
-  --chart-1: #88a9cc;
-  --chart-2: #6fb9b0;
-  --chart-3: #d3a36f;
-  --chart-4: #72879c;
-  --chart-5: #e5edf5;
+  --chart-1: #9fc8f2;
+  --chart-2: #7ee2d4;
+  --chart-3: #f0b86f;
+  --chart-4: #8ba6c4;
+  --chart-5: #f6fbff;
   --radius: 1rem;
   --shadow-panel: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 32px 90px rgba(0, 0, 0, 0.58);
   --shadow-lift: 0 20px 60px rgba(0, 0, 0, 0.42);
@@ -97,9 +97,9 @@ html {
 body {
   min-height: 100vh;
   background:
-    radial-gradient(circle at top, rgba(124, 158, 196, 0.05), transparent 22%),
-    radial-gradient(circle at 82% 10%, rgba(102, 174, 166, 0.03), transparent 14%),
-    linear-gradient(180deg, #000000 0%, #020408 42%, #000000 100%);
+    radial-gradient(circle at top, rgba(159, 200, 242, 0.07), transparent 23%),
+    radial-gradient(circle at 82% 10%, rgba(126, 226, 212, 0.045), transparent 15%),
+    linear-gradient(180deg, #000000 0%, #020406 44%, #05070a 72%, #000000 100%);
   color: var(--foreground);
   font-family: var(--font-plex-sans), sans-serif;
 }
@@ -166,7 +166,7 @@ h1,
 h2,
 h3,
 h4 {
-  letter-spacing: -0.04em;
+  letter-spacing: 0;
 }
 
 a {

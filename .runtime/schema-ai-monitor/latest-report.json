@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-05-21T08:08:35.755Z",
+  "host": "DESKTOP-H5CQDOB",
+  "repoRoot": "E:\\sem 4 projects\\edi\\final project edi 2",
+  "watchTargets": [
+    "apps/api/app/api/schemas.py",
+    "apps/api/app/api/observe_schemas.py",
+    "apps/api/app/api/routers",
+    "apps/api/alembic/versions",
+    "services",
+    "packages/contracts/src",
+    "packages/shared-types/src",
+    "packages/sdk-ai-core/src",
+    "packages/sdk-billing-metering/src",
+    "packages/sdk-node/src",
+    "packages/sdk-python/src",
+    "packages/sdk-recsys/src",
+    "packages/sdk-web/src",
+    "src/lib/backend-api.ts",
+    "src/lib",
+    "src/components/app"
+  ],
+  "changes": [
+    {
+      "path": "src/components/app/observe-console-workbench.tsx",
+      "type": "modified",
+      "before": {
+        "hash": "e673f37194a375c1cff727de530fc142c8745879d9fe01a8490ebd6fb60a0eab",
+        "size": 170431,
+        "mtimeMs": 1779335895737.138
+      },
+      "after": {
+        "hash": "851172612fc7dd9f948b37e795f72d1d9e3f6bde11d4d7fa49bb8a825a691a6b",
+        "size": 170457,
+        "mtimeMs": 1779350903386.6646
+      }
+    }
+  ],
+  "summaries": [
+    {
+      "path": "src/components/app/observe-console-workbench.tsx",
+      "exists": true,
+      "category": "dashboard UI",
+      "lines": 3696,
+      "size": 170457,
+      "symbols": [
+        "pieColors",
+        "asArray",
+        "valueClass",
+        "formatMetric",
+        "formatted",
+        "SurfaceTooltip",
+        "Panel",
+        "BoardSectionLabel",
+        "HoneycombCluster",
+        "cells",
+        "toneClass",
+        "SmartscapeGlyph",
+        "clamp",
+        "projectRegionToWorld",
+        "longitude",
+        "latitude",
+        "regionMarkerSize",
+        "emphasis",
+        "buildMapNetworkNodes",
+        "regionPoint"
+      ],
+      "routes": []
+    }
+  ],
+  "ai": {
+    "ok": true,
+    "model": "qwen2.5-coder:7b",
+    "response": "### Risk Level\nLow\n\n### What Changed\nThe file `src/components/app/observe-console-workbench.tsx` was modified. The size of the file increased slightly from 170431 bytes to 170457 bytes, and the modification time changed.\n\n### Required Updates\n1. **Database Schemas**: No changes are expected in database schemas based on this change.\n2. **API Schemas**: No changes are expected in API schemas based on this change.\n3. **SDK Modules**: No changes are expected in SDK modules based on this change.\n4. **Dashboard Client Code**:\n   - Review the new symbols and ensure they are correctly implemented and do not introduce any bugs or security vulnerabilities.\n5. **Tests to Run**:\n   - Unit tests for any new functions or modifications.\n   - Integration tests if the changes affect interactions with other components or services.\n6. **Human Approval Needed**: \n   - A human reviewer should verify that the new symbols are correctly implemented and do not introduce any unintended behavior.\n\n### Summary\n- **Risk Level**: Low\n- **Changes**: File size increase and modification time change.\n- **Required Updates**: Review dashboard client code, run unit and integration tests.\n- **Tests to Run**: Unit tests for new functions, integration tests if necessary.\n- **Human Approval Needed**: Yes"
+  },
+  "safety": {
+    "mode": "review-only",
+    "appliesChanges": false,
+    "requiresHumanApprovalFor": [
+      "database migrations",
+      "schema compatibility changes",
+      "SDK contract edits",
+      "dashboard client rewrites",
+      "model training/deployment changes"
+    ]
+  }
+}

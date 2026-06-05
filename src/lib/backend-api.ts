@@ -144,6 +144,25 @@ export interface ActionPlanResult {
   requested_by_subject: string;
 }
 
+export interface OrchestrationAIAdvisorPayload extends ScopedMutationPayload {
+  action_type: string;
+  target_ref: string;
+  rationale: string;
+  desired_outcome?: string | null;
+  risk_level?: "low" | "medium" | "high" | "critical";
+  approval_state?: "pending" | "approved" | "rejected" | "not-required";
+  provider_hint?: string | null;
+  operator_prompt?: string | null;
+}
+
+export interface OrchestrationAIAdvisorResult {
+  model: string;
+  available: boolean;
+  summary: string;
+  recommendations: string[];
+  raw_response?: string | null;
+}
+
 export interface ActionExecutionPayload {
   action_plan_id: string;
   status?: "pending" | "running" | "succeeded" | "failed" | "cancelled";
@@ -239,6 +258,37 @@ export interface SavingsRecordResult {
   category: string;
   savings_usd: number;
   savings_ratio: number;
+}
+
+export interface TrainFinanceMLPipelinePayload extends ScopedMutationPayload {
+  persist_artifact?: boolean;
+}
+
+export interface FinanceMLModelCardResult {
+  key: string;
+  algorithm: string;
+  trained_on_records: number;
+  quality_score: number;
+  drift_score: number;
+  status: string;
+  summary: string;
+}
+
+export interface FinanceMLPipelineResult {
+  project_id: string;
+  trained_at: string;
+  status: string;
+  sample_count: number;
+  feature_count: number;
+  forecast_next_cycle_usd: number;
+  anomaly_count: number;
+  optimization_potential_usd: number;
+  confidence: number;
+  model_cards: FinanceMLModelCardResult[];
+  forecast_points: Array<Record<string, unknown>>;
+  anomalies: Array<Record<string, unknown>>;
+  recommendations: string[];
+  artifact_path?: string | null;
 }
 
 export interface InvoiceLineItemPayload {
@@ -696,6 +746,19 @@ export async function createActionPlan(sessionToken: string, payload: ActionPlan
   });
 }
 
+export async function createOrchestrationAIAdvice(
+  sessionToken: string,
+  payload: OrchestrationAIAdvisorPayload,
+) {
+  return portalBackendFetch<OrchestrationAIAdvisorResult>("/orchestration/ai-advisor", {
+    method: "POST",
+    headers: {
+      "X-Session-Token": sessionToken,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function createActionExecution(
   sessionToken: string,
   payload: ActionExecutionPayload,
@@ -753,6 +816,32 @@ export async function createSavingsRecord(
   payload: SavingsRecordPayload,
 ) {
   return portalBackendFetch<SavingsRecordResult>("/billing/savings-records", {
+    method: "POST",
+    headers: {
+      "X-Session-Token": sessionToken,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function trainFinanceMLPipeline(
+  sessionToken: string,
+  payload: TrainFinanceMLPipelinePayload,
+) {
+  return portalBackendFetch<FinanceMLPipelineResult>("/billing/ml-pipeline/train", {
+    method: "POST",
+    headers: {
+      "X-Session-Token": sessionToken,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function predictFinanceMLPipeline(
+  sessionToken: string,
+  payload: TrainFinanceMLPipelinePayload,
+) {
+  return portalBackendFetch<FinanceMLPipelineResult>("/billing/ml-pipeline/predict", {
     method: "POST",
     headers: {
       "X-Session-Token": sessionToken,

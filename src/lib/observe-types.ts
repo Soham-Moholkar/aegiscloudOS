@@ -80,6 +80,16 @@ export interface ObserveProblem {
   metrics: Record<string, unknown>;
 }
 
+export interface ObserveProblemOpsItem {
+  id: string;
+  label: string;
+  value: string;
+  detail?: string | null;
+  tone: string;
+  href?: string | null;
+  metadata: Record<string, unknown>;
+}
+
 export interface ObserveService {
   id: string;
   title: string;
@@ -343,6 +353,10 @@ export interface ObserveProblemsResponse {
   problems: ObserveProblem[];
   activity: ObserveActivityItem[];
   regions: ObserveRegionStat[];
+  triage_lanes: ObserveProblemOpsItem[];
+  impacted_services: ObserveProblemOpsItem[];
+  runbooks: ObserveProblemOpsItem[];
+  automation_queue: ObserveProblemOpsItem[];
 }
 
 export interface ObserveProblemDetailResponse {

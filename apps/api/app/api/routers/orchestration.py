@@ -10,9 +10,18 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from services.audit.service import record_audit_event
 from services.auth.models import ApiKey, ApiKeyKind, AuthSession
+from services.billing.ml_pipeline import (
+    build_finance_ml_pipeline_report,
+    finance_ml_pipeline_payload,
+)
 from services.mcp.models import MCPServerRegistration
 from services.orchestration.models import ActionExecution, ActionPlan
+from services.orchestration.provider_ml import (
+    build_multicloud_recommendation_report,
+    multicloud_recommendation_payload,
+)
 from services.orchestration.service import (
+    build_orchestration_ai_advice,
     build_orchestration_overview,
     create_action_execution,
     create_action_plan,
@@ -38,6 +47,8 @@ from app.api.schemas import (
     CreateActionExecutionRequest,
     CreateActionPlanRequest,
     CreateActionVerificationRequest,
+    OrchestrationAIAdvisorRequest,
+    OrchestrationAIAdvisorResponse,
     OrchestrationOverviewResponse,
 )
 
@@ -158,6 +169,50 @@ def create_action_plan_endpoint(
         risk_level=plan.risk_level,
         approval_state=plan.approval_state,
         requested_by_subject=plan.requested_by_subject,
+    )
+
+
+@router.post("/ai-advisor", response_model=OrchestrationAIAdvisorResponse)
+def create_orchestration_ai_advice_endpoint(
+    payload: OrchestrationAIAdvisorRequest,
+    db: Session = Depends(get_db),
+    auth_session: AuthSession = Depends(require_auth_session),
+) -> OrchestrationAIAdvisorResponse:
+    """Ask the local Ollama model for non-mutating orchestration guidance."""
+    assert_context_access(
+        db,
+        auth_session,
+        tenant_id=payload.tenant_id,
+        workspace_id=payload.workspace_id,
+        project_id=payload.project_id,
+        environment_id=payload.environment_id,
+    )
+    advice = build_orchestration_ai_advice(
+        action_type=payload.action_type,
+        target_ref=payload.target_ref,
+        rationale=payload.rationale,
+        desired_outcome=payload.desired_outcome,
+        risk_level=payload.risk_level,
+        approval_state=payload.approval_state,
+        provider_hint=payload.provider_hint,
+        operator_prompt=payload.operator_prompt,
+        finance_ml_context=finance_ml_pipeline_payload(
+            build_finance_ml_pipeline_report(
+                db,
+                project_id=payload.project_id,
+                environment_id=payload.environment_id,
+            )
+        ),
+        multicloud_context=multicloud_recommendation_payload(
+            build_multicloud_recommendation_report()
+        ),
+    )
+    return OrchestrationAIAdvisorResponse(
+        model=advice.model,
+        available=advice.available,
+        summary=advice.summary,
+        recommendations=advice.recommendations,
+        raw_response=advice.raw_response,
     )
 
 

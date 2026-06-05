@@ -1,17 +1,10 @@
-/*
- * Annotated worker runtime bundle.
- *
- * This file provides a tiny in-memory queue and a pluggable handler
- * surface for running background jobs during tests and local runs. It is
- * intentionally small and synchronous-friendly to make it easy to reason
- * about in unit tests.
- */
-
-// Default time provider; overridable via handler context for deterministic tests.
+// Default time provider used by handlers when an injected `now` isn't
+// supplied. Using a factory allows tests to override time deterministically.
 const defaultNow = () => new Date();
-
-// Create a simple FIFO in-memory worker queue. This is useful for local
-// testing and examples; production systems should use a durable queue.
+// Simple FIFO in-memory queue implementation. Intended for local testing
+// and lightweight scenarios; production systems would replace this with a
+// durable queue (Redis, SQS, etc.). The implementation preserves the
+// `WorkerQueue` interface so swapping implementations is straightforward.
 export function createInMemoryWorkerQueue(initialJobs = []) {
     const queue = [...initialJobs];
     return {
@@ -29,10 +22,9 @@ export function createInMemoryWorkerQueue(initialJobs = []) {
         },
     };
 }
-
-// Default handler used when no custom handlers are provided. It returns
-// meaningful, deterministic results appropriate for testing and local
-// development. Real systems should register real handlers for each job kind.
+// Default handler providing a no-op but meaningful result for each
+// supported job kind. This is useful for tests and for environments where
+// a real handler is not configured. Handlers should return a `WorkerJobResult`.
 function defaultWorkerHandler(job, context) {
     const now = context.now ?? defaultNow;
     switch (job.kind) {
@@ -59,7 +51,8 @@ function defaultWorkerHandler(job, context) {
                 jobId: job.id,
                 status: "retrying",
                 summary: "Action retry requeued for the next worker attempt.",
-                // Example retry scheduling: 60 seconds from now.
+                // Example retry scheduling: 60 seconds from now. Concrete systems
+                // should implement a backoff algorithm and persist retry scheduling.
                 retryAt: new Date(now().getTime() + 60_000).toISOString(),
             };
         case "action-dispatch":
@@ -76,16 +69,14 @@ function defaultWorkerHandler(job, context) {
             };
     }
 }
-
-// Run a single worker job resolving the handler from `options.handlers`
-// with a fallback to `defaultWorkerHandler`.
 export async function runWorkerJob(job, options = {}) {
+    // Resolve the handler for this job kind, falling back to the built-in
+    // `defaultWorkerHandler` when a custom handler is not supplied.
     const handler = options.handlers?.[job.kind] ?? defaultWorkerHandler;
     return handler(job, options.context ?? {});
 }
-
-// Drain the provided queue until empty, running each job in sequence.
 export async function drainWorkerQueue(queue, options = {}) {
+    // Drain the queue until empty, executing each job with `runWorkerJob`.
     const results = [];
     while (queue.size()) {
         const job = queue.dequeue();

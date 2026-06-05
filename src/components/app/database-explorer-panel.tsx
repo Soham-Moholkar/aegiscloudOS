@@ -106,7 +106,7 @@ export function DatabaseExplorerPanel({
   ];
 
   return (
-    <Card className="border border-border/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.18))] shadow-panel">
+    <Card className="rounded-[0.45rem] border border-white/8 bg-[#2b2b2b] shadow-[0_18px_60px_rgba(0,0,0,0.35)]">
       <CardHeader className="space-y-3 pb-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -114,15 +114,16 @@ export function DatabaseExplorerPanel({
               <Badge variant="outline">Database</Badge>
               <Badge variant="secondary">{database.engine}</Badge>
               <Badge variant="secondary">{database.dialect}</Badge>
+              <Badge variant="secondary">Read-only</Badge>
             </div>
-            <CardTitle className="mt-3 text-2xl text-foreground">{database.title}</CardTitle>
+            <CardTitle className="mt-3 text-2xl text-foreground">Operational database explorer</CardTitle>
             {database.description ? (
               <CardDescription className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-                {database.description}
+                {database.title}: {database.description}
               </CardDescription>
             ) : null}
           </div>
-          <div className="grid min-w-[13rem] gap-2 rounded-[0.75rem] border border-border/70 bg-background/60 p-3 text-sm">
+          <div className="grid min-w-[13rem] gap-2 rounded-[0.45rem] border border-white/8 bg-black/20 p-3 text-sm">
             <div className="flex items-center justify-between gap-3">
               <span className="text-muted-foreground">Selected</span>
               <span className="text-foreground">{selectedTable?.label ?? "n/a"}</span>
@@ -139,7 +140,7 @@ export function DatabaseExplorerPanel({
         </div>
       </CardHeader>
       <CardContent className="grid gap-4 xl:grid-cols-[15rem_minmax(0,1fr)]">
-        <div className="rounded-[0.85rem] border border-border/70 bg-background/60 p-3">
+        <div className="rounded-[0.45rem] border border-white/8 bg-black/18 p-3">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium text-foreground">Visible tables</p>
@@ -157,10 +158,10 @@ export function DatabaseExplorerPanel({
                   data-testid="database-table-link"
                   data-table-name={table.name}
                   className={cn(
-                    "rounded-[0.7rem] border px-3 py-2.5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/45",
+                    "rounded-[0.45rem] border px-3 py-2.5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/45",
                     isSelected
-                      ? "border-primary/60 bg-surface-strong/80"
-                      : "border-border/70 bg-surface/60 hover:border-primary/30 hover:bg-surface-strong/70",
+                      ? "border-[#88c9ff]/60 bg-[#12324a]"
+                      : "border-white/8 bg-black/20 hover:border-[#88c9ff]/30",
                   )}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -185,7 +186,7 @@ export function DatabaseExplorerPanel({
 
         <div className="grid gap-4">
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-[0.85rem] border border-border/70 bg-background/60 p-3">
+            <div className="rounded-[0.45rem] border border-white/8 bg-black/18 p-3">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Table2 className="size-4" />
                 <span className="text-xs uppercase tracking-[0.2em]">Columns</span>
@@ -193,7 +194,7 @@ export function DatabaseExplorerPanel({
               <p className="mt-3 text-2xl font-semibold text-foreground">{database.columns.length}</p>
               <p className="mt-2 text-sm text-muted-foreground">Visible fields for the active table.</p>
             </div>
-            <div className="rounded-[0.85rem] border border-border/70 bg-background/60 p-3">
+            <div className="rounded-[0.45rem] border border-white/8 bg-black/18 p-3">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Table2 className="size-4" />
                 <span className="text-xs uppercase tracking-[0.2em]">Indexed</span>
@@ -201,7 +202,7 @@ export function DatabaseExplorerPanel({
               <p className="mt-3 text-2xl font-semibold text-foreground">{indexedColumns}</p>
               <p className="mt-2 text-sm text-muted-foreground">Fields optimized for scoped lookups.</p>
             </div>
-            <div className="rounded-[0.85rem] border border-border/70 bg-background/60 p-3">
+            <div className="rounded-[0.45rem] border border-white/8 bg-black/18 p-3">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Rows3 className="size-4" />
                 <span className="text-xs uppercase tracking-[0.2em]">Rows</span>
@@ -209,7 +210,7 @@ export function DatabaseExplorerPanel({
               <p className="mt-3 text-2xl font-semibold text-foreground">{database.rows.length}</p>
               <p className="mt-2 text-sm text-muted-foreground">Sample rows returned for the current scope.</p>
             </div>
-            <div className="rounded-[0.85rem] border border-border/70 bg-background/60 p-3">
+            <div className="rounded-[0.45rem] border border-white/8 bg-black/18 p-3">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Database className="size-4" />
                 <span className="text-xs uppercase tracking-[0.2em]">Scope fields</span>

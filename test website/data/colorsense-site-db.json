@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "siteId": "colorsense",
+  "name": "ColorSense Studio",
+  "createdAt": "2026-05-21T04:12:13.201Z",
+  "visits": [
+    {
+      "id": "visit_ab549a51-f762-4663-a77e-9f7c37282a0f",
+      "createdAt": "2026-05-21T08:43:28.187Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"
+    },
+    {
+      "id": "visit_5be71b0e-fd7a-4f9f-9b85-df6322e67d50",
+      "createdAt": "2026-05-21T08:38:34.728Z",
+      "type": "visit",
+      "route": "/discover",
+      "ip": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.8457"
+    },
+    {
+      "id": "visit_de18ef31-18e8-45c7-8dc0-74566b4709e3",
+      "createdAt": "2026-05-21T06:13:22.598Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "172.20.10.4",
+      "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 26_3_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) GSA/420.4.909430193 Mobile/15E148 Safari/604.1"
+    },
+    {
+      "id": "visit_ccdf6a0b-d938-4ceb-8649-eed934666c0d",
+      "createdAt": "2026-05-21T06:11:43.772Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "172.20.10.1",
+      "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.4 Mobile/15E148 Safari/604.1"
+    },
+    {
+      "id": "visit_23eda495-6819-4c17-85d3-aaafa54bde90",
+      "createdAt": "2026-05-21T04:24:07.128Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "127.0.0.1",
+      "userAgent": "Codex local server discovery"
+    },
+    {
+      "id": "visit_65d266ab-9171-48be-ab56-636274d7e9aa",
+      "createdAt": "2026-05-21T04:23:20.407Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "172.20.10.1",
+      "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.4 Mobile/15E148 Safari/604.1"
+    },
+    {
+      "id": "visit_189254a8-054e-4b0d-866e-7b1889ee5236",
+      "createdAt": "2026-05-21T04:14:23.124Z",
+      "type": "visit",
+      "route": "/discover",
+      "ip": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36"
+    },
+    {
+      "id": "visit_464bdf0d-7728-4942-bc8b-ae4192708900",
+      "createdAt": "2026-05-21T04:14:21.050Z",
+      "type": "visit",
+      "route": "/discover",
+      "ip": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36"
+    },
+    {
+      "id": "visit_631d2a39-6e6b-4de0-a778-0d0eb96f3c0d",
+      "createdAt": "2026-05-21T04:13:13.566Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.8457"
+    }
+  ],
+  "actions": [
+    {
+      "id": "act_587002e9-a185-44f6-b083-72cf41f2c50e",
+      "createdAt": "2026-05-21T08:43:28.187Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"
+    },
+    {
+      "id": "act_0f695d50-8efc-4260-b844-884d359fb000",
+      "createdAt": "2026-05-21T08:38:34.728Z",
+      "type": "visit",
+      "route": "/discover",
+      "ip": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.8457"
+    },
+    {
+      "id": "act_b0997b36-ec03-43e3-89db-49b5fcc0c7a7",
+      "createdAt": "2026-05-21T06:13:22.598Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "172.20.10.4",
+      "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 26_3_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) GSA/420.4.909430193 Mobile/15E148 Safari/604.1"
+    },
+    {
+      "id": "act_e23c6609-9465-4685-95de-c44e7ed2748e",
+      "createdAt": "2026-05-21T06:11:43.772Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "172.20.10.1",
+      "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.4 Mobile/15E148 Safari/604.1"
+    },
+    {
+      "id": "act_c18c821c-c93c-414c-b48c-2989a350a02e",
+      "createdAt": "2026-05-21T04:24:07.128Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "127.0.0.1",
+      "userAgent": "Codex local server discovery"
+    },
+    {
+      "id": "act_fb6911cf-a4d5-4e44-9f04-306a2a5c7bcb",
+      "createdAt": "2026-05-21T04:23:20.407Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "172.20.10.1",
+      "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.4 Mobile/15E148 Safari/604.1"
+    },
+    {
+      "id": "act_fd91652e-927e-4fa9-b13b-f0736154db04",
+      "createdAt": "2026-05-21T04:14:23.124Z",
+      "type": "visit",
+      "route": "/discover",
+      "ip": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36"
+    },
+    {
+      "id": "act_cca1b40c-c2be-4fae-8e38-0ea58e678670",
+      "createdAt": "2026-05-21T04:14:22.075Z",
+      "type": "feedback",
+      "accountId": "acct_5d87523a-2c96-4557-acc8-327c804b0663",
+      "colorId": "espresso",
+      "action": "dislike"
+    },
+    {
+      "id": "act_204d9f1e-f755-4b8d-a801-6ce659f590da",
+      "createdAt": "2026-05-21T04:14:22.025Z",
+      "type": "feedback",
+      "accountId": "acct_5d87523a-2c96-4557-acc8-327c804b0663",
+      "colorId": "aurora-cyan",
+      "action": "like"
+    },
+    {
+      "id": "act_edacd8d8-24c6-4416-8519-80456fcf5c43",
+      "createdAt": "2026-05-21T04:14:21.524Z",
+      "type": "signup",
+      "accountId": "acct_5d87523a-2c96-4557-acc8-327c804b0663"
+    },
+    {
+      "id": "act_9120a6ff-bc9a-4263-8baa-141650dc17d3",
+      "createdAt": "2026-05-21T04:14:21.050Z",
+      "type": "visit",
+      "route": "/discover",
+      "ip": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36"
+    },
+    {
+      "id": "act_7b605403-12e1-4c63-8c9b-5a356d17aedb",
+      "createdAt": "2026-05-21T04:13:13.566Z",
+      "type": "visit",
+      "route": "/",
+      "ip": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-IN) WindowsPowerShell/5.1.26100.8457"
+    },
+    {
+      "id": "act_bfe6dfec-9bdc-4741-bc99-b5c5a686180e",
+      "createdAt": "2026-05-21T04:12:55.252Z",
+      "type": "signup",
+      "accountId": "acct_e63c85e1-20d7-483c-945b-0128ed118a9e"
+    },
+    {
+      "id": "act_834039b5-2ce6-4dec-af76-14873af3b2aa",
+      "createdAt": "2026-05-21T04:12:13.256Z",
+      "type": "feedback",
+      "accountId": "acct_c7c457b5-f0cc-4c87-a65a-a2be318cfa17",
+      "colorId": "espresso",
+      "action": "dislike"
+    },
+    {
+      "id": "act_fb46fa1f-661e-407f-90a3-ff54a42cee48",
+      "createdAt": "2026-05-21T04:12:13.237Z",
+      "type": "feedback",
+      "accountId": "acct_c7c457b5-f0cc-4c87-a65a-a2be318cfa17",
+      "colorId": "aurora-cyan",
+      "action": "like"
+    },
+    {
+      "id": "act_04729ef6-629c-49ee-a213-fffd4e7b65b8",
+      "createdAt": "2026-05-21T04:12:13.203Z",
+      "type": "signup",
+      "accountId": "acct_c7c457b5-f0cc-4c87-a65a-a2be318cfa17"
+    }
+  ],
+  "securityEvents": []
+}

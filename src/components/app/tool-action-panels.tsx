@@ -1,8 +1,16 @@
 "use client";
 
 import type { FormEvent } from "react";
-import { useState } from "react";
-import { CheckCircle2, ClipboardCheck, Play, ReceiptText, Route, WalletCards } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  BrainCircuit,
+  CheckCircle2,
+  ClipboardCheck,
+  Play,
+  ReceiptText,
+  Route,
+  WalletCards,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -13,7 +21,9 @@ import type {
   ActionPlanResult,
   ActionVerificationResult,
   CostRecordResult,
+  FinanceMLPipelineResult,
   InvoiceResult,
+  OrchestrationAIAdvisorResult,
   SavingsBaselineResult,
   SavingsRecordResult,
 } from "@/lib/backend-api";
@@ -26,8 +36,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { csrfFetch } from "@/lib/browser-csrf";
 
 type ActionPanelMode = "automation" | "orchestration";
-type ActionPendingState = "plan" | "execution" | "verification" | null;
-type FinancePendingState = "cost" | "baseline" | "savings" | "invoice" | null;
+type ActionPendingState = "advisor" | "plan" | "execution" | "verification" | null;
+type FinancePendingState = "cost" | "baseline" | "savings" | "invoice" | "ml" | null;
 
 function scopePayload(context: PortalContextDocument) {
   return {
@@ -103,8 +113,60 @@ function ActionLifecyclePanel({
       ? "Post-action signals stayed inside latency and error budget limits."
       : "Execution result has evidence and remains linked to the action plan.",
   );
+  const [advisorPrompt, setAdvisorPrompt] = useState(
+    "Check risk, approval needs, rollback coverage, and the next safest step.",
+  );
+  const [advisorResult, setAdvisorResult] = useState<OrchestrationAIAdvisorResult | null>(null);
+  const [autoAdvisorLoaded, setAutoAdvisorLoaded] = useState(false);
   const [pending, setPending] = useState<ActionPendingState>(null);
   const [error, setError] = useState<string | null>(null);
+
+  async function requestAdvisor(showToast: boolean) {
+    setPending("advisor");
+    setError(null);
+    setAdvisorResult(null);
+
+    try {
+      const result = await postJson<OrchestrationAIAdvisorResult>(
+        "/api/app/orchestration/ai-advisor",
+        {
+          ...scopePayload(context),
+          action_type: actionType,
+          target_ref: targetRef,
+          rationale,
+          desired_outcome: desiredOutcome || null,
+          risk_level: riskLevel,
+          approval_state: approvalState,
+          provider_hint: providerHint || null,
+          operator_prompt: advisorPrompt || null,
+        },
+        "Local orchestration advisor failed.",
+      );
+      setAdvisorResult(result);
+      if (showToast) {
+        toast.success(result.available ? "Local advisor responded." : "Local advisor is not available.");
+      }
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Local advisor failed.");
+    } finally {
+      setPending(null);
+    }
+  }
+
+  useEffect(() => {
+    if (autoAdvisorLoaded) {
+      return;
+    }
+    setAutoAdvisorLoaded(true);
+    void requestAdvisor(false);
+    // The initial advisor pass should reflect the default action template when the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoAdvisorLoaded]);
+
+  async function handleAskAdvisor(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await requestAdvisor(true);
+  }
 
   async function handleCreatePlan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -224,6 +286,67 @@ function ActionLifecyclePanel({
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4 xl:grid-cols-3">
+        <form
+          className="grid gap-3 rounded-[1.5rem] border border-sky-400/30 bg-sky-500/10 p-4 xl:col-span-3"
+          onSubmit={handleAskAdvisor}
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <div className="flex items-center gap-2">
+                <BrainCircuit className="size-4 text-sky-200" />
+                <p className="text-sm font-medium text-foreground">Local Ollama advisor</p>
+              </div>
+              <p className="max-w-3xl text-xs leading-6 text-muted-foreground">
+                Uses the local orchestration model to review this action before you create a plan.
+              </p>
+            </div>
+            <Badge variant={advisorResult?.available === false ? "outline" : "secondary"}>
+              {advisorResult?.model ?? "aegis-orchestrator-local"}
+            </Badge>
+          </div>
+          <div className="grid gap-3 lg:grid-cols-[1fr_auto]">
+            <Input
+              value={advisorPrompt}
+              onChange={(event) => setAdvisorPrompt(event.target.value)}
+              aria-label="Advisor prompt"
+            />
+            <Button type="submit" disabled={pending === "advisor"}>
+              <BrainCircuit className="size-4" />
+              {pending === "advisor" ? "Asking..." : "Ask local AI"}
+            </Button>
+          </div>
+          <div className="grid gap-2 md:grid-cols-4">
+            {[
+              ["Planner", "Drafts reversible action steps"],
+              ["Policy", "Checks risk and approval state"],
+              ["Executor", "Keeps mutating work gated"],
+              ["Verifier", "Requires evidence before closeout"],
+            ].map(([label, detail]) => (
+              <div key={label} className="rounded-xl border border-sky-300/20 bg-black/20 px-3 py-2">
+                <p className="text-xs font-medium text-sky-100">{label}</p>
+                <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{detail}</p>
+              </div>
+            ))}
+          </div>
+          {advisorResult ? (
+            <div className="grid gap-3 rounded-2xl border border-border/60 bg-background/45 p-3">
+              <p className="text-sm text-foreground">{advisorResult.summary}</p>
+              {advisorResult.recommendations.length > 0 ? (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {advisorResult.recommendations.slice(0, 4).map((item) => (
+                    <div
+                      key={item}
+                      className="rounded-xl border border-border/60 bg-background/45 px-3 py-2 text-xs leading-5 text-muted-foreground"
+                    >
+                      {item}
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </form>
+
         <form className="grid gap-4 rounded-[1.5rem] border border-border/70 bg-background/55 p-4" onSubmit={handleCreatePlan}>
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-medium text-foreground">Create plan</p>
@@ -413,10 +536,34 @@ export function FinanceActionPanel({
   const [invoiceStart, setInvoiceStart] = useState("2026-04-01");
   const [invoiceEnd, setInvoiceEnd] = useState("2026-04-30");
   const [invoiceAmount, setInvoiceAmount] = useState("1610");
+  const [mlResult, setMlResult] = useState<FinanceMLPipelineResult | null>(null);
   const [pending, setPending] = useState<FinancePendingState>(null);
   const [error, setError] = useState<string | null>(null);
 
   const ownershipMode = context.current_context.ownership_mode;
+
+  async function runFinanceMl(kind: "train" | "predict") {
+    setPending("ml");
+    setError(null);
+
+    try {
+      const result = await postJson<FinanceMLPipelineResult>(
+        `/api/app/billing/ml-pipeline/${kind}`,
+        {
+          ...scopePayload(context),
+          persist_artifact: kind === "train",
+        },
+        kind === "train" ? "Finance ML training failed." : "Finance ML prediction failed.",
+      );
+      setMlResult(result);
+      toast.success(kind === "train" ? "Finance ML model trained." : "Finance ML prediction refreshed.");
+      router.refresh();
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Finance ML pipeline failed.");
+    } finally {
+      setPending(null);
+    }
+  }
 
   async function submitFinanceMutation<T>(
     event: FormEvent<HTMLFormElement>,
@@ -425,6 +572,7 @@ export function FinanceActionPanel({
     body: Record<string, unknown>,
     successMessage: string,
     onSuccess?: (result: T) => void,
+    refresh = true,
   ) {
     event.preventDefault();
     setPending(pendingState);
@@ -434,7 +582,9 @@ export function FinanceActionPanel({
       const result = await postJson<T>(url, body, successMessage);
       onSuccess?.(result);
       toast.success(successMessage);
-      router.refresh();
+      if (refresh) {
+        router.refresh();
+      }
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : successMessage);
     } finally {
@@ -450,10 +600,67 @@ export function FinanceActionPanel({
           <Badge variant="secondary">Backend-backed</Badge>
         </div>
         <CardDescription className="text-sm leading-7 text-muted-foreground">
-          Submit cost rows, savings baselines, savings records, and invoice drafts through the billing control plane.
+          Submit cost rows, savings baselines, savings records, invoice drafts, and finance ML training runs through the billing control plane.
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-4 xl:grid-cols-4">
+      <CardContent className="grid gap-4 xl:grid-cols-5">
+        <form
+          className="grid gap-4 rounded-[1.5rem] border border-emerald-400/30 bg-emerald-500/10 p-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void runFinanceMl("predict");
+          }}
+        >
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-medium text-foreground">Finance ML prediction</p>
+            <BrainCircuit className="size-4 text-muted-foreground" />
+          </div>
+          <p className="text-xs leading-6 text-muted-foreground">
+            Train a local finance model artifact, then run forecast, anomaly, and optimization inference for this project.
+          </p>
+          <div className="grid gap-2 rounded-xl border border-emerald-300/20 bg-black/15 p-3 text-xs text-muted-foreground">
+            <p>Status: {mlResult?.status ?? "ready"}</p>
+            <p>Samples: {mlResult?.sample_count ?? "pending"}</p>
+            <p>Confidence: {mlResult ? `${Math.round(mlResult.confidence * 100)}%` : "pending"}</p>
+            <p>Forecast: {mlResult ? `$${mlResult.forecast_next_cycle_usd.toLocaleString()}` : "pending"}</p>
+            <p>Optimization: {mlResult ? `$${mlResult.optimization_potential_usd.toLocaleString()}` : "pending"}</p>
+            <p>Anomalies: {mlResult?.anomaly_count ?? "pending"}</p>
+            {mlResult?.artifact_path ? <p className="truncate">Artifact: {mlResult.artifact_path}</p> : null}
+          </div>
+          <div className="grid gap-2">
+            <Button type="button" disabled={pending === "ml"} onClick={() => void runFinanceMl("train")}>
+              <BrainCircuit className="size-4" />
+              {pending === "ml" ? "Working..." : "Train finance model"}
+            </Button>
+            <Button type="submit" variant="secondary" disabled={pending === "ml"}>
+              <BrainCircuit className="size-4" />
+              {pending === "ml" ? "Working..." : "Run ML prediction"}
+            </Button>
+          </div>
+          {mlResult?.model_cards?.length ? (
+            <div className="grid gap-2">
+              {mlResult.model_cards.map((model) => (
+                <div key={model.key} className="rounded-xl border border-emerald-300/15 bg-black/15 p-3">
+                  <p className="text-xs font-medium text-foreground">{model.key}</p>
+                  <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{model.algorithm}</p>
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    Quality {Math.round(model.quality_score * 100)}% · drift {model.drift_score}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          {mlResult?.recommendations?.length ? (
+            <div className="grid gap-2">
+              {mlResult.recommendations.slice(0, 3).map((recommendation) => (
+                <p key={recommendation} className="rounded-xl border border-emerald-300/15 bg-black/15 px-3 py-2 text-[11px] leading-5 text-muted-foreground">
+                  {recommendation}
+                </p>
+              ))}
+            </div>
+          ) : null}
+        </form>
+
         <form
           className="grid gap-4 rounded-[1.5rem] border border-border/70 bg-background/55 p-4"
           onSubmit={(event) =>
@@ -661,12 +868,12 @@ export function FinanceActionPanel({
         </form>
 
         {error ? (
-          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100 xl:col-span-4">
+          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100 xl:col-span-5">
             {error}
           </div>
         ) : null}
         {pending ? (
-          <div className="xl:col-span-4">
+          <div className="xl:col-span-5">
             <PortalInlinePending label="Submitting billing mutation to the control plane." />
           </div>
         ) : null}

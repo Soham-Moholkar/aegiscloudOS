@@ -1,0 +1,806 @@
+erDiagram
+
+AUTH_ROLES {
+  VARCHAR role_key
+  VARCHAR title
+  VARCHAR description
+  JSON permission_keys
+  BOOLEAN is_system
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+IDENTITY_USERS {
+  VARCHAR email
+  VARCHAR full_name
+  VARCHAR auth_source
+  BOOLEAN is_demo
+  BOOLEAN is_active
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+PERMISSION_DEFINITIONS {
+  VARCHAR permission_key
+  VARCHAR title
+  VARCHAR description
+  VARCHAR scope
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+TENANTS {
+  VARCHAR name
+  VARCHAR slug
+  VARCHAR external_ref
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+WORKSPACES {
+  VARCHAR tenant_id FK
+  VARCHAR name
+  VARCHAR slug
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+PROJECTS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR name
+  VARCHAR slug
+  TEXT description
+  VARCHAR ownership_mode
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+PROJECT_ENVIRONMENTS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR name
+  VARCHAR slug
+  VARCHAR provider
+  VARCHAR region
+  BOOLEAN is_production
+  VARCHAR ownership_mode
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+API_KEYS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR key_kind
+  VARCHAR label
+  VARCHAR key_prefix
+  VARCHAR key_hash
+  JSON scopes
+  VARCHAR created_by_subject
+  DATETIME last_used_at
+  BOOLEAN is_active
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+AUDIT_EVENTS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR actor_type
+  VARCHAR actor_id
+  VARCHAR action
+  VARCHAR target_type
+  VARCHAR target_id
+  VARCHAR severity
+  VARCHAR correlation_id
+  VARCHAR ip_address
+  JSON payload
+  TEXT summary
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+COMMUNICATION_THREADS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR thread_type
+  VARCHAR status
+  VARCHAR title
+  VARCHAR summary
+  INTEGER unread_count
+  VARCHAR related_entity_type
+  VARCHAR related_entity_id
+  JSON participants
+  JSON tags
+  JSON thread_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+COST_RECORDS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR ownership_mode
+  VARCHAR cost_source
+  VARCHAR provider
+  VARCHAR category
+  VARCHAR resource_ref
+  NUMERIC usage_quantity
+  VARCHAR usage_unit
+  NUMERIC gross_cost_usd
+  NUMERIC net_cost_usd
+  VARCHAR currency
+  DATETIME recorded_at
+  TEXT description
+  JSON attributes
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+INVOICES {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR ownership_mode
+  VARCHAR invoice_number
+  VARCHAR status
+  DATE period_start
+  DATE period_end
+  VARCHAR currency
+  NUMERIC subtotal_usd
+  NUMERIC total_savings_usd
+  NUMERIC total_fees_usd
+  NUMERIC total_due_usd
+  TEXT notes
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+MCP_SERVER_REGISTRATIONS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR name
+  VARCHAR transport
+  VARCHAR endpoint_url
+  VARCHAR auth_scheme
+  VARCHAR connector_ref
+  VARCHAR status
+  JSON capabilities
+  JSON scopes
+  JSON registration_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+OBSERVE_DASHBOARDS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR slug
+  VARCHAR title
+  TEXT description
+  JSON tags
+  JSON variables
+  JSON saved_filters
+  VARCHAR layout_mode
+  BOOLEAN is_default
+  VARCHAR created_by_subject
+  JSON dashboard_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+OBSERVE_GRAPH_SNAPSHOTS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR snapshot_key
+  VARCHAR name
+  VARCHAR graph_mode
+  JSON summary
+  JSON snapshot_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+OBSERVE_NOTEBOOKS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR slug
+  VARCHAR title
+  TEXT summary
+  JSON tags
+  JSON sections
+  VARCHAR created_by_subject
+  JSON notebook_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+OBSERVE_PROCESS_LINKS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR source_process
+  VARCHAR target_process
+  VARCHAR direction
+  VARCHAR connectivity
+  FLOAT transfer_kbps
+  INTEGER retransmits
+  FLOAT latency_ms
+  JSON link_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+OBSERVE_REGION_STATS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR mode
+  VARCHAR region_code
+  VARCHAR region_label
+  FLOAT latitude
+  FLOAT longitude
+  FLOAT position_x
+  FLOAT position_y
+  JSON metrics
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+PROVIDER_DOMAIN_CAPABILITIES {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR provider_name
+  VARCHAR domain_name
+  VARCHAR capability_key
+  VARCHAR capability_type
+  VARCHAR maturity
+  BOOLEAN requires_approval
+  BOOLEAN supports_dry_run
+  VARCHAR connector_key
+  VARCHAR description
+  JSON capability_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+RUNTIME_GRAPH_NODES {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR node_key
+  VARCHAR node_type
+  VARCHAR display_name
+  VARCHAR provider
+  VARCHAR domain
+  BOOLEAN is_entrypoint
+  VARCHAR health_status
+  JSON attributes
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+SAVINGS_BASELINE_MODELS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR ownership_mode
+  VARCHAR baseline_kind
+  VARCHAR model_key
+  INTEGER reference_window_days
+  JSON parameters
+  TEXT notes
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+WORKSPACE_MEMBERSHIPS {
+  VARCHAR user_id FK
+  VARCHAR role_id FK
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR membership_source
+  JSON permission_overrides
+  BOOLEAN is_active
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+ACTION_PLANS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR runtime_node_id FK
+  VARCHAR capability_id FK
+  VARCHAR mcp_server_id FK
+  VARCHAR action_type
+  VARCHAR target_ref
+  VARCHAR rationale
+  VARCHAR desired_outcome
+  VARCHAR risk_level
+  VARCHAR approval_state
+  VARCHAR provider_hint
+  VARCHAR requested_by_subject
+  JSON plan_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+AUTH_SESSIONS {
+  VARCHAR user_id FK
+  VARCHAR membership_id FK
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR subject_id
+  VARCHAR subject_email
+  VARCHAR token_hash
+  JSON scopes
+  DATETIME expires_at
+  DATETIME last_seen_at
+  BOOLEAN is_active
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+COMMUNICATION_MESSAGES {
+  VARCHAR thread_id FK
+  VARCHAR actor_role
+  VARCHAR actor_name
+  TEXT body
+  JSON attachments
+  JSON message_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+INVOICE_LINE_ITEMS {
+  VARCHAR invoice_id FK
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  INTEGER position
+  VARCHAR line_item_type
+  VARCHAR description
+  NUMERIC quantity
+  VARCHAR unit
+  NUMERIC unit_price_usd
+  NUMERIC amount_usd
+  JSON attributes
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+OBSERVE_DASHBOARD_WIDGETS {
+  VARCHAR dashboard_id FK
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  INTEGER position
+  VARCHAR widget_type
+  VARCHAR title
+  TEXT description
+  VARCHAR source_app
+  VARCHAR source_ref
+  VARCHAR visualization
+  INTEGER grid_x
+  INTEGER grid_y
+  INTEGER grid_w
+  INTEGER grid_h
+  JSON query_state
+  JSON config
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+OBSERVE_GRAPH_EDGES {
+  VARCHAR snapshot_id FK
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR source_node_key
+  VARCHAR target_node_key
+  VARCHAR relationship
+  VARCHAR direction
+  VARCHAR health_status
+  FLOAT weight
+  JSON edge_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+OBSERVE_GRAPH_NODES {
+  VARCHAR snapshot_id FK
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR node_key
+  VARCHAR label
+  VARCHAR node_type
+  VARCHAR group_key
+  VARCHAR health_status
+  FLOAT position_x
+  FLOAT position_y
+  JSON node_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+RUNTIME_GRAPH_EDGES {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR source_node_id FK
+  VARCHAR target_node_id FK
+  VARCHAR relationship
+  JSON attributes
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+SAVINGS_RECORDS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR baseline_model_id FK
+  VARCHAR ownership_mode
+  VARCHAR category
+  NUMERIC gross_cost_usd
+  NUMERIC optimized_cost_usd
+  NUMERIC savings_usd
+  NUMERIC savings_ratio
+  DATETIME recorded_at
+  JSON attributes
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+TELEMETRY_EVENTS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR api_key_id FK
+  VARCHAR source
+  VARCHAR event_name
+  DATETIME occurred_at
+  DATETIME received_at
+  VARCHAR correlation_id
+  VARCHAR request_id
+  VARCHAR session_id
+  JSON properties
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+ACTION_EXECUTIONS {
+  VARCHAR action_plan_id FK
+  VARCHAR status
+  VARCHAR executor_kind
+  VARCHAR run_reference
+  DATETIME started_at
+  DATETIME completed_at
+  JSON execution_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+ACTION_VERIFICATIONS {
+  VARCHAR action_execution_id FK
+  VARCHAR verification_status
+  VARCHAR verifier_type
+  VARCHAR summary
+  JSON evidence
+  DATETIME verified_at
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+ACTION_EXECUTIONS ||--o{ ACTION_VERIFICATIONS : "id to action_execution_id"
+
+ACTION_PLANS ||--o{ ACTION_EXECUTIONS : "id to action_plan_id"
+
+API_KEYS ||--o{ TELEMETRY_EVENTS : "id to api_key_id"
+
+AUTH_ROLES ||--o{ WORKSPACE_MEMBERSHIPS : "id to role_id"
+
+COMMUNICATION_THREADS ||--o{ COMMUNICATION_MESSAGES : "id to thread_id"
+
+IDENTITY_USERS ||--o{ AUTH_SESSIONS : "id to user_id"
+
+IDENTITY_USERS ||--o{ WORKSPACE_MEMBERSHIPS : "id to user_id"
+
+INVOICES ||--o{ INVOICE_LINE_ITEMS : "id to invoice_id"
+
+MCP_SERVER_REGISTRATIONS ||--o{ ACTION_PLANS : "id to mcp_server_id"
+
+OBSERVE_DASHBOARDS ||--o{ OBSERVE_DASHBOARD_WIDGETS : "id to dashboard_id"
+
+OBSERVE_GRAPH_SNAPSHOTS ||--o{ OBSERVE_GRAPH_EDGES : "id to snapshot_id"
+
+OBSERVE_GRAPH_SNAPSHOTS ||--o{ OBSERVE_GRAPH_NODES : "id to snapshot_id"
+
+PROJECTS ||--o{ ACTION_PLANS : "id to project_id"
+
+PROJECTS ||--o{ API_KEYS : "id to project_id"
+
+PROJECTS ||--o{ AUDIT_EVENTS : "id to project_id"
+
+PROJECTS ||--o{ AUTH_SESSIONS : "id to project_id"
+
+PROJECTS ||--o{ COMMUNICATION_THREADS : "id to project_id"
+
+PROJECTS ||--o{ COST_RECORDS : "id to project_id"
+
+PROJECTS ||--o{ INVOICES : "id to project_id"
+
+PROJECTS ||--o{ INVOICE_LINE_ITEMS : "id to project_id"
+
+PROJECTS ||--o{ MCP_SERVER_REGISTRATIONS : "id to project_id"
+
+PROJECTS ||--o{ OBSERVE_DASHBOARDS : "id to project_id"
+
+PROJECTS ||--o{ OBSERVE_DASHBOARD_WIDGETS : "id to project_id"
+
+PROJECTS ||--o{ OBSERVE_GRAPH_EDGES : "id to project_id"
+
+PROJECTS ||--o{ OBSERVE_GRAPH_NODES : "id to project_id"
+
+PROJECTS ||--o{ OBSERVE_GRAPH_SNAPSHOTS : "id to project_id"
+
+PROJECTS ||--o{ OBSERVE_NOTEBOOKS : "id to project_id"
+
+PROJECTS ||--o{ OBSERVE_PROCESS_LINKS : "id to project_id"
+
+PROJECTS ||--o{ OBSERVE_REGION_STATS : "id to project_id"
+
+PROJECTS ||--o{ PROJECT_ENVIRONMENTS : "id to project_id"
+
+PROJECTS ||--o{ PROVIDER_DOMAIN_CAPABILITIES : "id to project_id"
+
+PROJECTS ||--o{ RUNTIME_GRAPH_EDGES : "id to project_id"
+
+PROJECTS ||--o{ RUNTIME_GRAPH_NODES : "id to project_id"
+
+PROJECTS ||--o{ SAVINGS_BASELINE_MODELS : "id to project_id"
+
+PROJECTS ||--o{ SAVINGS_RECORDS : "id to project_id"
+
+PROJECTS ||--o{ TELEMETRY_EVENTS : "id to project_id"
+
+PROJECTS ||--o{ WORKSPACE_MEMBERSHIPS : "id to project_id"
+
+PROJECT_ENVIRONMENTS ||--o{ ACTION_PLANS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ API_KEYS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ AUDIT_EVENTS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ AUTH_SESSIONS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ COMMUNICATION_THREADS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ COST_RECORDS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ INVOICES : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ INVOICE_LINE_ITEMS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ MCP_SERVER_REGISTRATIONS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ OBSERVE_DASHBOARDS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ OBSERVE_DASHBOARD_WIDGETS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ OBSERVE_GRAPH_EDGES : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ OBSERVE_GRAPH_NODES : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ OBSERVE_GRAPH_SNAPSHOTS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ OBSERVE_NOTEBOOKS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ OBSERVE_PROCESS_LINKS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ OBSERVE_REGION_STATS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ PROVIDER_DOMAIN_CAPABILITIES : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ RUNTIME_GRAPH_EDGES : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ RUNTIME_GRAPH_NODES : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ SAVINGS_BASELINE_MODELS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ SAVINGS_RECORDS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ TELEMETRY_EVENTS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ WORKSPACE_MEMBERSHIPS : "id to environment_id"
+
+PROVIDER_DOMAIN_CAPABILITIES ||--o{ ACTION_PLANS : "id to capability_id"
+
+RUNTIME_GRAPH_NODES ||--o{ ACTION_PLANS : "id to runtime_node_id"
+
+RUNTIME_GRAPH_NODES ||--o{ RUNTIME_GRAPH_EDGES : "id to source_node_id"
+
+RUNTIME_GRAPH_NODES ||--o{ RUNTIME_GRAPH_EDGES : "id to target_node_id"
+
+SAVINGS_BASELINE_MODELS ||--o{ SAVINGS_RECORDS : "id to baseline_model_id"
+
+TENANTS ||--o{ ACTION_PLANS : "id to tenant_id"
+
+TENANTS ||--o{ API_KEYS : "id to tenant_id"
+
+TENANTS ||--o{ AUDIT_EVENTS : "id to tenant_id"
+
+TENANTS ||--o{ AUTH_SESSIONS : "id to tenant_id"
+
+TENANTS ||--o{ COMMUNICATION_THREADS : "id to tenant_id"
+
+TENANTS ||--o{ COST_RECORDS : "id to tenant_id"
+
+TENANTS ||--o{ INVOICES : "id to tenant_id"
+
+TENANTS ||--o{ INVOICE_LINE_ITEMS : "id to tenant_id"
+
+TENANTS ||--o{ MCP_SERVER_REGISTRATIONS : "id to tenant_id"
+
+TENANTS ||--o{ OBSERVE_DASHBOARDS : "id to tenant_id"
+
+TENANTS ||--o{ OBSERVE_DASHBOARD_WIDGETS : "id to tenant_id"
+
+TENANTS ||--o{ OBSERVE_GRAPH_EDGES : "id to tenant_id"
+
+TENANTS ||--o{ OBSERVE_GRAPH_NODES : "id to tenant_id"
+
+TENANTS ||--o{ OBSERVE_GRAPH_SNAPSHOTS : "id to tenant_id"
+
+TENANTS ||--o{ OBSERVE_NOTEBOOKS : "id to tenant_id"
+
+TENANTS ||--o{ OBSERVE_PROCESS_LINKS : "id to tenant_id"
+
+TENANTS ||--o{ OBSERVE_REGION_STATS : "id to tenant_id"
+
+TENANTS ||--o{ PROJECTS : "id to tenant_id"
+
+TENANTS ||--o{ PROJECT_ENVIRONMENTS : "id to tenant_id"
+
+TENANTS ||--o{ PROVIDER_DOMAIN_CAPABILITIES : "id to tenant_id"
+
+TENANTS ||--o{ RUNTIME_GRAPH_EDGES : "id to tenant_id"
+
+TENANTS ||--o{ RUNTIME_GRAPH_NODES : "id to tenant_id"
+
+TENANTS ||--o{ SAVINGS_BASELINE_MODELS : "id to tenant_id"
+
+TENANTS ||--o{ SAVINGS_RECORDS : "id to tenant_id"
+
+TENANTS ||--o{ TELEMETRY_EVENTS : "id to tenant_id"
+
+TENANTS ||--o{ WORKSPACES : "id to tenant_id"
+
+TENANTS ||--o{ WORKSPACE_MEMBERSHIPS : "id to tenant_id"
+
+WORKSPACES ||--o{ ACTION_PLANS : "id to workspace_id"
+
+WORKSPACES ||--o{ API_KEYS : "id to workspace_id"
+
+WORKSPACES ||--o{ AUDIT_EVENTS : "id to workspace_id"
+
+WORKSPACES ||--o{ AUTH_SESSIONS : "id to workspace_id"
+
+WORKSPACES ||--o{ COMMUNICATION_THREADS : "id to workspace_id"
+
+WORKSPACES ||--o{ COST_RECORDS : "id to workspace_id"
+
+WORKSPACES ||--o{ INVOICES : "id to workspace_id"
+
+WORKSPACES ||--o{ INVOICE_LINE_ITEMS : "id to workspace_id"
+
+WORKSPACES ||--o{ MCP_SERVER_REGISTRATIONS : "id to workspace_id"
+
+WORKSPACES ||--o{ OBSERVE_DASHBOARDS : "id to workspace_id"
+
+WORKSPACES ||--o{ OBSERVE_DASHBOARD_WIDGETS : "id to workspace_id"
+
+WORKSPACES ||--o{ OBSERVE_GRAPH_EDGES : "id to workspace_id"
+
+WORKSPACES ||--o{ OBSERVE_GRAPH_NODES : "id to workspace_id"
+
+WORKSPACES ||--o{ OBSERVE_GRAPH_SNAPSHOTS : "id to workspace_id"
+
+WORKSPACES ||--o{ OBSERVE_NOTEBOOKS : "id to workspace_id"
+
+WORKSPACES ||--o{ OBSERVE_PROCESS_LINKS : "id to workspace_id"
+
+WORKSPACES ||--o{ OBSERVE_REGION_STATS : "id to workspace_id"
+
+WORKSPACES ||--o{ PROJECTS : "id to workspace_id"
+
+WORKSPACES ||--o{ PROJECT_ENVIRONMENTS : "id to workspace_id"
+
+WORKSPACES ||--o{ PROVIDER_DOMAIN_CAPABILITIES : "id to workspace_id"
+
+WORKSPACES ||--o{ RUNTIME_GRAPH_EDGES : "id to workspace_id"
+
+WORKSPACES ||--o{ RUNTIME_GRAPH_NODES : "id to workspace_id"
+
+WORKSPACES ||--o{ SAVINGS_BASELINE_MODELS : "id to workspace_id"
+
+WORKSPACES ||--o{ SAVINGS_RECORDS : "id to workspace_id"
+
+WORKSPACES ||--o{ TELEMETRY_EVENTS : "id to workspace_id"
+
+WORKSPACES ||--o{ WORKSPACE_MEMBERSHIPS : "id to workspace_id"
+
+WORKSPACE_MEMBERSHIPS ||--o{ AUTH_SESSIONS : "id to membership_id"

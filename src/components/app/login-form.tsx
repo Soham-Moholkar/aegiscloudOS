@@ -22,6 +22,30 @@ const demoProfiles = [
     password: "demo-ops-123",
     detail: "Marcus Hale, operator lead for Cloud Autopilot.",
   },
+  {
+    label: "CareFlow website",
+    email: "careflow@aegiscloud.demo",
+    password: "careflow-demo-123",
+    detail: "Website-specific login for CareFlow Clinics traffic.",
+  },
+  {
+    label: "LedgerOps website",
+    email: "ledgerops@aegiscloud.demo",
+    password: "ledgerops-demo-123",
+    detail: "Website-specific login for LedgerOps Exchange traffic.",
+  },
+  {
+    label: "ColorSense website",
+    email: "colorsense@aegiscloud.demo",
+    password: "colorsense-demo-123",
+    detail: "Website-specific login for ColorSense recommendations.",
+  },
+  {
+    label: "Synthetic data",
+    email: "synthetic@aegiscloud.demo",
+    password: "synthetic-demo-123",
+    detail: "Synthetic load and seeded telemetry review account.",
+  },
 ] as const;
 
 export function LoginForm() {
@@ -31,8 +55,10 @@ export function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function performLogin() {
+    if (pending) {
+      return;
+    }
     setPending(true);
     setError(null);
 
@@ -53,8 +79,12 @@ export function LoginForm() {
       return;
     }
 
-    router.replace("/app/overview");
-    router.refresh();
+    router.replace("/app");
+  }
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await performLogin();
   }
 
   return (
@@ -128,7 +158,13 @@ export function LoginForm() {
               </div>
             ) : null}
 
-            <Button type="submit" size="lg" className="mt-2 bg-primary text-primary-foreground hover:bg-primary/90" disabled={pending}>
+            <Button
+              type="button"
+              size="lg"
+              className="mt-2 bg-primary text-primary-foreground hover:bg-primary/90"
+              disabled={pending}
+              onClick={performLogin}
+            >
               {pending ? "Signing in..." : "Open authenticated app"}
               <ArrowRight className="size-4" />
             </Button>

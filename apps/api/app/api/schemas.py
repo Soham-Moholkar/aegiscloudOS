@@ -223,6 +223,41 @@ class SavingsRecordResponse(BaseModel):
     savings_ratio: float
 
 
+class TrainFinanceMLPipelineRequest(BaseModel):
+    tenant_id: str
+    workspace_id: str
+    project_id: str
+    environment_id: str | None = None
+    persist_artifact: bool = True
+
+
+class FinanceMLModelCardResponse(BaseModel):
+    key: str
+    algorithm: str
+    trained_on_records: int
+    quality_score: float
+    drift_score: float
+    status: str
+    summary: str
+
+
+class FinanceMLPipelineResponse(BaseModel):
+    project_id: str
+    trained_at: str
+    status: str
+    sample_count: int
+    feature_count: int
+    forecast_next_cycle_usd: float
+    anomaly_count: int
+    optimization_potential_usd: float
+    confidence: float
+    model_cards: list[FinanceMLModelCardResponse]
+    forecast_points: list[dict[str, object]]
+    anomalies: list[dict[str, object]]
+    recommendations: list[str]
+    artifact_path: str | None = None
+
+
 class CreateInvoiceLineItemInput(BaseModel):
     line_item_type: InvoiceLineItemType
     description: str = Field(min_length=1, max_length=255)
@@ -447,6 +482,29 @@ class ActionPlanResponse(BaseModel):
     risk_level: RiskLevel
     approval_state: ApprovalState
     requested_by_subject: str
+
+
+class OrchestrationAIAdvisorRequest(BaseModel):
+    tenant_id: str
+    workspace_id: str
+    project_id: str
+    environment_id: str | None = None
+    action_type: str = Field(min_length=1, max_length=120)
+    target_ref: str = Field(min_length=1, max_length=255)
+    rationale: str = Field(min_length=1, max_length=700)
+    desired_outcome: str | None = Field(default=None, max_length=700)
+    risk_level: RiskLevel = RiskLevel.MEDIUM
+    approval_state: ApprovalState = ApprovalState.PENDING
+    provider_hint: str | None = Field(default=None, max_length=120)
+    operator_prompt: str | None = Field(default=None, max_length=700)
+
+
+class OrchestrationAIAdvisorResponse(BaseModel):
+    model: str
+    available: bool
+    summary: str
+    recommendations: list[str] = Field(default_factory=list)
+    raw_response: str | None = None
 
 
 class CreateActionExecutionRequest(BaseModel):

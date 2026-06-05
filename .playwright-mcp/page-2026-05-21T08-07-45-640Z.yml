@@ -1,0 +1,684 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e5]:
+    - complementary [ref=e6]:
+      - generic [ref=e8]: AC
+      - generic [ref=e9]:
+        - generic [ref=e10]:
+          - paragraph [ref=e11]: Obs
+          - generic [ref=e12]:
+            - link "Home - Problem posture, service health, hotspots, and saved dashboards." [ref=e13] [cursor=pointer]:
+              - /url: /app
+              - img [ref=e15]
+            - link "Problems - Severity, impact, affected entities, and remediation guides." [ref=e18] [cursor=pointer]:
+              - /url: /app/problems
+              - img [ref=e20]
+            - link "Services - Response time, throughput, dependencies, and deployments." [ref=e24] [cursor=pointer]:
+              - /url: /app/services
+              - img [ref=e26]
+            - link "Traces - Latency distribution, waterfall detail, and span metadata." [ref=e28] [cursor=pointer]:
+              - /url: /app/traces
+              - img [ref=e30]
+            - link "Topology - Entity graph, service relationships, and health overlays." [ref=e32] [cursor=pointer]:
+              - /url: /app/topology
+              - img [ref=e34]
+            - link "Processes - Communication graph, retransmits, and process-flow inspection." [ref=e39] [cursor=pointer]:
+              - /url: /app/processes
+              - img [ref=e41]
+            - link "Infra - Hosts, Kubernetes resources, and cloud health inventory." [ref=e44] [cursor=pointer]:
+              - /url: /app/infra
+              - img [ref=e46]
+            - link "Kubernetes - Cluster posture, pod phase mix, quotas, and workload usage." [ref=e50] [cursor=pointer]:
+              - /url: /app/infra/kubernetes
+              - img [ref=e52]
+            - link "Cloud - Region footprint, accounts, service categories, and hotspots." [ref=e62] [cursor=pointer]:
+              - /url: /app/infra/cloud
+              - img [ref=e64]
+            - link "Logs - Histogram, facets, query panel, and detail inspection." [ref=e69] [cursor=pointer]:
+              - /url: /app/logs
+              - img [ref=e71]
+            - link "Map - Global user experience and infrastructure geography." [ref=e72] [cursor=pointer]:
+              - /url: /app/map
+              - img [ref=e74]
+            - link "Dashboards - Saved boards, widget builder, variables, and pin targets." [ref=e79] [cursor=pointer]:
+              - /url: /app/dashboards
+              - img [ref=e81]
+            - link "Notebooks - Read-only investigation notes and saved analysis trails." [ref=e83] [cursor=pointer]:
+              - /url: /app/notebooks
+              - img [ref=e85]
+        - generic [ref=e89]:
+          - paragraph [ref=e90]: Too
+          - generic [ref=e91]:
+            - link "Automation - Cloud autopilot, approvals, savings, and rollback state." [ref=e92] [cursor=pointer]:
+              - /url: /app/tools/automation
+              - img [ref=e94]
+            - link "AI Intelligence - Model health, recommendation intelligence, and personalization monitoring." [ref=e104] [cursor=pointer]:
+              - /url: /app/tools/ai
+              - img [ref=e106]
+            - link "Finance - Billing, usage, forecast, and savings history." [ref=e109] [cursor=pointer]:
+              - /url: /app/tools/finance
+              - img [ref=e111]
+            - link "Orchestration - Runtime graph, action queue, MCP health, and explainability." [ref=e113] [cursor=pointer]:
+              - /url: /app/tools/orchestration
+              - img [ref=e115]
+            - link "Integrations - SDK downloads, install commands, API keys, and setup status." [ref=e118] [cursor=pointer]:
+              - /url: /app/tools/integrations
+              - img [ref=e120]
+            - link "Database - Read-only schema view, scoped rows, and project table health." [ref=e130] [cursor=pointer]:
+              - /url: /app/tools/database
+              - img [ref=e132]
+        - generic [ref=e137]:
+          - paragraph [ref=e138]: Gov
+          - generic [ref=e139]:
+            - link "Security - Keys, auth events, policy signals, and suspicious activity." [ref=e140] [cursor=pointer]:
+              - /url: /app/tools/security
+              - img [ref=e142]
+            - link "Audit - Searchable change history and export workflow." [ref=e144] [cursor=pointer]:
+              - /url: /app/tools/audit
+              - img [ref=e146]
+            - link "Communication - Shared client and operator threads, alerts, and activity." [ref=e150] [cursor=pointer]:
+              - /url: /app/tools/communication
+              - img [ref=e152]
+    - generic [ref=e156]:
+      - generic [ref=e158]:
+        - generic [ref=e160]:
+          - generic [ref=e161]:
+            - generic [ref=e162]: Workspace
+            - combobox [ref=e163]:
+              - option "Growth Systems Demo" [selected]
+              - option "AI Intelligence Demo"
+              - option "Cloud Operations Demo"
+          - generic [ref=e164]:
+            - generic [ref=e165]: Project
+            - combobox [ref=e166]:
+              - option "Storefront Pulse" [selected]
+          - generic [ref=e167]:
+            - generic [ref=e168]: Environment
+            - combobox [ref=e169]:
+              - option "Demo Production" [selected]
+          - generic [ref=e170]:
+            - generic [ref=e171]: Range
+            - combobox [ref=e172]:
+              - option "24 hours"
+              - option "7 days" [selected]
+              - option "30 days"
+          - generic [ref=e173]:
+            - checkbox "Compare" [ref=e174]
+            - text: Compare
+          - generic [ref=e175]:
+            - checkbox "Live" [ref=e176]
+            - text: Live
+        - generic [ref=e177]:
+          - generic [ref=e178]:
+            - generic [ref=e179]:
+              - img [ref=e180]
+              - textbox "Search activity, incidents, or changes" [ref=e183]
+            - button "Search" [ref=e184]
+            - button "Command" [ref=e185]:
+              - img
+              - text: Command
+          - generic [ref=e186]:
+            - button "Notifications" [ref=e187]:
+              - img
+              - text: Notifications
+            - button "Refresh" [ref=e188]:
+              - img
+              - text: Refresh
+            - button "Sign out" [ref=e189]:
+              - img
+              - text: Sign out
+        - generic [ref=e190]:
+          - paragraph [ref=e191]: Investigate
+          - link "Problems" [ref=e192] [cursor=pointer]:
+            - /url: /app/problems
+          - link "Services" [ref=e193] [cursor=pointer]:
+            - /url: /app/services
+          - link "Topology" [ref=e194] [cursor=pointer]:
+            - /url: /app/topology
+          - link "Processes" [ref=e195] [cursor=pointer]:
+            - /url: /app/processes
+          - link "Map" [ref=e196] [cursor=pointer]:
+            - /url: /app/map
+      - main [ref=e197]:
+        - generic [ref=e199]:
+          - generic [ref=e201]:
+            - generic [ref=e202]:
+              - paragraph [ref=e204]: Quick overview
+              - generic [ref=e205]:
+                - generic [ref=e207]:
+                  - paragraph [ref=e210]: Problems
+                  - generic [ref=e213]:
+                    - paragraph [ref=e214]: "6"
+                    - paragraph [ref=e215]: 12 active
+                - generic [ref=e217]:
+                  - paragraph [ref=e220]: Hosts
+                  - generic [ref=e223]:
+                    - paragraph [ref=e224]: "2"
+                    - paragraph [ref=e225]: 2 observed
+                - generic [ref=e227]:
+                  - paragraph [ref=e230]: Web checks
+                  - generic [ref=e233]:
+                    - paragraph [ref=e234]: "18"
+                    - paragraph [ref=e235]: All fine
+                - generic [ref=e237]:
+                  - paragraph [ref=e240]: Applications
+                  - generic [ref=e243]:
+                    - paragraph [ref=e244]: "8"
+                    - paragraph [ref=e245]: Observed
+                - generic [ref=e247]:
+                  - paragraph [ref=e250]: Services
+                  - generic [ref=e279]:
+                    - paragraph [ref=e280]: "6"
+                    - paragraph [ref=e281]: All fine
+                - generic [ref=e283]:
+                  - paragraph [ref=e286]: Databases
+                  - generic [ref=e299]:
+                    - paragraph [ref=e300]: "1"
+                    - paragraph [ref=e301]: All fine
+                - generic [ref=e303]:
+                  - paragraph [ref=e306]: Smartscape
+                  - generic [ref=e314]:
+                    - paragraph [ref=e315]: "18"
+                    - paragraph [ref=e316]: Processes
+                - generic [ref=e318]:
+                  - paragraph [ref=e321]: AI models
+                  - generic [ref=e338]:
+                    - paragraph [ref=e339]: "2"
+                    - paragraph [ref=e340]: Observed
+                - generic [ref=e342]:
+                  - paragraph [ref=e345]: Cloud choices
+                  - generic [ref=e348]:
+                    - paragraph [ref=e349]: "3"
+                    - paragraph [ref=e350]: Provider options
+                - generic [ref=e352]:
+                  - paragraph [ref=e355]: Docker load
+                  - generic [ref=e358]:
+                    - paragraph [ref=e359]: "4"
+                    - paragraph [ref=e360]: Heavy sites
+            - generic [ref=e361]:
+              - paragraph [ref=e363]: Cloud & infrastructure
+              - generic [ref=e364]:
+                - generic [ref=e365]:
+                  - generic [ref=e366]:
+                    - paragraph [ref=e367]: AWS account
+                    - paragraph [ref=e368]: demo environment
+                  - generic [ref=e369]:
+                    - generic [ref=e370]:
+                      - paragraph [ref=e371]: "1"
+                      - paragraph [ref=e372]: RDS instances
+                    - generic [ref=e373]:
+                      - paragraph [ref=e374]: "1"
+                      - paragraph [ref=e375]: Load balancers
+                    - generic [ref=e376]:
+                      - paragraph [ref=e377]: "2"
+                      - paragraph [ref=e378]: EC2 instances
+                - generic [ref=e379]:
+                  - generic [ref=e380]:
+                    - paragraph [ref=e381]: Kubernetes
+                    - paragraph [ref=e382]: storefront-pulse-cluster
+                  - generic [ref=e383]:
+                    - generic [ref=e384]:
+                      - paragraph [ref=e385]: "2"
+                      - paragraph [ref=e386]: Namespaces
+                    - generic [ref=e387]:
+                      - paragraph [ref=e388]: "4"
+                      - paragraph [ref=e389]: Workloads
+                    - generic [ref=e390]:
+                      - paragraph [ref=e391]: "10"
+                      - paragraph [ref=e392]: Pods
+                - generic [ref=e393]:
+                  - generic [ref=e394]:
+                    - paragraph [ref=e395]: Database
+                    - paragraph [ref=e396]: catalog datastore
+                  - generic [ref=e397]:
+                    - generic [ref=e398]:
+                      - paragraph [ref=e399]: "183"
+                      - paragraph [ref=e400]: Transactions / min
+                    - generic [ref=e401]:
+                      - paragraph [ref=e402]: "648"
+                      - paragraph [ref=e403]: Statements / min
+                    - generic [ref=e404]:
+                      - paragraph [ref=e405]: "3"
+                      - paragraph [ref=e406]: Response time ms
+                - generic [ref=e407]:
+                  - generic [ref=e408]:
+                    - paragraph [ref=e409]: Container platform
+                    - paragraph [ref=e410]: runtime estate
+                  - generic [ref=e411]:
+                    - generic [ref=e412]:
+                      - paragraph [ref=e413]: "2"
+                      - paragraph [ref=e414]: Container hosts
+                    - generic [ref=e415]:
+                      - paragraph [ref=e416]: "12"
+                      - paragraph [ref=e417]: Containers
+                    - generic [ref=e418]:
+                      - paragraph [ref=e419]: "8"
+                      - paragraph [ref=e420]: Images
+            - generic [ref=e421]:
+              - paragraph [ref=e423]: Application health
+              - generic [ref=e424]:
+                - generic [ref=e425]:
+                  - paragraph [ref=e426]: Action duration
+                  - paragraph [ref=e427]: Careflow Care Api
+                - generic [ref=e428]:
+                  - img
+                  - img
+                  - generic:
+                    - generic:
+                      - generic: Edge
+                      - generic: PoP
+                  - generic:
+                    - generic:
+                      - generic: LB
+                      - generic: balancer
+                  - generic:
+                    - generic:
+                      - generic: Core
+                      - generic: mesh
+                  - generic:
+                    - paragraph: Connection key
+                    - generic:
+                      - generic:
+                        - generic: Region -> Edge
+                      - generic:
+                        - generic: Edge -> Load balancer
+                      - generic:
+                        - generic: Load balancer -> Core
+                  - button "Inspect US East" [pressed] [ref=e429] [cursor=pointer]
+                  - button "Inspect Mumbai" [ref=e432] [cursor=pointer]
+                  - button "Inspect US West" [ref=e435] [cursor=pointer]
+                  - button "Inspect Ireland" [ref=e438] [cursor=pointer]
+                  - button "Inspect Singapore" [ref=e441] [cursor=pointer]
+                  - button "Inspect Sao Paulo" [ref=e444] [cursor=pointer]
+                  - generic:
+                    - generic:
+                      - paragraph: Selected region
+                      - paragraph: US East
+                      - paragraph: 363 ms latency
+                    - generic:
+                      - generic:
+                        - paragraph: Traffic
+                        - paragraph: 105K
+                      - generic:
+                        - paragraph: Sessions
+                        - paragraph: 105K
+                  - generic:
+                    - generic:
+                      - generic:
+                        - paragraph: Ashburn
+                        - paragraph: aws | us-east-1
+                      - generic:
+                        - generic:
+                          - paragraph: Hosts
+                          - paragraph: "1"
+                        - generic:
+                          - paragraph: Clusters
+                          - paragraph: "2"
+                        - generic:
+                          - paragraph: Issues
+                          - paragraph: "2"
+                - generic [ref=e447]:
+                  - generic [ref=e448]:
+                    - generic [ref=e449]:
+                      - paragraph [ref=e450]: Edge system
+                      - paragraph [ref=e451]: First regional entry point for user traffic
+                    - generic [ref=e452]:
+                      - paragraph [ref=e453]: Load balancer
+                      - paragraph [ref=e454]: Routes live sessions across healthy regions
+                    - generic [ref=e455]:
+                      - paragraph [ref=e456]: Core mesh
+                      - paragraph [ref=e457]: Shared service fabric and telemetry backbone
+                  - generic [ref=e458]:
+                    - button "Inspect US East" [pressed] [ref=e459]: US East
+                    - button "Inspect Mumbai" [ref=e460]: Mumbai
+                    - button "Inspect US West" [ref=e461]: US West
+                    - button "Inspect Ireland" [ref=e462]: Ireland
+                  - generic [ref=e463]:
+                    - button "Inspect Mumbai" [ref=e464]:
+                      - paragraph [ref=e465]: Mumbai
+                      - paragraph [ref=e466]: 19K / min
+                    - button "Inspect US West" [ref=e467]:
+                      - paragraph [ref=e468]: US West
+                      - paragraph [ref=e469]: 348 / min
+                    - button "Inspect Ireland" [ref=e470]:
+                      - paragraph [ref=e471]: Ireland
+                      - paragraph [ref=e472]: 303 / min
+              - generic [ref=e473]:
+                - generic [ref=e474]:
+                  - paragraph [ref=e475]: Services
+                  - paragraph [ref=e476]: Careflow Care Api
+                - generic [ref=e477]:
+                  - generic [ref=e479]:
+                    - generic [ref=e480]: Mon
+                    - generic [ref=e481]: 360 ms
+                  - generic [ref=e516]:
+                    - generic [ref=e517]: Tue
+                    - generic [ref=e518]: 742 ms
+                  - generic [ref=e553]:
+                    - generic [ref=e554]: Wed
+                    - generic [ref=e555]: 388 ms
+                  - generic [ref=e590]:
+                    - generic [ref=e591]: Thu
+                    - generic [ref=e592]: 219 ms
+                  - generic [ref=e627]:
+                    - generic [ref=e628]: Fri
+                    - generic [ref=e629]: 174 ms
+                  - generic [ref=e664]:
+                    - generic [ref=e665]: Sat
+                    - generic [ref=e666]: 178 ms
+            - generic [ref=e700]:
+              - paragraph [ref=e702]: User experience
+              - generic [ref=e703]:
+                - generic [ref=e704]:
+                  - paragraph [ref=e705]: Apdex
+                  - paragraph [ref=e706]: Careflow Care Api
+                - generic [ref=e707]:
+                  - img
+                  - img
+                  - generic:
+                    - generic:
+                      - generic: Edge
+                      - generic: PoP
+                  - generic:
+                    - generic:
+                      - generic: LB
+                      - generic: balancer
+                  - generic:
+                    - generic:
+                      - generic: Core
+                      - generic: mesh
+                  - generic:
+                    - paragraph: Connection key
+                    - generic:
+                      - generic:
+                        - generic: Region -> Edge
+                      - generic:
+                        - generic: Edge -> Load balancer
+                      - generic:
+                        - generic: Load balancer -> Core
+                  - button "Inspect US East" [pressed] [ref=e708] [cursor=pointer]
+                  - button "Inspect Mumbai" [ref=e711] [cursor=pointer]
+                  - button "Inspect US West" [ref=e714] [cursor=pointer]
+                  - button "Inspect Ireland" [ref=e717] [cursor=pointer]
+                  - button "Inspect Singapore" [ref=e720] [cursor=pointer]
+                  - button "Inspect Sao Paulo" [ref=e723] [cursor=pointer]
+                  - generic:
+                    - generic:
+                      - paragraph: Selected region
+                      - paragraph: US East
+                      - paragraph: 99.9% apdex
+                    - generic:
+                      - generic:
+                        - paragraph: Traffic
+                        - paragraph: 105K
+                      - generic:
+                        - paragraph: Sessions
+                        - paragraph: 105K
+                  - generic:
+                    - generic:
+                      - generic:
+                        - paragraph: Ashburn
+                        - paragraph: aws | us-east-1
+                      - generic:
+                        - generic:
+                          - paragraph: Hosts
+                          - paragraph: "1"
+                        - generic:
+                          - paragraph: Clusters
+                          - paragraph: "2"
+                        - generic:
+                          - paragraph: Issues
+                          - paragraph: "2"
+                - generic [ref=e726]:
+                  - generic [ref=e727]:
+                    - generic [ref=e728]:
+                      - paragraph [ref=e729]: Edge system
+                      - paragraph [ref=e730]: First regional entry point for user traffic
+                    - generic [ref=e731]:
+                      - paragraph [ref=e732]: Load balancer
+                      - paragraph [ref=e733]: Routes live sessions across healthy regions
+                    - generic [ref=e734]:
+                      - paragraph [ref=e735]: Core mesh
+                      - paragraph [ref=e736]: Shared service fabric and telemetry backbone
+                  - generic [ref=e737]:
+                    - button "Inspect US East" [pressed] [ref=e738]: US East
+                    - button "Inspect Mumbai" [ref=e739]: Mumbai
+                    - button "Inspect US West" [ref=e740]: US West
+                    - button "Inspect Ireland" [ref=e741]: Ireland
+                  - generic [ref=e742]:
+                    - button "Inspect Mumbai" [ref=e743]:
+                      - paragraph [ref=e744]: Mumbai
+                      - paragraph [ref=e745]: 19K / min
+                    - button "Inspect US West" [ref=e746]:
+                      - paragraph [ref=e747]: US West
+                      - paragraph [ref=e748]: 348 / min
+                    - button "Inspect Ireland" [ref=e749]:
+                      - paragraph [ref=e750]: Ireland
+                      - paragraph [ref=e751]: 303 / min
+              - generic [ref=e752]:
+                - generic [ref=e753]:
+                  - paragraph [ref=e754]: Most active providers
+                  - paragraph [ref=e755]: Current environment
+                - generic [ref=e756]:
+                  - generic [ref=e758]:
+                    - generic [ref=e759]: US East
+                    - generic [ref=e760]: 105K/min
+                  - generic [ref=e795]:
+                    - generic [ref=e796]: Mumbai
+                    - generic [ref=e797]: 19K/min
+                  - generic [ref=e832]:
+                    - generic [ref=e833]: US West
+                    - generic [ref=e834]: 348/min
+          - generic [ref=e868]:
+            - generic [ref=e869]:
+              - generic [ref=e872]:
+                - img [ref=e874]
+                - generic [ref=e881]:
+                  - generic [ref=e882]: Active problems
+                  - generic [ref=e883]: Severity, affected entity, and investigation shortcuts.
+              - table [ref=e886]:
+                - rowgroup [ref=e887]:
+                  - row "Problem Severity Status Entity" [ref=e888]:
+                    - columnheader "Problem" [ref=e889]
+                    - columnheader "Severity" [ref=e890]
+                    - columnheader "Status" [ref=e891]
+                    - columnheader "Entity" [ref=e892]
+                - rowgroup [ref=e893]:
+                  - row "Careflow Care Api saturation risk Service latency or error rate crossed the healthy operating band. high active Careflow Care Api" [ref=e894]:
+                    - cell "Careflow Care Api saturation risk Service latency or error rate crossed the healthy operating band." [ref=e895]:
+                      - link "Careflow Care Api saturation risk" [ref=e896] [cursor=pointer]:
+                        - /url: /app/problems/service-careflow-care-api
+                      - paragraph [ref=e897]: Service latency or error rate crossed the healthy operating band.
+                    - cell "high" [ref=e898]:
+                      - generic [ref=e899]: high
+                    - cell "active" [ref=e900]:
+                      - generic [ref=e901]: active
+                    - cell "Careflow Care Api" [ref=e902]
+                  - row "Checkout API saturation risk Service latency or error rate crossed the healthy operating band. high active Checkout API" [ref=e903]:
+                    - cell "Checkout API saturation risk Service latency or error rate crossed the healthy operating band." [ref=e904]:
+                      - link "Checkout API saturation risk" [ref=e905] [cursor=pointer]:
+                        - /url: /app/problems/service-checkout-api
+                      - paragraph [ref=e906]: Service latency or error rate crossed the healthy operating band.
+                    - cell "high" [ref=e907]:
+                      - generic [ref=e908]: high
+                    - cell "active" [ref=e909]:
+                      - generic [ref=e910]: active
+                    - cell "Checkout API" [ref=e911]
+                  - row "Deployment anomaly discussion Active incident coordination thread. high monitoring incident" [ref=e912]:
+                    - cell "Deployment anomaly discussion Active incident coordination thread." [ref=e913]:
+                      - link "Deployment anomaly discussion" [ref=e914] [cursor=pointer]:
+                        - /url: /app/problems/thread-cf2a373d-b78d-4525-aeee-4f59764ab709
+                      - paragraph [ref=e915]: Active incident coordination thread.
+                    - cell "high" [ref=e916]:
+                      - generic [ref=e917]: high
+                    - cell "monitoring" [ref=e918]:
+                      - generic [ref=e919]: monitoring
+                    - cell "incident" [ref=e920]
+                  - row "Deployment health regression Latest deployment health check marked the control path as degraded. high watching Deployment API" [ref=e921]:
+                    - cell "Deployment health regression Latest deployment health check marked the control path as degraded." [ref=e922]:
+                      - link "Deployment health regression" [ref=e923] [cursor=pointer]:
+                        - /url: /app/problems/deploy-seed-deploy-1
+                      - paragraph [ref=e924]: Latest deployment health check marked the control path as degraded.
+                    - cell "high" [ref=e925]:
+                      - generic [ref=e926]: high
+                    - cell "watching" [ref=e927]:
+                      - generic [ref=e928]: watching
+                    - cell "Deployment API" [ref=e929]
+                  - row "Storefront Pulse checkout latency anomaly Detected at 2026-05-17T21:30:23.860273+00:00 high investigating checkout-search" [ref=e930]:
+                    - cell "Storefront Pulse checkout latency anomaly Detected at 2026-05-17T21:30:23.860273+00:00" [ref=e931]:
+                      - link "Storefront Pulse checkout latency anomaly" [ref=e932] [cursor=pointer]:
+                        - /url: /app/problems/problem-seed-incident-1
+                      - paragraph [ref=e933]: Detected at 2026-05-17T21:30:23.860273+00:00
+                    - cell "high" [ref=e934]:
+                      - generic [ref=e935]: high
+                    - cell "investigating" [ref=e936]:
+                      - generic [ref=e937]: investigating
+                    - cell "checkout-search" [ref=e938]
+                  - 'row "Synthetic incident coordination #1 Active incident coordination thread. high open synthetic_load" [ref=e939]':
+                    - 'cell "Synthetic incident coordination #1 Active incident coordination thread." [ref=e940]':
+                      - 'link "Synthetic incident coordination #1" [ref=e941] [cursor=pointer]':
+                        - /url: /app/problems/thread-658adce6-df4c-49e8-a0a1-aa24df953351
+                      - paragraph [ref=e942]: Active incident coordination thread.
+                    - cell "high" [ref=e943]:
+                      - generic [ref=e944]: high
+                    - cell "open" [ref=e945]:
+                      - generic [ref=e946]: open
+                    - cell "synthetic_load" [ref=e947]
+            - generic [ref=e948]:
+              - generic [ref=e951]:
+                - img [ref=e953]
+                - generic [ref=e956]:
+                  - generic [ref=e957]: Service inventory
+                  - generic [ref=e958]: Latency, throughput, error rate, and deployment posture.
+              - table [ref=e961]:
+                - rowgroup [ref=e962]:
+                  - row "Service Health Latency Throughput Error" [ref=e963]:
+                    - columnheader "Service" [ref=e964]
+                    - columnheader "Health" [ref=e965]
+                    - columnheader "Latency" [ref=e966]
+                    - columnheader "Throughput" [ref=e967]
+                    - columnheader "Error" [ref=e968]
+                - rowgroup [ref=e969]:
+                  - row "Careflow Care Api test-website | aws degraded 360 ms 100K rpm 15.9%" [ref=e970]:
+                    - cell "Careflow Care Api test-website | aws" [ref=e971]:
+                      - link "Careflow Care Api" [ref=e972] [cursor=pointer]:
+                        - /url: /app/services/careflow-care-api
+                      - paragraph [ref=e973]: test-website | aws
+                    - cell "degraded" [ref=e974]:
+                      - generic [ref=e975]: degraded
+                    - cell "360 ms" [ref=e976]
+                    - cell "100K rpm" [ref=e977]
+                    - cell "15.9%" [ref=e978]
+                  - row "Checkout API checkout | aws degraded 742 ms 96 rpm 100.0%" [ref=e979]:
+                    - cell "Checkout API checkout | aws" [ref=e980]:
+                      - link "Checkout API" [ref=e981] [cursor=pointer]:
+                        - /url: /app/services/checkout-api
+                      - paragraph [ref=e982]: checkout | aws
+                    - cell "degraded" [ref=e983]:
+                      - generic [ref=e984]: degraded
+                    - cell "742 ms" [ref=e985]
+                    - cell "96 rpm" [ref=e986]
+                    - cell "100.0%" [ref=e987]
+                  - row "Deployment API deployments | aws degraded 388 ms 52 rpm 0.0%" [ref=e988]:
+                    - cell "Deployment API deployments | aws" [ref=e989]:
+                      - link "Deployment API" [ref=e990] [cursor=pointer]:
+                        - /url: /app/services/deployment-api
+                      - paragraph [ref=e991]: deployments | aws
+                    - cell "degraded" [ref=e992]:
+                      - generic [ref=e993]: degraded
+                    - cell "388 ms" [ref=e994]
+                    - cell "52 rpm" [ref=e995]
+                    - cell "0.0%" [ref=e996]
+                  - row "Retail Storefront Web service | aws degraded 219 ms 2K rpm 13.4%" [ref=e997]:
+                    - cell "Retail Storefront Web service | aws" [ref=e998]:
+                      - link "Retail Storefront Web" [ref=e999] [cursor=pointer]:
+                        - /url: /app/services/retail-storefront-web
+                      - paragraph [ref=e1000]: service | aws
+                    - cell "degraded" [ref=e1001]:
+                      - generic [ref=e1002]: degraded
+                    - cell "219 ms" [ref=e1003]
+                    - cell "2K rpm" [ref=e1004]
+                    - cell "13.4%" [ref=e1005]
+                  - row "Careflow Clinics Web service | aws healthy 174 ms 695 rpm 0.0%" [ref=e1006]:
+                    - cell "Careflow Clinics Web service | aws" [ref=e1007]:
+                      - link "Careflow Clinics Web" [ref=e1008] [cursor=pointer]:
+                        - /url: /app/services/careflow-clinics-web
+                      - paragraph [ref=e1009]: service | aws
+                    - cell "healthy" [ref=e1010]:
+                      - generic [ref=e1011]: healthy
+                    - cell "174 ms" [ref=e1012]
+                    - cell "695 rpm" [ref=e1013]
+                    - cell "0.0%" [ref=e1014]
+                  - row "Colorsense Recommender Api test-website | aws healthy 178 ms 18K rpm 0.0%" [ref=e1015]:
+                    - cell "Colorsense Recommender Api test-website | aws" [ref=e1016]:
+                      - link "Colorsense Recommender Api" [ref=e1017] [cursor=pointer]:
+                        - /url: /app/services/colorsense-recommender-api
+                      - paragraph [ref=e1018]: test-website | aws
+                    - cell "healthy" [ref=e1019]:
+                      - generic [ref=e1020]: healthy
+                    - cell "178 ms" [ref=e1021]
+                    - cell "18K rpm" [ref=e1022]
+                    - cell "0.0%" [ref=e1023]
+            - generic [ref=e1024]:
+              - generic [ref=e1027]:
+                - img [ref=e1029]
+                - generic [ref=e1032]:
+                  - generic [ref=e1033]: Investigation timeline
+                  - generic [ref=e1034]: Linked actions, changes, and investigation flow.
+              - generic [ref=e1036]:
+                - generic [ref=e1037]:
+                  - generic [ref=e1038]:
+                    - paragraph [ref=e1040]: portal.login
+                    - generic [ref=e1041]: info
+                  - paragraph [ref=e1042]: Portal login session issued.
+                  - link "Open related view" [ref=e1043] [cursor=pointer]:
+                    - /url: /app/tools/audit
+                    - text: Open related view
+                    - img [ref=e1044]
+                - generic [ref=e1046]:
+                  - generic [ref=e1047]:
+                    - paragraph [ref=e1049]: portal.login
+                    - generic [ref=e1050]: info
+                  - paragraph [ref=e1051]: Portal login session issued.
+                  - link "Open related view" [ref=e1052] [cursor=pointer]:
+                    - /url: /app/tools/audit
+                    - text: Open related view
+                    - img [ref=e1053]
+                - generic [ref=e1055]:
+                  - generic [ref=e1056]:
+                    - paragraph [ref=e1058]: portal.login
+                    - generic [ref=e1059]: info
+                  - paragraph [ref=e1060]: Portal login session issued.
+                  - link "Open related view" [ref=e1061] [cursor=pointer]:
+                    - /url: /app/tools/audit
+                    - text: Open related view
+                    - img [ref=e1062]
+                - generic [ref=e1064]:
+                  - generic [ref=e1065]:
+                    - paragraph [ref=e1067]: portal.login
+                    - generic [ref=e1068]: info
+                  - paragraph [ref=e1069]: Portal login session issued.
+                  - link "Open related view" [ref=e1070] [cursor=pointer]:
+                    - /url: /app/tools/audit
+                    - text: Open related view
+                    - img [ref=e1071]
+                - generic [ref=e1073]:
+                  - generic [ref=e1074]:
+                    - paragraph [ref=e1076]: billing.finance_ml.trained
+                    - generic [ref=e1077]: info
+                  - paragraph [ref=e1078]: Trained finance ML pipeline.
+                  - link "Open related view" [ref=e1079] [cursor=pointer]:
+                    - /url: /app/tools/audit
+                    - text: Open related view
+                    - img [ref=e1080]
+                - generic [ref=e1082]:
+                  - generic [ref=e1083]:
+                    - paragraph [ref=e1085]: portal.login
+                    - generic [ref=e1086]: info
+                  - paragraph [ref=e1087]: Portal login session issued.
+                  - link "Open related view" [ref=e1088] [cursor=pointer]:
+                    - /url: /app/tools/audit
+                    - text: Open related view
+                    - img [ref=e1089]
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=e1096] [cursor=pointer]:
+    - img [ref=e1097]

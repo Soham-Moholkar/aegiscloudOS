@@ -117,6 +117,23 @@ def test_billing_foundation_endpoints_work(
     )
     assert savings.status_code == 201
 
+    ml_pipeline = client.post(
+        "/api/v1/billing/ml-pipeline/train",
+        headers={"X-Session-Token": session_token, "X-Correlation-ID": "corr_finance_ml"},
+        json={
+            "tenant_id": bootstrap["tenant_id"],
+            "workspace_id": bootstrap["workspace_id"],
+            "project_id": bootstrap["project_id"],
+            "environment_id": bootstrap["environment_id"],
+            "persist_artifact": False,
+        },
+    )
+    assert ml_pipeline.status_code == 200
+    ml_payload = ml_pipeline.json()
+    assert ml_payload["status"] == "trained"
+    assert ml_payload["sample_count"] >= 1
+    assert len(ml_payload["model_cards"]) == 3
+
     invoice = client.post(
         "/api/v1/billing/invoices",
         headers={"X-Session-Token": session_token, "X-Correlation-ID": "corr_invoice"},
@@ -217,9 +234,10 @@ def test_billing_foundation_endpoints_work(
     audit_actions = db_session.scalars(
         select(AuditEvent.action).order_by(AuditEvent.created_at.asc())
     ).all()
-    assert audit_actions[-4:] == [
+    assert audit_actions[-5:] == [
         "billing.cost_record.created",
         "billing.savings_baseline.created",
         "billing.savings_record.created",
+        "billing.finance_ml.trained",
         "billing.invoice.created",
     ]

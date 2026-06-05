@@ -24,7 +24,12 @@ def test_observe_routes_and_dashboard_builder_work(client: TestClient) -> None:
 
     problems = client.get("/api/v1/observe/problems", headers=headers)
     assert problems.status_code == 200
-    problem_id = problems.json()["problems"][0]["id"]
+    problems_payload = problems.json()
+    assert problems_payload["triage_lanes"]
+    assert problems_payload["impacted_services"]
+    assert problems_payload["runbooks"]
+    assert problems_payload["automation_queue"]
+    problem_id = problems_payload["problems"][0]["id"]
 
     problem_detail = client.get(f"/api/v1/observe/problems/{problem_id}", headers=headers)
     assert problem_detail.status_code == 200
@@ -66,14 +71,20 @@ def test_observe_routes_and_dashboard_builder_work(client: TestClient) -> None:
     infra_kubernetes = client.get("/api/v1/observe/infra/kubernetes", headers=headers)
     assert infra_kubernetes.status_code == 200
     assert infra_kubernetes.json()["quotas"]
+    assert len(infra_kubernetes.json()["charts"][0]["points"]) >= 3
 
     infra_cloud = client.get("/api/v1/observe/infra/cloud", headers=headers)
     assert infra_cloud.status_code == 200
-    assert infra_cloud.json()["accounts"]
+    cloud_payload = infra_cloud.json()
+    assert cloud_payload["accounts"]
+    assert {"aws", "azure", "gcp", "cloudflare"}.issubset(
+        {account["provider"] for account in cloud_payload["accounts"]}
+    )
 
     world_map = client.get("/api/v1/observe/map", headers=headers)
     assert world_map.status_code == 200
     world_map_payload = world_map.json()
+    assert len(world_map_payload["summary"]) >= 4
     assert len(world_map_payload["modes"]) == 2
     user_mode = next(mode for mode in world_map_payload["modes"] if mode["key"] == "user")
     assert user_mode["regions"]
@@ -92,7 +103,27 @@ def test_observe_routes_and_dashboard_builder_work(client: TestClient) -> None:
 
     dashboards = client.get("/api/v1/observe/dashboards", headers=headers)
     assert dashboards.status_code == 200
-    assert dashboards.json()["dashboards"]
+    dashboards_payload = dashboards.json()
+    assert dashboards_payload["dashboards"]
+    seeded_dashboard_id = dashboards_payload["dashboards"][0]["id"]
+
+    seeded_dashboard_detail = client.get(
+        f"/api/v1/observe/dashboards/{seeded_dashboard_id}",
+        headers=headers,
+    )
+    assert seeded_dashboard_detail.status_code == 200
+    assert seeded_dashboard_detail.json()["dashboard"]["id"] == seeded_dashboard_id
+
+    seeded_notebooks = client.get("/api/v1/observe/notebooks", headers=headers)
+    assert seeded_notebooks.status_code == 200
+    seeded_notebook_id = seeded_notebooks.json()["notebooks"][0]["id"]
+
+    seeded_notebook_detail = client.get(
+        f"/api/v1/observe/notebooks/{seeded_notebook_id}",
+        headers=headers,
+    )
+    assert seeded_notebook_detail.status_code == 200
+    assert seeded_notebook_detail.json()["notebook"]["id"] == seeded_notebook_id
 
     create_dashboard = client.post(
         "/api/v1/observe/dashboards",

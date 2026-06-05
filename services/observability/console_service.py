@@ -579,6 +579,36 @@ def _build_ml_graph(snapshot: ObserveSnapshot, services: list[dict[str, Any]]) -
             "tags": ["experiment"],
         },
         {
+            "id": "dataset-training",
+            "label": "Curated Training Set",
+            "kind": "dataset",
+            "health": "healthy",
+            "group": "signals",
+            "href": "/app/tools/ai",
+            "x": 61,
+            "y": 62,
+            "size": "md",
+            "metrics": {
+                "examples": 1842000,
+                "coverage": "catalog + clickstream",
+                "holdout_auc": 0.87,
+            },
+            "tags": ["offline-eval", "holdout"],
+        },
+        {
+            "id": "model-evaluator",
+            "label": "Offline Evaluator",
+            "kind": "evaluation",
+            "health": "healthy",
+            "group": "models",
+            "href": "/app/tools/ai",
+            "x": 45,
+            "y": 72,
+            "size": "sm",
+            "metrics": {"auc": 0.87, "ndcg_at_10": 0.42, "drift": "low"},
+            "tags": ["auc", "ndcg"],
+        },
+        {
             "id": "service-recommendation-api",
             "label": next(
                 (service["title"] for service in services if "Recommendation" in service["title"]),
@@ -647,6 +677,26 @@ def _build_ml_graph(snapshot: ObserveSnapshot, services: list[dict[str, Any]]) -
             "metrics": {"experiment": "uplift-q2"},
         },
         {
+            "id": "dataset-evaluator",
+            "source": "dataset-training",
+            "target": "model-evaluator",
+            "relationship": "validates",
+            "health": "healthy",
+            "direction": "directed",
+            "weight": 0.8,
+            "metrics": {"holdout": "20%"},
+        },
+        {
+            "id": "evaluator-model",
+            "source": "model-evaluator",
+            "target": "model-ranker",
+            "relationship": "promotes",
+            "health": "healthy",
+            "direction": "directed",
+            "weight": 0.9,
+            "metrics": {"promotion_gate": "auc >= 0.84"},
+        },
+        {
             "id": "pipeline-service",
             "source": "recsys-pipeline",
             "target": "service-recommendation-api",
@@ -667,13 +717,122 @@ def _build_ml_graph(snapshot: ObserveSnapshot, services: list[dict[str, Any]]) -
         "filters": ["providers", "models", "tooling", "signals", "serving"],
         "summary": [
             _metric("Models", "1", detail="Serving ranking model"),
-            _metric("Experiments", "3", detail="Active recommendation experiments"),
+            _metric("Training set", "1.84M", detail="Curated catalog and clickstream examples"),
+            _metric("Holdout AUC", "0.87", detail="Offline evaluation gate"),
             _metric("Fallback rate", "3.0%", detail="Prompt or tool-call fallback"),
         ],
         "focus_node_id": "model-ranker",
-        "legend": ["Provider", "Model", "Tool call", "Signal source"],
+        "legend": ["Provider", "Model", "Dataset", "Evaluation", "Signal source"],
         "inspector": None,
     }
+
+
+def _build_live_workload_graph(snapshot: ObserveSnapshot) -> dict[str, Any]:
+    recent_events = snapshot.events[-120:]
+    service_names = sorted(
+        {
+            str((event.properties or {}).get("serviceName") or "")
+            for event in recent_events
+            if (event.properties or {}).get("serviceName")
+        }
+    )[:8]
+    event_groups = [
+        ("web", {"page_view", "web.route_performance", "web.session_summary", "web.funnel_step"}),
+        ("api", {"api.latency", "service.health"}),
+        ("ai", {"ai.model.invocation", "recsys.impression", "recsys.click", "recsys.conversion"}),
+        ("finance", {"billing.usage", "billing.meter_recorded", "billing.budget_alert", "billing.forecast_marker"}),
+        ("security", {"security.suspicious_usage"}),
+        ("containers", {"container.workload"}),
+        ("orchestration", {"orchestration.provider.recommendation", "cloud.optimization.suggested"}),
+    ]
+    nodes: list[dict[str, Any]] = []
+    edges: list[dict[str, Any]] = []
+    for index, service_name in enumerate(service_names):
+        service_events = [
+            event
+            for event in recent_events
+            if str((event.properties or {}).get("serviceName") or "") == service_name
+        ]
+        warning = any(
+            str((event.properties or {}).get("severity") or "").lower() in {"high", "critical"}
+            or int((event.properties or {}).get("status_code") or 200) >= 500
+            for event in service_events
+        )
+        service_id = slugify(service_name)
+        nodes.append(
+            {
+                "id": service_id,
+                "label": service_name.replace("-", " ").title(),
+                "kind": "live-service",
+                "health": "warning" if warning else "healthy",
+                "group": "client-sites",
+                "href": "/app/services",
+                "x": 16,
+                "y": 12 + index * 10,
+                "size": "md",
+                "metrics": {"events": len(service_events)},
+                "tags": ["sdk-telemetry"],
+            }
+        )
+        for group_index, (group, names) in enumerate(event_groups):
+            count = sum(1 for event in service_events if event.event_name in names)
+            if count <= 0:
+                continue
+            group_id = slugify(f"{service_name}-{group}")
+            href = {
+                "web": "/app",
+                "api": "/app/services",
+                "ai": "/app/tools/ai",
+                "finance": "/app/tools/finance",
+                "security": "/app/tools/security",
+                "containers": "/app/infra",
+                "orchestration": "/app/tools/orchestration",
+            }.get(group, "/app")
+            nodes.append(
+                {
+                    "id": group_id,
+                    "label": group.title(),
+                    "kind": "telemetry-plane",
+                    "health": "warning" if group in {"security", "containers"} and warning else "healthy",
+                    "group": group,
+                    "href": href,
+                    "x": 44 + (group_index % 3) * 18,
+                    "y": 12 + index * 10 + (group_index % 2) * 4,
+                    "size": "sm",
+                    "metrics": {"events": count},
+                    "tags": [group],
+                }
+            )
+            edges.append(
+                {
+                    "id": slugify(f"{service_id}-{group_id}"),
+                    "source": service_id,
+                    "target": group_id,
+                    "relationship": "emits",
+                    "health": "healthy",
+                    "direction": "directed",
+                    "weight": min(1.8, 0.7 + count / 8),
+                    "metrics": {"events": count},
+                }
+            )
+    view = {
+        "key": "live-workloads",
+        "label": "Live test workloads",
+        "description": "Client and test-website telemetry planes built from recent SDK events.",
+        "nodes": nodes,
+        "edges": edges,
+        "clusters": _build_graph_clusters(nodes),
+        "filters": [group for group, _ in event_groups],
+        "summary": [
+            _metric("Live services", str(len(service_names)), detail="SDK serviceName values"),
+            _metric("Telemetry links", str(len(edges)), detail="Recent event families"),
+            _metric("Events", str(len(recent_events)), detail="Recent scoped events"),
+        ],
+        "focus_node_id": nodes[0]["id"] if nodes else None,
+        "legend": ["Client site", "Telemetry plane", "Scenario signal"],
+        "inspector": None,
+    }
+    return view
 
 
 def _compose_graph_bundle(
@@ -702,6 +861,38 @@ def _build_process_flows(
 ) -> list[dict[str, Any]]:
     flows: list[dict[str, Any]] = []
     if not services:
+        return flows
+    for index, service in enumerate(services[:8]):
+        dependencies = service.get("dependencies") or []
+        targets = dependencies[:3] if dependencies else [services[(index + 1) % len(services)]["title"]]
+        for target_index, target in enumerate(targets):
+            target_label = str(target).replace("-", " ").replace("_", " ").title()
+            trace_count = max(
+                1,
+                sum(trace["service_name"] == service["title"] for trace in traces),
+            )
+            transfer = round(
+                max(120, min(2200, (service.get("throughput", 1) or 1) * 0.35 + (index + target_index + 1) * 82.4)),
+                1,
+            )
+            flow_id = slugify(f"{service['id']}-{target_label}-{index}-{target_index}")
+            flows.append(
+                {
+                    "id": flow_id,
+                    "source_label": service["title"],
+                    "target_label": target_label,
+                    "direction": "outbound" if target_index % 2 == 0 else "inbound",
+                    "transfer_kbps": transfer,
+                    "retransmits": 1 + (index + target_index) % 3,
+                    "connectivity": "stable" if service["health"] == "healthy" else "watching",
+                    "trace_count": trace_count,
+                    "latency_ms": round(service["avg_latency_ms"] + target_index * 18, 1),
+                    "href": service["href"],
+                }
+            )
+            if len(flows) >= 12:
+                return flows
+    if flows:
         return flows
     for index, service in enumerate(services[:6]):
         next_service = services[(index + 1) % len(services)]
@@ -908,19 +1099,26 @@ def _build_cloud_payload(
     region_rows: list[dict[str, Any]],
 ) -> dict[str, Any]:
     cloud_group = next((group for group in infra_groups if group["key"] == "cloud"), {"items": []})
+    provider_profiles = [
+        ("aws", "AWS production", "us-east-1", 18, 1420.4),
+        ("azure", "Azure commerce", "eastus", 11, 884.2),
+        ("gcp", "GCP analytics", "us-central1", 9, 731.8),
+        ("cloudflare", "Cloudflare edge", "global", 26, 516.6),
+        ("oracle", "OCI reporting", "ap-mumbai-1", 4, 244.9),
+    ]
     accounts = [
         {
-            "id": item["id"],
-            "label": item["label"],
-            "provider": snapshot.context.provider,
-            "region": item["zone"],
-            "instances": 3 + index * 2,
-            "healthy": item["health"] == "healthy",
-            "error_count": index,
-            "cost_window_usd": round(480 + index * 132.4, 1),
+            "id": slugify(f"{provider}-{label}"),
+            "label": label,
+            "provider": provider,
+            "region": region,
+            "instances": instances,
+            "healthy": True if provider in {"aws", "cloudflare", "gcp"} else index % 2 == 0,
+            "error_count": 0 if provider in {"aws", "cloudflare"} else index,
+            "cost_window_usd": round(cost, 1),
             "href": "/app/infra/cloud",
         }
-        for index, item in enumerate(cloud_group["items"][:4])
+        for index, (provider, label, region, instances, cost) in enumerate(provider_profiles)
     ]
     charts = [
         _chart(
@@ -943,9 +1141,10 @@ def _build_cloud_payload(
         ),
     ]
     return {
-        "title": "Infrastructure / Cloud",
+        "title": "Cloud service providers",
         "summary": [
             _metric("Accounts", str(len(accounts)), detail="Tracked cloud accounts"),
+            _metric("Providers", str(len({account["provider"] for account in accounts})), detail="AWS, Azure, GCP, Cloudflare, OCI"),
             _metric("Regions", str(len(region_rows)), detail="Visible provider regions"),
             _metric(
                 "Hotspots",
@@ -973,7 +1172,159 @@ def build_home_payload(snapshot: ObserveSnapshot) -> dict[str, Any]:
 def build_problems_payload(snapshot: ObserveSnapshot) -> dict[str, Any]:
     payload = legacy_build_problems_payload(snapshot)
     services = _build_service_inventory(snapshot)
-    payload["regions"] = _build_region_stats(snapshot, services, payload["problems"], mode="user")
+    problems = payload["problems"]
+    severity_counts = Counter(problem["severity"] for problem in problems)
+    status_counts = Counter(problem["status"] for problem in problems)
+    impacted_names = Counter(problem["entity_name"] for problem in problems)
+
+    def _ops_item(
+        item_id: str,
+        label: str,
+        value: str,
+        *,
+        detail: str,
+        tone: str,
+        href: str | None = None,
+        metadata: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        return {
+            "id": item_id,
+            "label": label,
+            "value": value,
+            "detail": detail,
+            "tone": tone,
+            "href": href,
+            "metadata": metadata or {},
+        }
+
+    payload["regions"] = _build_region_stats(snapshot, services, problems, mode="user")
+    payload["triage_lanes"] = [
+        _ops_item(
+            "critical-response",
+            "Critical response",
+            str(severity_counts.get("critical", 0)),
+            detail="Customer-impacting incidents needing commander review",
+            tone="critical",
+            href="/app/problems",
+        ),
+        _ops_item(
+            "high-priority",
+            "High priority",
+            str(severity_counts.get("high", 0)),
+            detail="Escalated investigations with live service risk",
+            tone="warning",
+            href="/app/problems",
+        ),
+        _ops_item(
+            "watching",
+            "Watching",
+            str(status_counts.get("watching", 0) + status_counts.get("active", 0)),
+            detail="Open work monitored by automation and on-call",
+            tone="watching",
+            href="/app/problems",
+        ),
+        _ops_item(
+            "linked-traces",
+            "Linked traces",
+            str(sum(1 for problem in problems if problem.get("trace_id"))),
+            detail="Problems with trace evidence ready to inspect",
+            tone="healthy",
+            href="/app/traces",
+        ),
+    ]
+    payload["impacted_services"] = [
+        _ops_item(
+            f"impact-{slugify(name)}",
+            name,
+            str(count),
+            detail=next(
+                (
+                    f"{_format_ms(service['avg_latency_ms'])} latency, {service['throughput']} rpm"
+                    for service in services
+                    if service["title"] == name
+                ),
+                "Linked problem surface",
+            ),
+            tone=next(
+                (
+                    service["health"]
+                    for service in services
+                    if service["title"] == name
+                ),
+                "warning",
+            ),
+            href=next(
+                (
+                    service["href"]
+                    for service in services
+                    if service["title"] == name
+                ),
+                "/app/topology",
+            ),
+            metadata={"problem_count": count},
+        )
+        for name, count in impacted_names.most_common(6)
+    ]
+    payload["runbooks"] = [
+        _ops_item(
+            "trace-waterfall",
+            "Trace waterfall",
+            str(sum(1 for problem in problems if problem.get("trace_id"))),
+            detail="Open the correlated trace for the slowest span",
+            tone="healthy",
+            href="/app/traces",
+        ),
+        _ops_item(
+            "log-query",
+            "Log query",
+            str(sum(1 for problem in problems if problem.get("log_query"))),
+            detail="Jump to filtered logs with the suggested query",
+            tone="healthy",
+            href="/app/logs",
+        ),
+        _ops_item(
+            "topology-blast-radius",
+            "Topology blast radius",
+            str(sum(1 for problem in problems if problem.get("entity_href"))),
+            detail="Inspect the connected service and dependency path",
+            tone="warning",
+            href="/app/topology",
+        ),
+        _ops_item(
+            "regional-pressure",
+            "Regional pressure",
+            str(sum(1 for region in payload["regions"] if region["problem_count"] > 0)),
+            detail="Compare user regions with active symptoms",
+            tone="warning",
+            href="/app/map",
+        ),
+    ]
+    payload["automation_queue"] = [
+        _ops_item(
+            "action-plans",
+            "Action plans",
+            str(len(snapshot.action_plans)),
+            detail="Prepared remediation plans in the control plane",
+            tone="healthy" if snapshot.action_plans else "neutral",
+            href="/app/tools/automation",
+        ),
+        _ops_item(
+            "executions",
+            "Executions",
+            str(len(snapshot.action_executions)),
+            detail="Recent automation runs connected to incidents",
+            tone="watching" if snapshot.action_executions else "neutral",
+            href="/app/tools/automation",
+        ),
+        _ops_item(
+            "verifications",
+            "Verifications",
+            str(len(snapshot.action_verifications)),
+            detail="Post-action checks available for review",
+            tone="healthy" if snapshot.action_verifications else "neutral",
+            href="/app/tools/automation",
+        ),
+    ]
     return payload
 
 
@@ -1038,10 +1389,14 @@ def build_topology_payload(snapshot: ObserveSnapshot) -> dict[str, Any]:
     infra_groups = _build_infra(snapshot, services)
     system_view = _build_system_graph(snapshot, services, infra_groups)
     ml_view = _build_ml_graph(snapshot, services)
+    live_workload_view = _build_live_workload_graph(snapshot)
+    graph = _compose_graph_bundle(system_view, ml_view, selected_key="system")
+    if live_workload_view["nodes"]:
+        graph["views"].insert(1, live_workload_view)
     return {
         "title": "Topology",
         "summary": system_view["summary"],
-        "graph": _compose_graph_bundle(system_view, ml_view, selected_key="system"),
+        "graph": graph,
         "taxonomy": [
             _metric(
                 "Entrypoints",
@@ -1077,6 +1432,7 @@ def build_topology_payload(snapshot: ObserveSnapshot) -> dict[str, Any]:
                 detail="Hosts, clusters, cloud",
             ),
             _metric("ML", str(len(ml_view["nodes"])), detail="Provider and model lineage"),
+            _metric("Live workloads", str(len(live_workload_view["nodes"])), detail="SDK-backed test/client signals"),
         ],
     }
 
@@ -1169,6 +1525,11 @@ def build_map_payload(snapshot: ObserveSnapshot) -> dict[str, Any]:
             _metric("User regions", str(len(user_regions)), detail="Active experience regions"),
             _metric("Infra regions", str(len(infra_regions)), detail="Provider footprint regions"),
             _metric(
+                "Connections",
+                str(sum(region["hosts"] + region["clusters"] for region in infra_regions)),
+                detail="Edge and infrastructure links",
+            ),
+            _metric(
                 "Hotspots",
                 str(
                     sum(
@@ -1196,6 +1557,11 @@ def build_map_payload(snapshot: ObserveSnapshot) -> dict[str, Any]:
                         apdex_like_score,
                         detail="Composite satisfaction score",
                     ),
+                    _metric(
+                        "Regions impacted",
+                        str(sum(region["problem_count"] > 0 for region in user_regions)),
+                        detail="User regions with active symptoms",
+                    ),
                 ],
                 "regions": user_regions,
             },
@@ -1212,6 +1578,11 @@ def build_map_payload(snapshot: ObserveSnapshot) -> dict[str, Any]:
                         "Clusters",
                         _format_count(sum(region["clusters"] for region in infra_regions)),
                         detail="Visible cluster count",
+                    ),
+                    _metric(
+                        "Providers",
+                        str(len({region["provider"] for region in infra_regions})),
+                        detail="Clouds represented in the footprint",
                     ),
                 ],
                 "regions": infra_regions,

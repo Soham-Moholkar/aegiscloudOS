@@ -1,0 +1,77 @@
+{
+  "project_id": "ed075b03-60ca-4156-b8fd-c1a1fe55e235",
+  "trained_at": "2026-05-21T08:04:10.050425+00:00",
+  "status": "trained",
+  "sample_count": 39,
+  "feature_count": 7,
+  "forecast_next_cycle_usd": 473628.42,
+  "anomaly_count": 1,
+  "optimization_potential_usd": 7508.046,
+  "confidence": 0.6876,
+  "model_cards": [
+    {
+      "key": "finance-forecast-ensemble-v1",
+      "algorithm": "weighted moving average + category seasonality features",
+      "trained_on_records": 39,
+      "quality_score": 0.7276,
+      "drift_score": 0.7783,
+      "status": "trained",
+      "summary": "Predicts next-cycle spend from scoped cost records and billing telemetry."
+    },
+    {
+      "key": "finance-anomaly-detector-v1",
+      "algorithm": "robust median absolute deviation detector",
+      "trained_on_records": 39,
+      "quality_score": 0.7276,
+      "drift_score": 0.0256,
+      "status": "trained",
+      "summary": "Flags unusual spend by category without requiring external services."
+    },
+    {
+      "key": "finance-optimization-ranker-v1",
+      "algorithm": "cost-concentration ranking with savings guardrails",
+      "trained_on_records": 39,
+      "quality_score": 0.7276,
+      "drift_score": 0.3892,
+      "status": "trained",
+      "summary": "Ranks finance optimization opportunities for approval-gated orchestration."
+    }
+  ],
+  "forecast_points": [
+    {
+      "label": "2026-03-12",
+      "value": 115206.14
+    },
+    {
+      "label": "2026-05-18",
+      "value": 12480.0
+    },
+    {
+      "label": "2026-05-20",
+      "value": 1610.0
+    },
+    {
+      "label": "2026-05-21",
+      "value": 3220.0
+    },
+    {
+      "label": "next-cycle",
+      "value": 473628.42
+    }
+  ],
+  "anomalies": [
+    {
+      "timestamp": "2026-05-18T04:34:23.860273+00:00",
+      "category": "compute",
+      "amount_usd": 12480.0,
+      "score": 3.814
+    }
+  ],
+  "recommendations": [
+    "Prioritize compute optimization first; it represents 62567.05 USD in scoped spend.",
+    "Cost concentration is high; require human review before automated savings actions.",
+    "Use anomaly findings as approval gates before invoice issuance.",
+    "Retrain after cost intake, savings records, or billing usage events change materially."
+  ],
+  "artifact_path": ".runtime/finance-ml/ed075b03-60ca-4156-b8fd-c1a1fe55e235.json"
+}

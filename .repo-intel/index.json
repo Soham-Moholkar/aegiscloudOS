@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-05-16T07:25:33+00:00",
-  "head_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac",
-  "entry_count": 336,
+  "generated_at": "2026-05-21T08:22:00+00:00",
+  "head_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8",
+  "entry_count": 351,
   "entries": {
     ".agents/skills/repo-intel/SKILL.md": {
       "path": ".agents/skills/repo-intel/SKILL.md",
@@ -15,7 +15,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     ".agents/skills/repo-intel/scripts/bootstrap_repo_intel.py": {
       "path": ".agents/skills/repo-intel/scripts/bootstrap_repo_intel.py",
@@ -28,7 +28,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     ".agents/skills/repo-intel/scripts/refresh_repo_intel.py": {
       "path": ".agents/skills/repo-intel/scripts/refresh_repo_intel.py",
@@ -41,7 +41,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     ".gitignore": {
       "path": ".gitignore",
@@ -67,7 +67,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "README.md": {
       "path": "README.md",
@@ -80,7 +80,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "Run-AegisCloud.cmd": {
       "path": "Run-AegisCloud.cmd",
@@ -93,7 +93,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/agent-runtime/README.md": {
       "path": "apps/agent-runtime/README.md",
@@ -106,7 +106,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/agent-runtime/package.json": {
       "path": "apps/agent-runtime/package.json",
@@ -139,7 +139,7 @@
         "tests/worker-runtime.test.ts"
       ],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/agent-runtime/tsconfig.json": {
       "path": "apps/agent-runtime/tsconfig.json",
@@ -165,7 +165,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/alembic/env.py": {
       "path": "apps/api/alembic/env.py",
@@ -184,7 +184,7 @@
         "apps/api/app/db/base.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/alembic/versions/20260311_01_foundation.py": {
       "path": "apps/api/alembic/versions/20260311_01_foundation.py",
@@ -197,7 +197,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/alembic/versions/20260311_02_telemetry_foundation.py": {
       "path": "apps/api/alembic/versions/20260311_02_telemetry_foundation.py",
@@ -210,7 +210,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/alembic/versions/20260311_03_billing_foundation.py": {
       "path": "apps/api/alembic/versions/20260311_03_billing_foundation.py",
@@ -223,7 +223,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/alembic/versions/20260311_04_orchestration_foundation.py": {
       "path": "apps/api/alembic/versions/20260311_04_orchestration_foundation.py",
@@ -235,8 +235,8 @@
       "calls_apis": [],
       "db_access": [],
       "related_files": [],
-      "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "confidence": "observed",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/alembic/versions/20260312_05_portal_communication.py": {
       "path": "apps/api/alembic/versions/20260312_05_portal_communication.py",
@@ -371,7 +371,7 @@
         "services/telemetry/rate_limit.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/api/observe_schemas.py": {
       "path": "apps/api/app/api/observe_schemas.py",
@@ -388,7 +388,7 @@
         "apps/api/app/api/routers/observe.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/api/routers/__init__.py": {
       "path": "apps/api/app/api/routers/__init__.py",
@@ -405,7 +405,7 @@
         "apps/api/app/main.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/api/routers/auth.py": {
       "path": "apps/api/app/api/routers/auth.py",
@@ -450,17 +450,18 @@
         "src/lib/backend-api.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/api/routers/billing.py": {
       "path": "apps/api/app/api/routers/billing.py",
       "kind": "controller",
-      "summary": "FastAPI router with 7 endpoint(s); first route: GET /api/v1/billing/internal-report.",
+      "summary": "FastAPI router with 9 endpoint(s); first route: GET /api/v1/billing/internal-report.",
       "imports": [
         "apps/api/app/api/dependencies.py",
         "apps/api/app/api/schemas.py",
         "services/audit/service.py",
         "services/auth/models.py",
+        "services/billing/ml_pipeline.py",
         "services/billing/service.py",
         "services/savings/service.py"
       ],
@@ -473,6 +474,8 @@
         "GET /api/v1/billing/overview",
         "POST /api/v1/billing/cost-records",
         "POST /api/v1/billing/invoices",
+        "POST /api/v1/billing/ml-pipeline/predict",
+        "POST /api/v1/billing/ml-pipeline/train",
         "POST /api/v1/billing/savings-baselines",
         "POST /api/v1/billing/savings-records"
       ],
@@ -485,11 +488,12 @@
         "apps/api/tests/test_billing_api.py",
         "services/audit/service.py",
         "services/auth/models.py",
+        "services/billing/ml_pipeline.py",
         "services/billing/service.py",
         "services/savings/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/api/routers/dashboard.py": {
       "path": "apps/api/app/api/routers/dashboard.py",
@@ -520,7 +524,7 @@
         "services/telemetry/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/api/routers/foundation.py": {
       "path": "apps/api/app/api/routers/foundation.py",
@@ -549,7 +553,7 @@
         "services/projects/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/api/routers/health.py": {
       "path": "apps/api/app/api/routers/health.py",
@@ -574,7 +578,7 @@
         "apps/api/tests/test_health.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/api/routers/mcp.py": {
       "path": "apps/api/app/api/routers/mcp.py",
@@ -605,7 +609,7 @@
         "services/mcp/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/api/routers/observe.py": {
       "path": "apps/api/app/api/routers/observe.py",
@@ -662,19 +666,21 @@
         "src/lib/backend-api.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/api/routers/orchestration.py": {
       "path": "apps/api/app/api/routers/orchestration.py",
       "kind": "controller",
-      "summary": "FastAPI router with 5 endpoint(s); first route: GET /api/v1/orchestration/action-plans.",
+      "summary": "FastAPI router with 6 endpoint(s); first route: GET /api/v1/orchestration/action-plans.",
       "imports": [
         "apps/api/app/api/dependencies.py",
         "apps/api/app/api/schemas.py",
         "services/audit/service.py",
         "services/auth/models.py",
+        "services/billing/ml_pipeline.py",
         "services/mcp/models.py",
         "services/orchestration/models.py",
+        "services/orchestration/provider_ml.py",
         "services/orchestration/service.py",
         "services/providers/models.py",
         "services/runtime_graph/models.py"
@@ -687,7 +693,8 @@
         "GET /api/v1/orchestration/overview",
         "POST /api/v1/orchestration/action-executions",
         "POST /api/v1/orchestration/action-plans",
-        "POST /api/v1/orchestration/action-verifications"
+        "POST /api/v1/orchestration/action-verifications",
+        "POST /api/v1/orchestration/ai-advisor"
       ],
       "calls_apis": [],
       "db_access": [
@@ -704,14 +711,16 @@
         "apps/api/tests/test_orchestration_api.py",
         "services/audit/service.py",
         "services/auth/models.py",
+        "services/billing/ml_pipeline.py",
         "services/mcp/models.py",
         "services/orchestration/models.py",
+        "services/orchestration/provider_ml.py",
         "services/orchestration/service.py",
         "services/providers/models.py",
         "services/runtime_graph/models.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/api/routers/portal.py": {
       "path": "apps/api/app/api/routers/portal.py",
@@ -766,7 +775,7 @@
         "src/lib/backend-api.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/api/routers/portal_auth.py": {
       "path": "apps/api/app/api/routers/portal_auth.py",
@@ -810,7 +819,7 @@
         "src/lib/backend-api.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/api/routers/portal_data.py": {
       "path": "apps/api/app/api/routers/portal_data.py",
@@ -853,7 +862,7 @@
         "services/portal/surfaces.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/api/routers/providers.py": {
       "path": "apps/api/app/api/routers/providers.py",
@@ -884,7 +893,7 @@
         "services/providers/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/api/routers/runtime_graph.py": {
       "path": "apps/api/app/api/routers/runtime_graph.py",
@@ -920,7 +929,7 @@
         "services/runtime_graph/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/api/routers/telemetry.py": {
       "path": "apps/api/app/api/routers/telemetry.py",
@@ -956,7 +965,7 @@
         "services/telemetry/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/api/schemas.py": {
       "path": "apps/api/app/api/schemas.py",
@@ -1016,7 +1025,7 @@
         "services/telemetry/models.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/core/__init__.py": {
       "path": "apps/api/app/core/__init__.py",
@@ -1068,7 +1077,7 @@
         "services/demo/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/core/correlation.py": {
       "path": "apps/api/app/core/correlation.py",
@@ -1085,7 +1094,7 @@
         "apps/api/app/main.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/core/security.py": {
       "path": "apps/api/app/core/security.py",
@@ -1106,7 +1115,7 @@
         "apps/api/tests/test_security_boundaries.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/db/__init__.py": {
       "path": "apps/api/app/db/__init__.py",
@@ -1145,7 +1154,8 @@
       "imported_by": [
         "apps/api/alembic/env.py",
         "apps/api/app/db/session.py",
-        "apps/api/tests/conftest.py"
+        "apps/api/tests/conftest.py",
+        "scripts/generate_db_mermaid.py"
       ],
       "defines_routes": [],
       "calls_apis": [],
@@ -1154,6 +1164,7 @@
         "apps/api/alembic/env.py",
         "apps/api/app/db/session.py",
         "apps/api/tests/conftest.py",
+        "scripts/generate_db_mermaid.py",
         "services/audit/models.py",
         "services/auth/models.py",
         "services/billing/models.py",
@@ -1171,7 +1182,7 @@
         "services/workspaces/models.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/db/session.py": {
       "path": "apps/api/app/db/session.py",
@@ -1185,6 +1196,7 @@
         "apps/api/app/api/dependencies.py",
         "apps/api/app/api/routers/portal_data.py",
         "apps/api/app/main.py",
+        "apps/api/scripts/initialize_demo_database.py",
         "apps/api/tests/conftest.py",
         "apps/api/tests/test_schema_compatibility.py"
       ],
@@ -1197,11 +1209,12 @@
         "apps/api/app/core/config.py",
         "apps/api/app/db/base.py",
         "apps/api/app/main.py",
+        "apps/api/scripts/initialize_demo_database.py",
         "apps/api/tests/conftest.py",
         "apps/api/tests/test_schema_compatibility.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/app/main.py": {
       "path": "apps/api/app/main.py",
@@ -1257,7 +1270,28 @@
         "apps/api/tests/conftest.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "apps/api/scripts/initialize_demo_database.py": {
+      "path": "apps/api/scripts/initialize_demo_database.py",
+      "kind": "config",
+      "summary": "Initialize the local demo database before starting the API service.",
+      "imports": [
+        "apps/api/app/db/session.py",
+        "services/billing/ml_pipeline.py",
+        "services/demo/service.py"
+      ],
+      "imported_by": [],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [
+        "apps/api/app/db/session.py",
+        "services/billing/ml_pipeline.py",
+        "services/demo/service.py"
+      ],
+      "confidence": "observed",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/scripts/smoke_orchestration_foundation.py": {
       "path": "apps/api/scripts/smoke_orchestration_foundation.py",
@@ -1308,7 +1342,7 @@
         "services/telemetry/rate_limit.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/tests/test_billing_api.py": {
       "path": "apps/api/tests/test_billing_api.py",
@@ -1327,7 +1361,7 @@
         "services/audit/models.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/tests/test_foundation_api.py": {
       "path": "apps/api/tests/test_foundation_api.py",
@@ -1388,14 +1422,15 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/tests/test_orchestration_api.py": {
       "path": "apps/api/tests/test_orchestration_api.py",
       "kind": "test",
       "summary": "Test touching AuditEvent, action.",
       "imports": [
-        "services/audit/models.py"
+        "services/audit/models.py",
+        "services/orchestration/service.py"
       ],
       "imported_by": [],
       "defines_routes": [],
@@ -1405,10 +1440,11 @@
         "action"
       ],
       "related_files": [
-        "services/audit/models.py"
+        "services/audit/models.py",
+        "services/orchestration/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/tests/test_portal_api.py": {
       "path": "apps/api/tests/test_portal_api.py",
@@ -1433,7 +1469,7 @@
         "services/auth/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/tests/test_rate_limit.py": {
       "path": "apps/api/tests/test_rate_limit.py",
@@ -1488,7 +1524,7 @@
         "services/auth/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/api/tests/test_telemetry_api.py": {
       "path": "apps/api/tests/test_telemetry_api.py",
@@ -1501,7 +1537,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/worker/README.md": {
       "path": "apps/worker/README.md",
@@ -1514,7 +1550,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/worker/package.json": {
       "path": "apps/worker/package.json",
@@ -1547,7 +1583,7 @@
         "tests/worker-runtime.test.ts"
       ],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "apps/worker/tsconfig.json": {
       "path": "apps/worker/tsconfig.json",
@@ -1575,6 +1611,32 @@
       "confidence": "inferred",
       "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
     },
+    "demo/local-test-sites/README.md": {
+      "path": "demo/local-test-sites/README.md",
+      "kind": "guide",
+      "summary": "Guidance document: Local Test Sites.",
+      "imports": [],
+      "imported_by": [],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [],
+      "confidence": "inferred",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "demo/local-test-sites/server.mjs": {
+      "path": "demo/local-test-sites/server.mjs",
+      "kind": "config",
+      "summary": "Config for local-test-sites server.",
+      "imports": [],
+      "imported_by": [],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [],
+      "confidence": "inferred",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
     "demo/synthetic-load/README.md": {
       "path": "demo/synthetic-load/README.md",
       "kind": "guide",
@@ -1586,7 +1648,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "demo/synthetic-load/docker-compose.yml": {
       "path": "demo/synthetic-load/docker-compose.yml",
@@ -1653,19 +1715,6 @@
       "confidence": "inferred",
       "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
     },
-    "design/prompts/README.md": {
-      "path": "design/prompts/README.md",
-      "kind": "guide",
-      "summary": "Guidance document: Design Prompts.",
-      "imports": [],
-      "imported_by": [],
-      "defines_routes": [],
-      "calls_apis": [],
-      "db_access": [],
-      "related_files": [],
-      "confidence": "stale",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
-    },
     "docs/README.md": {
       "path": "docs/README.md",
       "kind": "guide",
@@ -1677,46 +1726,20 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
-    "docs/api/README.md": {
-      "path": "docs/api/README.md",
+    "docs/architecture/generated-graphs/database/README.md": {
+      "path": "docs/architecture/generated-graphs/database/README.md",
       "kind": "guide",
-      "summary": "Guidance document: API Docs.",
+      "summary": "Guidance document: Database ER Diagrams.",
       "imports": [],
       "imported_by": [],
       "defines_routes": [],
       "calls_apis": [],
       "db_access": [],
       "related_files": [],
-      "confidence": "stale",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
-    },
-    "docs/backend/README.md": {
-      "path": "docs/backend/README.md",
-      "kind": "guide",
-      "summary": "Guidance document: Backend Architecture.",
-      "imports": [],
-      "imported_by": [],
-      "defines_routes": [],
-      "calls_apis": [],
-      "db_access": [],
-      "related_files": [],
-      "confidence": "stale",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
-    },
-    "docs/billing/README.md": {
-      "path": "docs/billing/README.md",
-      "kind": "guide",
-      "summary": "Guidance document: Billing Docs.",
-      "imports": [],
-      "imported_by": [],
-      "defines_routes": [],
-      "calls_apis": [],
-      "db_access": [],
-      "related_files": [],
-      "confidence": "stale",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "confidence": "inferred",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "docs/design/prompts/README.md": {
       "path": "docs/design/prompts/README.md",
@@ -1729,85 +1752,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
-    },
-    "docs/diagrams/README.md": {
-      "path": "docs/diagrams/README.md",
-      "kind": "guide",
-      "summary": "Guidance document: Diagrams.",
-      "imports": [],
-      "imported_by": [],
-      "defines_routes": [],
-      "calls_apis": [],
-      "db_access": [],
-      "related_files": [],
-      "confidence": "stale",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
-    },
-    "docs/directory-structure/README.md": {
-      "path": "docs/directory-structure/README.md",
-      "kind": "guide",
-      "summary": "Guidance document: Directory Structure.",
-      "imports": [],
-      "imported_by": [],
-      "defines_routes": [],
-      "calls_apis": [],
-      "db_access": [],
-      "related_files": [],
-      "confidence": "stale",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
-    },
-    "docs/frontend/README.md": {
-      "path": "docs/frontend/README.md",
-      "kind": "guide",
-      "summary": "Guidance document: Frontend Architecture.",
-      "imports": [],
-      "imported_by": [],
-      "defines_routes": [],
-      "calls_apis": [],
-      "db_access": [],
-      "related_files": [],
-      "confidence": "stale",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
-    },
-    "docs/operations/README.md": {
-      "path": "docs/operations/README.md",
-      "kind": "guide",
-      "summary": "Guidance document: Operations Docs.",
-      "imports": [],
-      "imported_by": [],
-      "defines_routes": [],
-      "calls_apis": [],
-      "db_access": [],
-      "related_files": [],
-      "confidence": "stale",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
-    },
-    "docs/sdk-modules/README.md": {
-      "path": "docs/sdk-modules/README.md",
-      "kind": "guide",
-      "summary": "Guidance document: SDK Modules.",
-      "imports": [],
-      "imported_by": [],
-      "defines_routes": [],
-      "calls_apis": [],
-      "db_access": [],
-      "related_files": [],
-      "confidence": "stale",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
-    },
-    "docs/security/README.md": {
-      "path": "docs/security/README.md",
-      "kind": "guide",
-      "summary": "Guidance document: Security Notes.",
-      "imports": [],
-      "imported_by": [],
-      "defines_routes": [],
-      "calls_apis": [],
-      "db_access": [],
-      "related_files": [],
-      "confidence": "stale",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "eslint.config.mjs": {
       "path": "eslint.config.mjs",
@@ -1820,7 +1765,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "next.config.ts": {
       "path": "next.config.ts",
@@ -1872,7 +1817,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/contracts/package.json": {
       "path": "packages/contracts/package.json",
@@ -1916,7 +1861,7 @@
         "packages/shared-types/src/index.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/contracts/tsconfig.json": {
       "path": "packages/contracts/tsconfig.json",
@@ -1942,7 +1887,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-ai-core/examples/basic.ts": {
       "path": "packages/sdk-ai-core/examples/basic.ts",
@@ -1961,7 +1906,7 @@
         "packages/sdk-node/src/index.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-ai-core/package.json": {
       "path": "packages/sdk-ai-core/package.json",
@@ -2006,7 +1951,7 @@
         "src/content/sdk.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-ai-core/tests/index.test.ts": {
       "path": "packages/sdk-ai-core/tests/index.test.ts",
@@ -2019,7 +1964,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-ai-core/tsconfig.json": {
       "path": "packages/sdk-ai-core/tsconfig.json",
@@ -2045,7 +1990,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-billing-metering/examples/basic.ts": {
       "path": "packages/sdk-billing-metering/examples/basic.ts",
@@ -2064,7 +2009,7 @@
         "packages/sdk-node/src/index.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-billing-metering/package.json": {
       "path": "packages/sdk-billing-metering/package.json",
@@ -2105,7 +2050,7 @@
         "src/components/app/integrations-panel.tsx"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-billing-metering/tests/index.test.ts": {
       "path": "packages/sdk-billing-metering/tests/index.test.ts",
@@ -2118,7 +2063,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-billing-metering/tsconfig.json": {
       "path": "packages/sdk-billing-metering/tsconfig.json",
@@ -2144,7 +2089,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-node/examples/basic.ts": {
       "path": "packages/sdk-node/examples/basic.ts",
@@ -2163,7 +2108,7 @@
         "packages/sdk-node/src/index.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-node/package.json": {
       "path": "packages/sdk-node/package.json",
@@ -2214,7 +2159,7 @@
         "src/content/sdk.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-node/tests/index.test.ts": {
       "path": "packages/sdk-node/tests/index.test.ts",
@@ -2227,7 +2172,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-node/tsconfig.json": {
       "path": "packages/sdk-node/tsconfig.json",
@@ -2253,7 +2198,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-python/examples/basic.py": {
       "path": "packages/sdk-python/examples/basic.py",
@@ -2367,7 +2312,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-recsys/examples/basic.ts": {
       "path": "packages/sdk-recsys/examples/basic.ts",
@@ -2386,7 +2331,7 @@
         "packages/sdk-recsys/src/index.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-recsys/package.json": {
       "path": "packages/sdk-recsys/package.json",
@@ -2427,7 +2372,7 @@
         "src/components/app/integrations-panel.tsx"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-recsys/tests/index.test.ts": {
       "path": "packages/sdk-recsys/tests/index.test.ts",
@@ -2440,7 +2385,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-recsys/tsconfig.json": {
       "path": "packages/sdk-recsys/tsconfig.json",
@@ -2466,7 +2411,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-web/examples/basic.ts": {
       "path": "packages/sdk-web/examples/basic.ts",
@@ -2483,7 +2428,7 @@
         "packages/sdk-web/src/index.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-web/package.json": {
       "path": "packages/sdk-web/package.json",
@@ -2528,7 +2473,7 @@
         "src/content/sdk.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-web/tests/index.test.ts": {
       "path": "packages/sdk-web/tests/index.test.ts",
@@ -2541,7 +2486,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/sdk-web/tsconfig.json": {
       "path": "packages/sdk-web/tsconfig.json",
@@ -2567,7 +2512,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/shared-types/package.json": {
       "path": "packages/shared-types/package.json",
@@ -2612,7 +2557,7 @@
         "packages/shared-utils/src/index.ts"
       ],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/shared-types/tsconfig.json": {
       "path": "packages/shared-types/tsconfig.json",
@@ -2638,7 +2583,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/shared-utils/package.json": {
       "path": "packages/shared-utils/package.json",
@@ -2676,7 +2621,7 @@
         "packages/shared-types/src/index.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "packages/shared-utils/tsconfig.json": {
       "path": "packages/shared-utils/tsconfig.json",
@@ -2743,6 +2688,36 @@
       "confidence": "inferred",
       "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
     },
+    "scripts/aegisx-schema-monitor.mjs": {
+      "path": "scripts/aegisx-schema-monitor.mjs",
+      "kind": "schema",
+      "summary": "Schema or content module for scripts aegisx schema monitor.",
+      "imports": [],
+      "imported_by": [],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [],
+      "confidence": "inferred",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "scripts/generate_db_mermaid.py": {
+      "path": "scripts/generate_db_mermaid.py",
+      "kind": "script",
+      "summary": "Repository script for scripts generate db mermaid.",
+      "imports": [
+        "apps/api/app/db/base.py"
+      ],
+      "imported_by": [],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [
+        "apps/api/app/db/base.py"
+      ],
+      "confidence": "observed",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
     "scripts/generate_full_codebase_word_report.py": {
       "path": "scripts/generate_full_codebase_word_report.py",
       "kind": "script",
@@ -2754,7 +2729,36 @@
       "db_access": [],
       "related_files": [],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "scripts/mock_fastapi_db.py": {
+      "path": "scripts/mock_fastapi_db.py",
+      "kind": "script",
+      "summary": "Repository script for scripts mock fastapi db.",
+      "imports": [],
+      "imported_by": [],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [
+        "ActionPlan",
+        "action_plans"
+      ],
+      "related_files": [],
+      "confidence": "observed",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "scripts/render_mermaid.ps1": {
+      "path": "scripts/render_mermaid.ps1",
+      "kind": "script",
+      "summary": "Repository script for scripts render mermaid.",
+      "imports": [],
+      "imported_by": [],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [],
+      "confidence": "inferred",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "scripts/run-playwright.mjs": {
       "path": "scripts/run-playwright.mjs",
@@ -2780,7 +2784,33 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "scripts/start-local-test-sites.ps1": {
+      "path": "scripts/start-local-test-sites.ps1",
+      "kind": "script",
+      "summary": "Repository script for scripts start local test sites.",
+      "imports": [],
+      "imported_by": [],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [],
+      "confidence": "inferred",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "scripts/start-schema-ai-monitor.ps1": {
+      "path": "scripts/start-schema-ai-monitor.ps1",
+      "kind": "schema",
+      "summary": "Schema or content module for scripts start schema ai monitor.",
+      "imports": [],
+      "imported_by": [],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [],
+      "confidence": "inferred",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/__init__.py": {
       "path": "services/__init__.py",
@@ -2828,7 +2858,7 @@
         "services/telemetry/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/audit/__init__.py": {
       "path": "services/audit/__init__.py",
@@ -2881,7 +2911,7 @@
         "services/portal/surfaces.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/audit/service.py": {
       "path": "services/audit/service.py",
@@ -2921,7 +2951,7 @@
         "services/demo/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/auth/__init__.py": {
       "path": "services/auth/__init__.py",
@@ -3005,7 +3035,7 @@
         "services/telemetry/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/auth/service.py": {
       "path": "services/auth/service.py",
@@ -3044,7 +3074,7 @@
         "services/utils.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/billing/__init__.py": {
       "path": "services/billing/__init__.py",
@@ -3059,6 +3089,39 @@
       "confidence": "observed",
       "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
     },
+    "services/billing/ml_pipeline.py": {
+      "path": "services/billing/ml_pipeline.py",
+      "kind": "util",
+      "summary": "Finance ML pipeline.",
+      "imports": [
+        "services/billing/models.py",
+        "services/telemetry/models.py",
+        "services/utils.py"
+      ],
+      "imported_by": [
+        "apps/api/app/api/routers/billing.py",
+        "apps/api/app/api/routers/orchestration.py",
+        "apps/api/scripts/initialize_demo_database.py",
+        "services/portal/service.py"
+      ],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [
+        "CostRecord",
+        "TelemetryEvent"
+      ],
+      "related_files": [
+        "apps/api/app/api/routers/billing.py",
+        "apps/api/app/api/routers/orchestration.py",
+        "apps/api/scripts/initialize_demo_database.py",
+        "services/billing/models.py",
+        "services/portal/service.py",
+        "services/telemetry/models.py",
+        "services/utils.py"
+      ],
+      "confidence": "observed",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
     "services/billing/models.py": {
       "path": "services/billing/models.py",
       "kind": "model",
@@ -3071,6 +3134,7 @@
       "imported_by": [
         "apps/api/app/api/schemas.py",
         "apps/api/app/db/base.py",
+        "services/billing/ml_pipeline.py",
         "services/billing/service.py",
         "services/demo/service.py"
       ],
@@ -3084,6 +3148,7 @@
       "related_files": [
         "apps/api/app/api/schemas.py",
         "apps/api/app/db/base.py",
+        "services/billing/ml_pipeline.py",
         "services/billing/service.py",
         "services/database.py",
         "services/demo/service.py",
@@ -3091,7 +3156,7 @@
         "services/utils.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/billing/service.py": {
       "path": "services/billing/service.py",
@@ -3125,7 +3190,7 @@
         "services/utils.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/communication/models.py": {
       "path": "services/communication/models.py",
@@ -3156,7 +3221,7 @@
         "services/observability/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/communication/service.py": {
       "path": "services/communication/service.py",
@@ -3185,7 +3250,7 @@
         "services/portal/surfaces.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/database.py": {
       "path": "services/database.py",
@@ -3232,8 +3297,8 @@
         "services/utils.py",
         "services/workspaces/models.py"
       ],
-      "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "confidence": "stale",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/demo/service.py": {
       "path": "services/demo/service.py",
@@ -3267,6 +3332,7 @@
       ],
       "imported_by": [
         "apps/api/app/api/routers/portal_auth.py",
+        "apps/api/scripts/initialize_demo_database.py",
         "services/portal/service.py"
       ],
       "defines_routes": [],
@@ -3280,6 +3346,7 @@
       "related_files": [
         "apps/api/app/api/routers/portal_auth.py",
         "apps/api/app/core/config.py",
+        "apps/api/scripts/initialize_demo_database.py",
         "services/audit/models.py",
         "services/audit/service.py",
         "services/auth/models.py",
@@ -3300,11 +3367,10 @@
         "services/runtime_graph/service.py",
         "services/savings/models.py",
         "services/savings/service.py",
-        "services/telemetry/models.py",
-        "services/tenants/models.py"
+        "services/telemetry/models.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/deployments/__init__.py": {
       "path": "services/deployments/__init__.py",
@@ -3318,6 +3384,36 @@
       "related_files": [],
       "confidence": "observed",
       "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+    },
+    "services/host_ai/__init__.py": {
+      "path": "services/host_ai/__init__.py",
+      "kind": "util",
+      "summary": "Host-side AI runtime status helpers.",
+      "imports": [],
+      "imported_by": [],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [],
+      "confidence": "observed",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "services/host_ai/service.py": {
+      "path": "services/host_ai/service.py",
+      "kind": "service",
+      "summary": "Backend service logic for the host ai domain.",
+      "imports": [],
+      "imported_by": [
+        "services/portal/service.py"
+      ],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [
+        "services/portal/service.py"
+      ],
+      "confidence": "observed",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/mcp/__init__.py": {
       "path": "services/mcp/__init__.py",
@@ -3362,7 +3458,7 @@
         "services/orchestration/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/mcp/service.py": {
       "path": "services/mcp/service.py",
@@ -3388,7 +3484,7 @@
         "services/portal/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/observability/console_service.py": {
       "path": "services/observability/console_service.py",
@@ -3410,7 +3506,7 @@
         "services/utils.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/observability/models.py": {
       "path": "services/observability/models.py",
@@ -3441,7 +3537,7 @@
         "services/observability/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/observability/service.py": {
       "path": "services/observability/service.py",
@@ -3489,7 +3585,7 @@
         "services/utils.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/orchestration/__init__.py": {
       "path": "services/orchestration/__init__.py",
@@ -3559,7 +3655,26 @@
         "services/utils.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "services/orchestration/provider_ml.py": {
+      "path": "services/orchestration/provider_ml.py",
+      "kind": "util",
+      "summary": "Multicloud provider recommendation model for orchestration.",
+      "imports": [],
+      "imported_by": [
+        "apps/api/app/api/routers/orchestration.py",
+        "services/portal/service.py"
+      ],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [
+        "apps/api/app/api/routers/orchestration.py",
+        "services/portal/service.py"
+      ],
+      "confidence": "observed",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/orchestration/service.py": {
       "path": "services/orchestration/service.py",
@@ -3574,6 +3689,7 @@
       ],
       "imported_by": [
         "apps/api/app/api/routers/orchestration.py",
+        "apps/api/tests/test_orchestration_api.py",
         "services/demo/service.py",
         "services/portal/service.py"
       ],
@@ -3584,6 +3700,7 @@
       ],
       "related_files": [
         "apps/api/app/api/routers/orchestration.py",
+        "apps/api/tests/test_orchestration_api.py",
         "services/demo/service.py",
         "services/mcp/models.py",
         "services/orchestration/models.py",
@@ -3593,7 +3710,7 @@
         "services/utils.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/policies/__init__.py": {
       "path": "services/policies/__init__.py",
@@ -3623,7 +3740,7 @@
         "apps/api/app/api/routers/portal.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/portal/service.py": {
       "path": "services/portal/service.py",
@@ -3632,11 +3749,14 @@
       "imports": [
         "services/audit/models.py",
         "services/auth/models.py",
+        "services/billing/ml_pipeline.py",
         "services/billing/service.py",
         "services/communication/service.py",
         "services/demo/service.py",
+        "services/host_ai/service.py",
         "services/mcp/service.py",
         "services/orchestration/models.py",
+        "services/orchestration/provider_ml.py",
         "services/orchestration/service.py",
         "services/providers/service.py",
         "services/runtime_graph/service.py",
@@ -3666,12 +3786,15 @@
         "apps/api/app/api/routers/portal_auth.py",
         "services/audit/models.py",
         "services/auth/models.py",
+        "services/billing/ml_pipeline.py",
         "services/billing/service.py",
         "services/communication/service.py",
         "services/demo/service.py",
+        "services/host_ai/service.py",
         "services/mcp/service.py",
         "services/observability/service.py",
         "services/orchestration/models.py",
+        "services/orchestration/provider_ml.py",
         "services/orchestration/service.py",
         "services/portal/surfaces.py",
         "services/providers/service.py",
@@ -3680,7 +3803,7 @@
         "services/telemetry/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/portal/surfaces.py": {
       "path": "services/portal/surfaces.py",
@@ -3711,7 +3834,7 @@
         "services/telemetry/models.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/projects/__init__.py": {
       "path": "services/projects/__init__.py",
@@ -3763,7 +3886,7 @@
         "services/savings/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/projects/service.py": {
       "path": "services/projects/service.py",
@@ -3850,7 +3973,7 @@
         "services/providers/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/providers/service.py": {
       "path": "services/providers/service.py",
@@ -3876,7 +3999,7 @@
         "services/providers/models.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/runtime-graph/README.md": {
       "path": "services/runtime-graph/README.md",
@@ -3889,7 +4012,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/runtime_graph/__init__.py": {
       "path": "services/runtime_graph/__init__.py",
@@ -3939,7 +4062,7 @@
         "services/runtime_graph/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/runtime_graph/service.py": {
       "path": "services/runtime_graph/service.py",
@@ -3966,7 +4089,7 @@
         "services/runtime_graph/models.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/savings/__init__.py": {
       "path": "services/savings/__init__.py",
@@ -4014,7 +4137,7 @@
         "services/utils.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/savings/service.py": {
       "path": "services/savings/service.py",
@@ -4040,7 +4163,7 @@
         "services/utils.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/telemetry/__init__.py": {
       "path": "services/telemetry/__init__.py",
@@ -4068,6 +4191,7 @@
         "apps/api/app/api/schemas.py",
         "apps/api/app/db/base.py",
         "services/analytics/service.py",
+        "services/billing/ml_pipeline.py",
         "services/demo/service.py",
         "services/observability/service.py",
         "services/portal/service.py",
@@ -4084,6 +4208,7 @@
         "apps/api/app/api/schemas.py",
         "apps/api/app/db/base.py",
         "services/analytics/service.py",
+        "services/billing/ml_pipeline.py",
         "services/database.py",
         "services/demo/service.py",
         "services/observability/service.py",
@@ -4093,7 +4218,7 @@
         "services/utils.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/telemetry/rate_limit.py": {
       "path": "services/telemetry/rate_limit.py",
@@ -4114,7 +4239,7 @@
         "apps/api/tests/test_rate_limit.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/telemetry/service.py": {
       "path": "services/telemetry/service.py",
@@ -4146,7 +4271,7 @@
         "services/utils.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/tenants/__init__.py": {
       "path": "services/tenants/__init__.py",
@@ -4187,7 +4312,7 @@
         "services/tenants/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/tenants/service.py": {
       "path": "services/tenants/service.py",
@@ -4221,6 +4346,7 @@
       "imported_by": [
         "apps/api/app/api/routers/portal_auth.py",
         "services/auth/service.py",
+        "services/billing/ml_pipeline.py",
         "services/billing/models.py",
         "services/billing/service.py",
         "services/database.py",
@@ -4243,6 +4369,7 @@
       "related_files": [
         "apps/api/app/api/routers/portal_auth.py",
         "services/auth/service.py",
+        "services/billing/ml_pipeline.py",
         "services/billing/models.py",
         "services/billing/service.py",
         "services/database.py",
@@ -4260,7 +4387,7 @@
         "services/workspaces/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/workspaces/__init__.py": {
       "path": "services/workspaces/__init__.py",
@@ -4301,7 +4428,7 @@
         "services/workspaces/service.py"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "services/workspaces/service.py": {
       "path": "services/workspaces/service.py",
@@ -4397,7 +4524,7 @@
         "src/lib/route-security.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app-auth/logout/route.ts": {
       "path": "src/app/api/app-auth/logout/route.ts",
@@ -4420,7 +4547,7 @@
         "src/lib/route-security.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/api-keys/route.ts": {
       "path": "src/app/api/app/api-keys/route.ts",
@@ -4443,7 +4570,7 @@
         "src/lib/route-security.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/audit/export/route.ts": {
       "path": "src/app/api/app/audit/export/route.ts",
@@ -4483,7 +4610,7 @@
         "src/lib/backend-api.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/billing/invoices/route.ts": {
       "path": "src/app/api/app/billing/invoices/route.ts",
@@ -4504,7 +4631,49 @@
         "src/lib/backend-api.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "src/app/api/app/billing/ml-pipeline/predict/route.ts": {
+      "path": "src/app/api/app/billing/ml-pipeline/predict/route.ts",
+      "kind": "route",
+      "summary": "Next.js route handler for /api/app/billing/ml-pipeline/predict (POST).",
+      "imports": [
+        "src/lib/app-mutation-route.ts",
+        "src/lib/backend-api.ts"
+      ],
+      "imported_by": [],
+      "defines_routes": [
+        "POST /api/app/billing/ml-pipeline/predict"
+      ],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [
+        "src/lib/app-mutation-route.ts",
+        "src/lib/backend-api.ts"
+      ],
+      "confidence": "observed",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "src/app/api/app/billing/ml-pipeline/train/route.ts": {
+      "path": "src/app/api/app/billing/ml-pipeline/train/route.ts",
+      "kind": "route",
+      "summary": "Next.js route handler for /api/app/billing/ml-pipeline/train (POST).",
+      "imports": [
+        "src/lib/app-mutation-route.ts",
+        "src/lib/backend-api.ts"
+      ],
+      "imported_by": [],
+      "defines_routes": [
+        "POST /api/app/billing/ml-pipeline/train"
+      ],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [
+        "src/lib/app-mutation-route.ts",
+        "src/lib/backend-api.ts"
+      ],
+      "confidence": "observed",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/billing/savings-baselines/route.ts": {
       "path": "src/app/api/app/billing/savings-baselines/route.ts",
@@ -4525,7 +4694,7 @@
         "src/lib/backend-api.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/billing/savings-records/route.ts": {
       "path": "src/app/api/app/billing/savings-records/route.ts",
@@ -4546,7 +4715,7 @@
         "src/lib/backend-api.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/communication/threads/[threadId]/messages/route.ts": {
       "path": "src/app/api/app/communication/threads/[threadId]/messages/route.ts",
@@ -4569,7 +4738,7 @@
         "src/lib/route-security.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/communication/threads/route.ts": {
       "path": "src/app/api/app/communication/threads/route.ts",
@@ -4592,7 +4761,7 @@
         "src/lib/route-security.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/live/route.ts": {
       "path": "src/app/api/app/live/route.ts",
@@ -4613,6 +4782,26 @@
       "confidence": "observed",
       "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
     },
+    "src/app/api/app/local-ai-monitor/route.ts": {
+      "path": "src/app/api/app/local-ai-monitor/route.ts",
+      "kind": "route",
+      "summary": "Next.js route handler for /api/app/local-ai-monitor (GET).",
+      "imports": [
+        "src/lib/app-session.ts"
+      ],
+      "imported_by": [],
+      "defines_routes": [
+        "GET /api/app/local-ai-monitor"
+      ],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [
+        "src/components/app/local-ai-monitor-panel.tsx",
+        "src/lib/app-session.ts"
+      ],
+      "confidence": "observed",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
     "src/app/api/app/mcp/servers/route.ts": {
       "path": "src/app/api/app/mcp/servers/route.ts",
       "kind": "route",
@@ -4632,7 +4821,7 @@
         "src/lib/backend-api.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/observe/dashboards/[dashboardId]/clone/route.ts": {
       "path": "src/app/api/app/observe/dashboards/[dashboardId]/clone/route.ts",
@@ -4655,7 +4844,7 @@
         "src/lib/route-security.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/observe/dashboards/[dashboardId]/pin/route.ts": {
       "path": "src/app/api/app/observe/dashboards/[dashboardId]/pin/route.ts",
@@ -4678,7 +4867,7 @@
         "src/lib/route-security.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/observe/dashboards/[dashboardId]/route.ts": {
       "path": "src/app/api/app/observe/dashboards/[dashboardId]/route.ts",
@@ -4701,7 +4890,7 @@
         "src/lib/route-security.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/observe/dashboards/[dashboardId]/widgets/[widgetId]/route.ts": {
       "path": "src/app/api/app/observe/dashboards/[dashboardId]/widgets/[widgetId]/route.ts",
@@ -4725,7 +4914,7 @@
         "src/lib/route-security.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/observe/dashboards/[dashboardId]/widgets/route.ts": {
       "path": "src/app/api/app/observe/dashboards/[dashboardId]/widgets/route.ts",
@@ -4748,7 +4937,7 @@
         "src/lib/route-security.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/observe/dashboards/route.ts": {
       "path": "src/app/api/app/observe/dashboards/route.ts",
@@ -4771,7 +4960,7 @@
         "src/lib/route-security.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/orchestration/action-executions/route.ts": {
       "path": "src/app/api/app/orchestration/action-executions/route.ts",
@@ -4792,7 +4981,7 @@
         "src/lib/backend-api.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/orchestration/action-plans/route.ts": {
       "path": "src/app/api/app/orchestration/action-plans/route.ts",
@@ -4813,7 +5002,7 @@
         "src/lib/backend-api.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/orchestration/action-verifications/route.ts": {
       "path": "src/app/api/app/orchestration/action-verifications/route.ts",
@@ -4834,7 +5023,28 @@
         "src/lib/backend-api.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "src/app/api/app/orchestration/ai-advisor/route.ts": {
+      "path": "src/app/api/app/orchestration/ai-advisor/route.ts",
+      "kind": "route",
+      "summary": "Next.js route handler for /api/app/orchestration/ai-advisor (POST).",
+      "imports": [
+        "src/lib/app-mutation-route.ts",
+        "src/lib/backend-api.ts"
+      ],
+      "imported_by": [],
+      "defines_routes": [
+        "POST /api/app/orchestration/ai-advisor"
+      ],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [
+        "src/lib/app-mutation-route.ts",
+        "src/lib/backend-api.ts"
+      ],
+      "confidence": "observed",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/providers/capabilities/route.ts": {
       "path": "src/app/api/app/providers/capabilities/route.ts",
@@ -4855,7 +5065,7 @@
         "src/lib/backend-api.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/app/sdk-bundle/route.ts": {
       "path": "src/app/api/app/sdk-bundle/route.ts",
@@ -4887,7 +5097,7 @@
         "src/components/sections/contact-form.tsx"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/api/sdk-bundles/[slug]/route.ts": {
       "path": "src/app/api/sdk-bundles/[slug]/route.ts",
@@ -4925,7 +5135,7 @@
         "src/components/app/observe-route-content.tsx"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/app/layout.tsx": {
       "path": "src/app/app/layout.tsx",
@@ -4952,7 +5162,7 @@
         "src/lib/portal-types.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/app/loading.tsx": {
       "path": "src/app/app/loading.tsx",
@@ -4970,7 +5180,7 @@
       "related_files": [
         "src/components/app/portal-state.tsx"
       ],
-      "confidence": "observed",
+      "confidence": "stale",
       "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
     },
     "src/app/app/page.tsx": {
@@ -4990,7 +5200,7 @@
         "src/components/app/observe-route-content.tsx"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/contact/page.tsx": {
       "path": "src/app/contact/page.tsx",
@@ -5044,7 +5254,7 @@
         "src/components/ui/tooltip.tsx"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/login/page.tsx": {
       "path": "src/app/login/page.tsx",
@@ -5067,7 +5277,7 @@
         "src/lib/backend-api.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/observability/page.tsx": {
       "path": "src/app/observability/page.tsx",
@@ -5098,7 +5308,7 @@
         "src/lib/metadata.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/app/opengraph-image.tsx": {
       "path": "src/app/opengraph-image.tsx",
@@ -5525,7 +5735,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/app/app-topbar.tsx": {
       "path": "src/components/app/app-topbar.tsx",
@@ -5557,7 +5767,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/app/communication-panel.tsx": {
       "path": "src/components/app/communication-panel.tsx",
@@ -5597,7 +5807,7 @@
         "src/lib/portal-types.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/app/copy-button.tsx": {
       "path": "src/components/app/copy-button.tsx",
@@ -5619,7 +5829,7 @@
         "src/components/ui/button.tsx"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/app/dashboard-surface-view.tsx": {
       "path": "src/components/app/dashboard-surface-view.tsx",
@@ -5655,7 +5865,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/app/database-explorer-panel.tsx": {
       "path": "src/components/app/database-explorer-panel.tsx",
@@ -5687,7 +5897,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/app/integrations-panel.tsx": {
       "path": "src/components/app/integrations-panel.tsx",
@@ -5741,7 +5951,32 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "src/components/app/local-ai-monitor-panel.tsx": {
+      "path": "src/components/app/local-ai-monitor-panel.tsx",
+      "kind": "component",
+      "summary": "React component for app local ai monitor panel.",
+      "imports": [
+        "src/components/ui/badge.tsx",
+        "src/components/ui/card.tsx"
+      ],
+      "imported_by": [
+        "src/components/app/observe-route-content.tsx"
+      ],
+      "defines_routes": [],
+      "calls_apis": [
+        "/api/app/local-ai-monitor"
+      ],
+      "db_access": [],
+      "related_files": [
+        "src/app/api/app/local-ai-monitor/route.ts",
+        "src/components/app/observe-route-content.tsx",
+        "src/components/ui/badge.tsx",
+        "src/components/ui/card.tsx"
+      ],
+      "confidence": "observed",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/app/login-form.tsx": {
       "path": "src/components/app/login-form.tsx",
@@ -5767,7 +6002,7 @@
         "src/lib/browser-csrf.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/app/logout-button.tsx": {
       "path": "src/components/app/logout-button.tsx",
@@ -5789,7 +6024,7 @@
         "src/lib/browser-csrf.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/app/observe-console-workbench.tsx": {
       "path": "src/components/app/observe-console-workbench.tsx",
@@ -5835,7 +6070,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/app/observe-console.tsx": {
       "path": "src/components/app/observe-console.tsx",
@@ -5879,7 +6114,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/app/observe-route-content.tsx": {
       "path": "src/components/app/observe-route-content.tsx",
@@ -5889,6 +6124,7 @@
         "src/components/app/communication-panel.tsx",
         "src/components/app/dashboard-surface-view.tsx",
         "src/components/app/integrations-panel.tsx",
+        "src/components/app/local-ai-monitor-panel.tsx",
         "src/components/app/observe-console-workbench.tsx",
         "src/components/app/portal-live-bridge.tsx",
         "src/components/app/portal-state.tsx",
@@ -5914,6 +6150,7 @@
         "src/components/app/communication-panel.tsx",
         "src/components/app/dashboard-surface-view.tsx",
         "src/components/app/integrations-panel.tsx",
+        "src/components/app/local-ai-monitor-panel.tsx",
         "src/components/app/observe-console-workbench.tsx",
         "src/components/app/portal-live-bridge.tsx",
         "src/components/app/portal-state.tsx",
@@ -5927,7 +6164,7 @@
         "src/lib/portal-types.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/app/portal-live-bridge.tsx": {
       "path": "src/components/app/portal-live-bridge.tsx",
@@ -5944,7 +6181,7 @@
         "src/components/app/observe-route-content.tsx"
       ],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/app/portal-page-view.tsx": {
       "path": "src/components/app/portal-page-view.tsx",
@@ -5975,7 +6212,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/app/portal-state.tsx": {
       "path": "src/components/app/portal-state.tsx",
@@ -6011,7 +6248,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/app/tool-action-panels.tsx": {
       "path": "src/components/app/tool-action-panels.tsx",
@@ -6049,7 +6286,7 @@
         "src/lib/portal-types.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/layout/page-scaffold.tsx": {
       "path": "src/components/layout/page-scaffold.tsx",
@@ -6096,7 +6333,7 @@
         "src/components/layout/site-header.tsx"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/layout/site-footer.tsx": {
       "path": "src/components/layout/site-footer.tsx",
@@ -6250,7 +6487,7 @@
         "src/components/ui/textarea.tsx"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/sections/cta-band.tsx": {
       "path": "src/components/sections/cta-band.tsx",
@@ -6314,7 +6551,7 @@
         "src/components/ui/chart.tsx"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/sections/faq-list.tsx": {
       "path": "src/components/sections/faq-list.tsx",
@@ -6356,7 +6593,7 @@
         "src/components/ui/card.tsx"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/sections/mode-comparison.tsx": {
       "path": "src/components/sections/mode-comparison.tsx",
@@ -6408,7 +6645,7 @@
         "src/content/observability.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/sections/page-intro.tsx": {
       "path": "src/components/sections/page-intro.tsx",
@@ -6538,6 +6775,7 @@
         "src/components/app/dashboard-surface-view.tsx",
         "src/components/app/database-explorer-panel.tsx",
         "src/components/app/integrations-panel.tsx",
+        "src/components/app/local-ai-monitor-panel.tsx",
         "src/components/app/observe-console-workbench.tsx",
         "src/components/app/observe-console.tsx",
         "src/components/app/portal-page-view.tsx",
@@ -6559,6 +6797,7 @@
         "src/components/app/dashboard-surface-view.tsx",
         "src/components/app/database-explorer-panel.tsx",
         "src/components/app/integrations-panel.tsx",
+        "src/components/app/local-ai-monitor-panel.tsx",
         "src/components/app/observe-console-workbench.tsx",
         "src/components/app/observe-console.tsx",
         "src/components/app/portal-page-view.tsx",
@@ -6570,7 +6809,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/ui/breadcrumb.tsx": {
       "path": "src/components/ui/breadcrumb.tsx",
@@ -6639,7 +6878,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/ui/calendar.tsx": {
       "path": "src/components/ui/calendar.tsx",
@@ -6686,6 +6925,7 @@
         "src/components/app/dashboard-surface-view.tsx",
         "src/components/app/database-explorer-panel.tsx",
         "src/components/app/integrations-panel.tsx",
+        "src/components/app/local-ai-monitor-panel.tsx",
         "src/components/app/login-form.tsx",
         "src/components/app/observe-console-workbench.tsx",
         "src/components/app/observe-console.tsx",
@@ -6724,15 +6964,15 @@
         "src/components/app/dashboard-surface-view.tsx",
         "src/components/app/database-explorer-panel.tsx",
         "src/components/app/integrations-panel.tsx",
+        "src/components/app/local-ai-monitor-panel.tsx",
         "src/components/app/login-form.tsx",
         "src/components/app/observe-console-workbench.tsx",
         "src/components/app/observe-console.tsx",
         "src/components/app/portal-page-view.tsx",
-        "src/components/app/portal-state.tsx",
-        "src/components/app/tool-action-panels.tsx"
+        "src/components/app/portal-state.tsx"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/ui/chart.tsx": {
       "path": "src/components/ui/chart.tsx",
@@ -6762,7 +7002,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/ui/command.tsx": {
       "path": "src/components/ui/command.tsx",
@@ -6784,7 +7024,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/ui/dialog.tsx": {
       "path": "src/components/ui/dialog.tsx",
@@ -6812,7 +7052,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/ui/drawer.tsx": {
       "path": "src/components/ui/drawer.tsx",
@@ -6834,7 +7074,7 @@
         "src/components/ui/sheet.tsx"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/ui/input.tsx": {
       "path": "src/components/ui/input.tsx",
@@ -6866,7 +7106,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/ui/popover.tsx": {
       "path": "src/components/ui/popover.tsx",
@@ -6929,7 +7169,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/ui/separator.tsx": {
       "path": "src/components/ui/separator.tsx",
@@ -7009,7 +7249,7 @@
         "src/app/layout.tsx"
       ],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/ui/table.tsx": {
       "path": "src/components/ui/table.tsx",
@@ -7047,7 +7287,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/ui/tabs.tsx": {
       "path": "src/components/ui/tabs.tsx",
@@ -7067,7 +7307,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/ui/textarea.tsx": {
       "path": "src/components/ui/textarea.tsx",
@@ -7095,7 +7335,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/components/ui/tooltip.tsx": {
       "path": "src/components/ui/tooltip.tsx",
@@ -7115,7 +7355,7 @@
         "src/lib/utils.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/content/about.ts": {
       "path": "src/content/about.ts",
@@ -7191,7 +7431,7 @@
         "src/components/sections/observability-console.tsx"
       ],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/content/platform.ts": {
       "path": "src/content/platform.ts",
@@ -7267,7 +7507,7 @@
         "src/lib/sdk-bundles.ts"
       ],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/content/sdk.ts": {
       "path": "src/content/sdk.ts",
@@ -7288,7 +7528,7 @@
         "packages/sdk-web/src/index.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/content/security.ts": {
       "path": "src/content/security.ts",
@@ -7357,12 +7597,15 @@
       "imported_by": [
         "src/app/api/app/billing/cost-records/route.ts",
         "src/app/api/app/billing/invoices/route.ts",
+        "src/app/api/app/billing/ml-pipeline/predict/route.ts",
+        "src/app/api/app/billing/ml-pipeline/train/route.ts",
         "src/app/api/app/billing/savings-baselines/route.ts",
         "src/app/api/app/billing/savings-records/route.ts",
         "src/app/api/app/mcp/servers/route.ts",
         "src/app/api/app/orchestration/action-executions/route.ts",
         "src/app/api/app/orchestration/action-plans/route.ts",
         "src/app/api/app/orchestration/action-verifications/route.ts",
+        "src/app/api/app/orchestration/ai-advisor/route.ts",
         "src/app/api/app/providers/capabilities/route.ts"
       ],
       "defines_routes": [],
@@ -7371,18 +7614,21 @@
       "related_files": [
         "src/app/api/app/billing/cost-records/route.ts",
         "src/app/api/app/billing/invoices/route.ts",
+        "src/app/api/app/billing/ml-pipeline/predict/route.ts",
+        "src/app/api/app/billing/ml-pipeline/train/route.ts",
         "src/app/api/app/billing/savings-baselines/route.ts",
         "src/app/api/app/billing/savings-records/route.ts",
         "src/app/api/app/mcp/servers/route.ts",
         "src/app/api/app/orchestration/action-executions/route.ts",
         "src/app/api/app/orchestration/action-plans/route.ts",
         "src/app/api/app/orchestration/action-verifications/route.ts",
+        "src/app/api/app/orchestration/ai-advisor/route.ts",
         "src/app/api/app/providers/capabilities/route.ts",
         "src/lib/app-session.ts",
         "src/lib/route-security.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/lib/app-navigation.ts": {
       "path": "src/lib/app-navigation.ts",
@@ -7403,7 +7649,7 @@
         "src/components/app/observe-route-content.tsx"
       ],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/lib/app-portal.ts": {
       "path": "src/lib/app-portal.ts",
@@ -7420,7 +7666,7 @@
         "src/components/app/observe-route-content.tsx"
       ],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/lib/app-session.ts": {
       "path": "src/lib/app-session.ts",
@@ -7435,6 +7681,7 @@
         "src/app/api/app/communication/threads/[threadId]/messages/route.ts",
         "src/app/api/app/communication/threads/route.ts",
         "src/app/api/app/live/route.ts",
+        "src/app/api/app/local-ai-monitor/route.ts",
         "src/app/api/app/observe/dashboards/[dashboardId]/clone/route.ts",
         "src/app/api/app/observe/dashboards/[dashboardId]/pin/route.ts",
         "src/app/api/app/observe/dashboards/[dashboardId]/route.ts",
@@ -7458,6 +7705,7 @@
         "src/app/api/app/communication/threads/[threadId]/messages/route.ts",
         "src/app/api/app/communication/threads/route.ts",
         "src/app/api/app/live/route.ts",
+        "src/app/api/app/local-ai-monitor/route.ts",
         "src/app/api/app/observe/dashboards/[dashboardId]/clone/route.ts",
         "src/app/api/app/observe/dashboards/[dashboardId]/pin/route.ts",
         "src/app/api/app/observe/dashboards/[dashboardId]/route.ts",
@@ -7471,7 +7719,7 @@
         "src/lib/route-security.ts"
       ],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/lib/backend-api.ts": {
       "path": "src/lib/backend-api.ts",
@@ -7488,6 +7736,8 @@
         "src/app/api/app/api-keys/route.ts",
         "src/app/api/app/billing/cost-records/route.ts",
         "src/app/api/app/billing/invoices/route.ts",
+        "src/app/api/app/billing/ml-pipeline/predict/route.ts",
+        "src/app/api/app/billing/ml-pipeline/train/route.ts",
         "src/app/api/app/billing/savings-baselines/route.ts",
         "src/app/api/app/billing/savings-records/route.ts",
         "src/app/api/app/communication/threads/[threadId]/messages/route.ts",
@@ -7502,6 +7752,7 @@
         "src/app/api/app/orchestration/action-executions/route.ts",
         "src/app/api/app/orchestration/action-plans/route.ts",
         "src/app/api/app/orchestration/action-verifications/route.ts",
+        "src/app/api/app/orchestration/ai-advisor/route.ts",
         "src/app/api/app/providers/capabilities/route.ts",
         "src/app/app/layout.tsx",
         "src/app/login/page.tsx",
@@ -7554,6 +7805,8 @@
         "src/app/api/app/api-keys/route.ts",
         "src/app/api/app/billing/cost-records/route.ts",
         "src/app/api/app/billing/invoices/route.ts",
+        "src/app/api/app/billing/ml-pipeline/predict/route.ts",
+        "src/app/api/app/billing/ml-pipeline/train/route.ts",
         "src/app/api/app/billing/savings-baselines/route.ts",
         "src/app/api/app/billing/savings-records/route.ts",
         "src/app/api/app/communication/threads/[threadId]/messages/route.ts",
@@ -7566,12 +7819,10 @@
         "src/app/api/app/observe/dashboards/[dashboardId]/widgets/route.ts",
         "src/app/api/app/observe/dashboards/route.ts",
         "src/app/api/app/orchestration/action-executions/route.ts",
-        "src/app/api/app/orchestration/action-plans/route.ts",
-        "src/app/api/app/orchestration/action-verifications/route.ts",
-        "src/app/api/app/providers/capabilities/route.ts"
+        "src/app/api/app/orchestration/action-plans/route.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/lib/browser-csrf.ts": {
       "path": "src/lib/browser-csrf.ts",
@@ -7606,7 +7857,7 @@
         "src/lib/security-constants.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/lib/button-styles.ts": {
       "path": "src/lib/button-styles.ts",
@@ -7669,7 +7920,7 @@
         "src/lib/portal-types.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/lib/metadata.ts": {
       "path": "src/lib/metadata.ts",
@@ -7735,7 +7986,7 @@
         "src/lib/backend-api.ts"
       ],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/lib/portal-types.ts": {
       "path": "src/lib/portal-types.ts",
@@ -7768,7 +8019,7 @@
         "src/lib/dashboard-types.ts"
       ],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/lib/route-security.ts": {
       "path": "src/lib/route-security.ts",
@@ -7815,7 +8066,7 @@
         "src/lib/security-constants.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "src/lib/sdk-bundles.ts": {
       "path": "src/lib/sdk-bundles.ts",
@@ -7925,7 +8176,85 @@
         "src/components/ui/resizable.tsx"
       ],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "test website/Dockerfile": {
+      "path": "test website/Dockerfile",
+      "kind": "config",
+      "summary": "Config for test website Dockerfile.",
+      "imports": [],
+      "imported_by": [],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [],
+      "confidence": "inferred",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "test website/README.md": {
+      "path": "test website/README.md",
+      "kind": "guide",
+      "summary": "Guidance document: Test Website Harness.",
+      "imports": [],
+      "imported_by": [],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [],
+      "confidence": "inferred",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "test website/docker-compose.yml": {
+      "path": "test website/docker-compose.yml",
+      "kind": "config",
+      "summary": "Config for test website docker compose.",
+      "imports": [],
+      "imported_by": [],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [],
+      "confidence": "inferred",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "test website/server.mjs": {
+      "path": "test website/server.mjs",
+      "kind": "config",
+      "summary": "Config for test website server.",
+      "imports": [],
+      "imported_by": [],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [],
+      "confidence": "inferred",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "test website/start-docker.ps1": {
+      "path": "test website/start-docker.ps1",
+      "kind": "script",
+      "summary": "Repository script for test website start docker.",
+      "imports": [],
+      "imported_by": [],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [],
+      "confidence": "inferred",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
+    },
+    "test website/start.ps1": {
+      "path": "test website/start.ps1",
+      "kind": "script",
+      "summary": "Repository script for test website start.",
+      "imports": [],
+      "imported_by": [],
+      "defines_routes": [],
+      "calls_apis": [],
+      "db_access": [],
+      "related_files": [],
+      "confidence": "inferred",
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "tests/smoke.spec.ts": {
       "path": "tests/smoke.spec.ts",
@@ -7938,7 +8267,7 @@
       "db_access": [],
       "related_files": [],
       "confidence": "inferred",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "tests/worker-runtime.test.ts": {
       "path": "tests/worker-runtime.test.ts",
@@ -7957,7 +8286,7 @@
         "apps/worker/src/index.ts"
       ],
       "confidence": "observed",
-      "last_verified_commit": "4115fdb007c0960bb7d2917609853a1248fc46ac"
+      "last_verified_commit": "713ed67acaf90e2c3ac35292ffcb4536e647bff8"
     },
     "vitest.config.ts": {
       "path": "vitest.config.ts",

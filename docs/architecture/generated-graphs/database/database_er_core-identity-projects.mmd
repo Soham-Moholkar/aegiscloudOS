@@ -1,0 +1,174 @@
+erDiagram
+
+AUTH_ROLES {
+  VARCHAR role_key
+  VARCHAR title
+  VARCHAR description
+  JSON permission_keys
+  BOOLEAN is_system
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+IDENTITY_USERS {
+  VARCHAR email
+  VARCHAR full_name
+  VARCHAR auth_source
+  BOOLEAN is_demo
+  BOOLEAN is_active
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+PERMISSION_DEFINITIONS {
+  VARCHAR permission_key
+  VARCHAR title
+  VARCHAR description
+  VARCHAR scope
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+TENANTS {
+  VARCHAR name
+  VARCHAR slug
+  VARCHAR external_ref
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+WORKSPACES {
+  VARCHAR tenant_id FK
+  VARCHAR name
+  VARCHAR slug
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+PROJECTS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR name
+  VARCHAR slug
+  TEXT description
+  VARCHAR ownership_mode
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+PROJECT_ENVIRONMENTS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR name
+  VARCHAR slug
+  VARCHAR provider
+  VARCHAR region
+  BOOLEAN is_production
+  VARCHAR ownership_mode
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+API_KEYS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR key_kind
+  VARCHAR label
+  VARCHAR key_prefix
+  VARCHAR key_hash
+  JSON scopes
+  VARCHAR created_by_subject
+  DATETIME last_used_at
+  BOOLEAN is_active
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+WORKSPACE_MEMBERSHIPS {
+  VARCHAR user_id FK
+  VARCHAR role_id FK
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR membership_source
+  JSON permission_overrides
+  BOOLEAN is_active
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+AUTH_SESSIONS {
+  VARCHAR user_id FK
+  VARCHAR membership_id FK
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR subject_id
+  VARCHAR subject_email
+  VARCHAR token_hash
+  JSON scopes
+  DATETIME expires_at
+  DATETIME last_seen_at
+  BOOLEAN is_active
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+AUTH_ROLES ||--o{ WORKSPACE_MEMBERSHIPS : "id to role_id"
+
+IDENTITY_USERS ||--o{ AUTH_SESSIONS : "id to user_id"
+
+IDENTITY_USERS ||--o{ WORKSPACE_MEMBERSHIPS : "id to user_id"
+
+PROJECTS ||--o{ API_KEYS : "id to project_id"
+
+PROJECTS ||--o{ AUTH_SESSIONS : "id to project_id"
+
+PROJECTS ||--o{ PROJECT_ENVIRONMENTS : "id to project_id"
+
+PROJECTS ||--o{ WORKSPACE_MEMBERSHIPS : "id to project_id"
+
+PROJECT_ENVIRONMENTS ||--o{ API_KEYS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ AUTH_SESSIONS : "id to environment_id"
+
+PROJECT_ENVIRONMENTS ||--o{ WORKSPACE_MEMBERSHIPS : "id to environment_id"
+
+TENANTS ||--o{ API_KEYS : "id to tenant_id"
+
+TENANTS ||--o{ AUTH_SESSIONS : "id to tenant_id"
+
+TENANTS ||--o{ PROJECTS : "id to tenant_id"
+
+TENANTS ||--o{ PROJECT_ENVIRONMENTS : "id to tenant_id"
+
+TENANTS ||--o{ WORKSPACES : "id to tenant_id"
+
+TENANTS ||--o{ WORKSPACE_MEMBERSHIPS : "id to tenant_id"
+
+WORKSPACES ||--o{ API_KEYS : "id to workspace_id"
+
+WORKSPACES ||--o{ AUTH_SESSIONS : "id to workspace_id"
+
+WORKSPACES ||--o{ PROJECTS : "id to workspace_id"
+
+WORKSPACES ||--o{ PROJECT_ENVIRONMENTS : "id to workspace_id"
+
+WORKSPACES ||--o{ WORKSPACE_MEMBERSHIPS : "id to workspace_id"
+
+WORKSPACE_MEMBERSHIPS ||--o{ AUTH_SESSIONS : "id to membership_id"

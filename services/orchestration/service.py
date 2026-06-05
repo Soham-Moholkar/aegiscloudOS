@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import json
+import os
+import urllib.error
+import urllib.request
 from dataclasses import dataclass
 
 from sqlalchemy import func, select
@@ -21,6 +25,11 @@ from services.providers.models import ProviderDomainCapability
 from services.runtime_graph.models import RuntimeGraphNode
 from services.utils import ensure_utc
 
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
+OLLAMA_MODEL = os.getenv("AEGISCLOUD_OLLAMA_MODEL", "aegis-orchestrator-local")
+OLLAMA_FALLBACK_MODEL = os.getenv("AEGISCLOUD_OLLAMA_FALLBACK_MODEL", "qwen2.5-coder:7b")
+OLLAMA_TIMEOUT_SECONDS = float(os.getenv("AEGISCLOUD_OLLAMA_TIMEOUT_SECONDS", "3"))
+
 
 @dataclass(slots=True)
 class OrchestrationOverview:
@@ -32,6 +41,15 @@ class OrchestrationOverview:
     runtime_node_count: int
     provider_capability_count: int
     mcp_server_count: int
+
+
+@dataclass(slots=True)
+class OrchestrationAIAdvice:
+    model: str
+    available: bool
+    summary: str
+    recommendations: list[str]
+    raw_response: str | None = None
 
 
 def create_action_plan(
@@ -132,6 +150,106 @@ def list_action_plans(session: Session, *, project_id: str) -> list[ActionPlan]:
         .order_by(ActionPlan.created_at.desc())
     )
     return list(session.scalars(query))
+
+
+def _extract_recommendations(response: str) -> list[str]:
+    recommendations: list[str] = []
+    for line in response.splitlines():
+        cleaned = line.strip().lstrip("-*0123456789. ").strip()
+        if cleaned and len(cleaned) > 12:
+            recommendations.append(cleaned)
+        if len(recommendations) == 5:
+            break
+    return recommendations
+
+
+def _call_ollama_generate(model: str, prompt: str) -> str:
+    request = urllib.request.Request(
+        f"{OLLAMA_BASE_URL}/api/generate",
+        data=json.dumps(
+            {
+                "model": model,
+                "prompt": prompt,
+                "stream": False,
+                "options": {
+                    "temperature": 0.2,
+                    "num_predict": 450,
+                },
+            }
+        ).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=OLLAMA_TIMEOUT_SECONDS) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    return str(payload.get("response") or "").strip()
+
+
+def build_orchestration_ai_advice(
+    *,
+    action_type: str,
+    target_ref: str,
+    rationale: str,
+    desired_outcome: str | None,
+    risk_level: RiskLevel,
+    approval_state: ApprovalState,
+    provider_hint: str | None,
+    operator_prompt: str | None = None,
+    finance_ml_context: dict[str, object] | None = None,
+    multicloud_context: dict[str, object] | None = None,
+) -> OrchestrationAIAdvice:
+    prompt = "\n".join(
+        [
+            "You are the local AegisCloud orchestration advisor.",
+            "Review this proposed action using a multi-agent review pattern: planner, policy guard, executor, verifier.",
+            "Do not invent execution results. Do not approve destructive work.",
+            "Prefer reversible, audited, approval-gated steps.",
+            "",
+            f"Action type: {action_type}",
+            f"Target: {target_ref}",
+            f"Rationale: {rationale}",
+            f"Desired outcome: {desired_outcome or 'not provided'}",
+            f"Risk level: {risk_level.value}",
+            f"Approval state: {approval_state.value}",
+            f"Provider: {provider_hint or 'not provided'}",
+            f"Finance ML context: {json.dumps(finance_ml_context or {}, sort_keys=True)}",
+            f"Multicloud provider model context: {json.dumps(multicloud_context or {}, sort_keys=True)}",
+            f"Operator question: {operator_prompt or 'Recommend the safest next orchestration step.'}",
+            "",
+            "Respond with one short summary followed by 3-5 specific recommendations.",
+        ]
+    )
+
+    last_error = "Ollama is not reachable or no compatible local model responded."
+    for model in (OLLAMA_MODEL, OLLAMA_FALLBACK_MODEL):
+        try:
+            raw_response = _call_ollama_generate(model, prompt)
+        except (OSError, urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+            last_error = str(exc)
+            continue
+
+        if raw_response:
+            lines = [line.strip() for line in raw_response.splitlines() if line.strip()]
+            summary = lines[0][:300] if lines else "Local advisor returned orchestration guidance."
+            return OrchestrationAIAdvice(
+                model=model,
+                available=True,
+                summary=summary,
+                recommendations=_extract_recommendations(raw_response),
+                raw_response=raw_response,
+            )
+
+    return OrchestrationAIAdvice(
+        model=OLLAMA_MODEL,
+        available=False,
+        summary=f"Local Ollama advisor is unavailable: {last_error}",
+        recommendations=[
+            "Confirm Ollama is running locally.",
+            f"Create the local model profile or keep {OLLAMA_FALLBACK_MODEL} installed.",
+            "Use the normal action workflow until local AI guidance is available.",
+        ],
+        raw_response=None,
+    )
 
 
 def build_orchestration_overview(session: Session, *, project_id: str) -> OrchestrationOverview:

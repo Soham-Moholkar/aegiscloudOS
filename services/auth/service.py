@@ -264,8 +264,6 @@ def verify_session_token(
     if ensure_utc(auth_session.expires_at) <= utcnow():
         return None
 
-    auth_session.last_seen_at = utcnow()
-    session.flush()
     return auth_session
 
 
@@ -337,6 +335,4 @@ def validate_api_key(
     if expected_kind is not None and api_key.key_kind is not expected_kind:
         return None
 
-    api_key.last_used_at = utcnow()
-    session.flush()
     return api_key

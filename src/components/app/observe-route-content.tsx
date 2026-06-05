@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { CommunicationPanel } from "@/components/app/communication-panel";
 import { DashboardSurfaceView } from "@/components/app/dashboard-surface-view";
 import { IntegrationsPanel } from "@/components/app/integrations-panel";
+import { LocalAiMonitorPanel } from "@/components/app/local-ai-monitor-panel";
 import {
   AutomationActionPanel,
   FinanceActionPanel,
@@ -155,7 +156,7 @@ function renderObservedPage({
   query: string;
 }) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <PortalLiveBridge enabled={liveEnabled} query={query} />
       {renderObservePayload(payload)}
     </div>
@@ -181,7 +182,7 @@ function renderToolPage({
     tool === "integrations" ? { ...surface, packages: [] } : surface;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <PortalLiveBridge enabled={liveEnabled} query={query} />
       {tool === "integrations" ? (
         <IntegrationsPanel context={context} packages={surface.packages} />
@@ -198,6 +199,7 @@ function renderToolPage({
       {tool === "finance" ? (
         <FinanceActionPanel context={context} />
       ) : null}
+      {tool === "ai" ? <LocalAiMonitorPanel /> : null}
       <DashboardSurfaceView surface={renderedSurface} exportHref={exportHref} />
     </div>
   );

@@ -1,0 +1,271 @@
+erDiagram
+
+AUDIT_EVENTS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR actor_type
+  VARCHAR actor_id
+  VARCHAR action
+  VARCHAR target_type
+  VARCHAR target_id
+  VARCHAR severity
+  VARCHAR correlation_id
+  VARCHAR ip_address
+  JSON payload
+  TEXT summary
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+COMMUNICATION_THREADS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR thread_type
+  VARCHAR status
+  VARCHAR title
+  VARCHAR summary
+  INTEGER unread_count
+  VARCHAR related_entity_type
+  VARCHAR related_entity_id
+  JSON participants
+  JSON tags
+  JSON thread_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+COST_RECORDS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR ownership_mode
+  VARCHAR cost_source
+  VARCHAR provider
+  VARCHAR category
+  VARCHAR resource_ref
+  NUMERIC usage_quantity
+  VARCHAR usage_unit
+  NUMERIC gross_cost_usd
+  NUMERIC net_cost_usd
+  VARCHAR currency
+  DATETIME recorded_at
+  TEXT description
+  JSON attributes
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+INVOICES {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR ownership_mode
+  VARCHAR invoice_number
+  VARCHAR status
+  DATE period_start
+  DATE period_end
+  VARCHAR currency
+  NUMERIC subtotal_usd
+  NUMERIC total_savings_usd
+  NUMERIC total_fees_usd
+  NUMERIC total_due_usd
+  TEXT notes
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+MCP_SERVER_REGISTRATIONS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR name
+  VARCHAR transport
+  VARCHAR endpoint_url
+  VARCHAR auth_scheme
+  VARCHAR connector_ref
+  VARCHAR status
+  JSON capabilities
+  JSON scopes
+  JSON registration_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+PROVIDER_DOMAIN_CAPABILITIES {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR provider_name
+  VARCHAR domain_name
+  VARCHAR capability_key
+  VARCHAR capability_type
+  VARCHAR maturity
+  BOOLEAN requires_approval
+  BOOLEAN supports_dry_run
+  VARCHAR connector_key
+  VARCHAR description
+  JSON capability_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+RUNTIME_GRAPH_NODES {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR node_key
+  VARCHAR node_type
+  VARCHAR display_name
+  VARCHAR provider
+  VARCHAR domain
+  BOOLEAN is_entrypoint
+  VARCHAR health_status
+  JSON attributes
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+ACTION_PLANS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR runtime_node_id FK
+  VARCHAR capability_id FK
+  VARCHAR mcp_server_id FK
+  VARCHAR action_type
+  VARCHAR target_ref
+  VARCHAR rationale
+  VARCHAR desired_outcome
+  VARCHAR risk_level
+  VARCHAR approval_state
+  VARCHAR provider_hint
+  VARCHAR requested_by_subject
+  JSON plan_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+COMMUNICATION_MESSAGES {
+  VARCHAR thread_id FK
+  VARCHAR actor_role
+  VARCHAR actor_name
+  TEXT body
+  JSON attachments
+  JSON message_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+INVOICE_LINE_ITEMS {
+  VARCHAR invoice_id FK
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  INTEGER position
+  VARCHAR line_item_type
+  VARCHAR description
+  NUMERIC quantity
+  VARCHAR unit
+  NUMERIC unit_price_usd
+  NUMERIC amount_usd
+  JSON attributes
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+RUNTIME_GRAPH_EDGES {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR source_node_id FK
+  VARCHAR target_node_id FK
+  VARCHAR relationship
+  JSON attributes
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+SAVINGS_RECORDS {
+  VARCHAR tenant_id FK
+  VARCHAR workspace_id FK
+  VARCHAR project_id FK
+  VARCHAR environment_id FK
+  VARCHAR baseline_model_id FK
+  VARCHAR ownership_mode
+  VARCHAR category
+  NUMERIC gross_cost_usd
+  NUMERIC optimized_cost_usd
+  NUMERIC savings_usd
+  NUMERIC savings_ratio
+  DATETIME recorded_at
+  JSON attributes
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+ACTION_EXECUTIONS {
+  VARCHAR action_plan_id FK
+  VARCHAR status
+  VARCHAR executor_kind
+  VARCHAR run_reference
+  DATETIME started_at
+  DATETIME completed_at
+  JSON execution_metadata
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+ACTION_VERIFICATIONS {
+  VARCHAR action_execution_id FK
+  VARCHAR verification_status
+  VARCHAR verifier_type
+  VARCHAR summary
+  JSON evidence
+  DATETIME verified_at
+  VARCHAR id PK
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+ACTION_EXECUTIONS ||--o{ ACTION_VERIFICATIONS : "id to action_execution_id"
+
+ACTION_PLANS ||--o{ ACTION_EXECUTIONS : "id to action_plan_id"
+
+COMMUNICATION_THREADS ||--o{ COMMUNICATION_MESSAGES : "id to thread_id"
+
+INVOICES ||--o{ INVOICE_LINE_ITEMS : "id to invoice_id"
+
+MCP_SERVER_REGISTRATIONS ||--o{ ACTION_PLANS : "id to mcp_server_id"
+
+PROVIDER_DOMAIN_CAPABILITIES ||--o{ ACTION_PLANS : "id to capability_id"
+
+RUNTIME_GRAPH_NODES ||--o{ ACTION_PLANS : "id to runtime_node_id"
+
+RUNTIME_GRAPH_NODES ||--o{ RUNTIME_GRAPH_EDGES : "id to source_node_id"
+
+RUNTIME_GRAPH_NODES ||--o{ RUNTIME_GRAPH_EDGES : "id to target_node_id"

@@ -1,24 +1,32 @@
 ﻿{
-    "started_at":  "2026-05-16T12:35:15.4891386+05:30",
+    "started_at":  "2026-05-21T13:34:08.2085824+05:30",
     "frontend":  {
-                     "pid":  11632,
-                     "launcher_pid":  37860,
+                     "pid":  30936,
+                     "launcher_pid":  31552,
                      "port":  3001,
                      "url":  "http://127.0.0.1:3001",
+                     "network_url":  "http://10.226.33.113:3001",
                      "login_url":  "http://127.0.0.1:3001/login",
+                     "network_login_url":  "http://10.226.33.113:3001/login",
                      "app_url":  "http://127.0.0.1:3001/app",
-                     "log":  "E:\\sem 4 projects\\edi\\final project edi 2\\logs\\servers\\server-web-3001-20260516-123456.log",
-                     "err":  "E:\\sem 4 projects\\edi\\final project edi 2\\logs\\servers\\server-web-3001-20260516-123456.err"
+                     "network_app_url":  "http://10.226.33.113:3001/app",
+                     "log":  "E:\\sem 4 projects\\edi\\final project edi 2\\logs\\servers\\server-web-3001-20260521-133353.log",
+                     "err":  "E:\\sem 4 projects\\edi\\final project edi 2\\logs\\servers\\server-web-3001-20260521-133353.err"
                  },
     "backend":  {
-                    "pid":  22420,
-                    "launcher_pid":  36888,
+                    "pid":  25656,
+                    "launcher_pid":  27332,
                     "port":  8100,
                     "url":  "http://127.0.0.1:8100",
                     "health_url":  "http://127.0.0.1:8100/health",
                     "docs_url":  "http://127.0.0.1:8100/docs",
-                    "log":  "E:\\sem 4 projects\\edi\\final project edi 2\\logs\\servers\\server-api-8100-20260516-123456.log",
-                    "err":  "E:\\sem 4 projects\\edi\\final project edi 2\\logs\\servers\\server-api-8100-20260516-123456.err"
+                    "log":  "E:\\sem 4 projects\\edi\\final project edi 2\\logs\\servers\\server-api-8100-20260521-133353.log",
+                    "err":  "E:\\sem 4 projects\\edi\\final project edi 2\\logs\\servers\\server-api-8100-20260521-133353.err"
+                },
+    "network":  {
+                    "host":  "127.0.0.1",
+                    "lan_ip":  "10.226.33.113",
+                    "enabled":  false
                 },
     "demo_accounts":  [
                           {
@@ -28,6 +36,22 @@
                           {
                               "email":  "ops@aegiscloud.demo",
                               "password":  "demo-ops-123"
+                          },
+                          {
+                              "email":  "careflow@aegiscloud.demo",
+                              "password":  "careflow-demo-123"
+                          },
+                          {
+                              "email":  "ledgerops@aegiscloud.demo",
+                              "password":  "ledgerops-demo-123"
+                          },
+                          {
+                              "email":  "colorsense@aegiscloud.demo",
+                              "password":  "colorsense-demo-123"
+                          },
+                          {
+                              "email":  "synthetic@aegiscloud.demo",
+                              "password":  "synthetic-demo-123"
                           }
                       ]
 }

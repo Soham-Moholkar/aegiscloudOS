@@ -47,9 +47,9 @@ from services.savings.models import SavingsBaselineKind
 from services.savings.service import create_baseline_model, create_savings_record
 from services.telemetry.models import TelemetryEvent, TelemetrySource
 from services.tenants.models import Tenant
-from services.utils import ensure_utc, slugify, utcnow
+from services.utils import slugify, utcnow
 from services.workspaces.models import Workspace
-from sqlalchemy import delete, func, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -116,6 +116,38 @@ DEMO_ACCOUNTS = {
         default_project_slug="cloud-autopilot",
         scopes=("portal:read",),
     ),
+    "careflow@aegiscloud.demo": DemoAccount(
+        email="careflow@aegiscloud.demo",
+        password="careflow-demo-123",
+        full_name="Isha Mehta",
+        role_label="CareFlow owner",
+        default_project_slug="storefront-pulse",
+        scopes=("portal:read",),
+    ),
+    "ledgerops@aegiscloud.demo": DemoAccount(
+        email="ledgerops@aegiscloud.demo",
+        password="ledgerops-demo-123",
+        full_name="Dev Arora",
+        role_label="LedgerOps operator",
+        default_project_slug="cloud-autopilot",
+        scopes=("portal:read",),
+    ),
+    "colorsense@aegiscloud.demo": DemoAccount(
+        email="colorsense@aegiscloud.demo",
+        password="colorsense-demo-123",
+        full_name="Mira Shah",
+        role_label="ColorSense product lead",
+        default_project_slug="model-concierge",
+        scopes=("portal:read",),
+    ),
+    "synthetic@aegiscloud.demo": DemoAccount(
+        email="synthetic@aegiscloud.demo",
+        password="synthetic-demo-123",
+        full_name="Synthetic Load Runner",
+        role_label="Synthetic data operator",
+        default_project_slug="storefront-pulse",
+        scopes=("portal:read",),
+    ),
 }
 
 
@@ -165,6 +197,10 @@ DEMO_CONTEXT_SEEDS = [
 DEMO_ROLE_KEYS = {
     "client@acme.demo": "client_admin",
     "ops@aegiscloud.demo": "operator_lead",
+    "careflow@aegiscloud.demo": "client_admin",
+    "ledgerops@aegiscloud.demo": "operator_lead",
+    "colorsense@aegiscloud.demo": "client_admin",
+    "synthetic@aegiscloud.demo": "operator_lead",
 }
 
 
@@ -371,23 +407,8 @@ def _seed_telemetry(session: Session, context: ResolvedDemoContext) -> None:
     event_count = session.scalar(
         select(func.count(TelemetryEvent.id)).where(TelemetryEvent.project_id == context.project_id)
     )
-    latest_seed_event = session.scalar(
-        select(func.max(TelemetryEvent.occurred_at)).where(
-            TelemetryEvent.project_id == context.project_id,
-            TelemetryEvent.correlation_id.like("seed-%"),
-        )
-    )
-    if latest_seed_event and ensure_utc(latest_seed_event) >= utcnow() - timedelta(days=2):
+    if event_count:
         return
-    if event_count and latest_seed_event is None:
-        return
-    if latest_seed_event is not None:
-        session.execute(
-            delete(TelemetryEvent).where(
-                TelemetryEvent.project_id == context.project_id,
-                TelemetryEvent.correlation_id.like("seed-%"),
-            )
-        )
 
     base_time = utcnow() - timedelta(hours=6)
     telemetry_rows: list[TelemetryEvent] = []

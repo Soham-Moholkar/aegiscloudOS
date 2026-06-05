@@ -1,0 +1,59 @@
+services:
+  aegiscloud-api:
+    build:
+      context: ..
+      dockerfile: test website/Dockerfile.api
+    environment:
+      AEGISCLOUD_ENVIRONMENT: development
+      AEGISCLOUD_DATABASE_URL: sqlite:////data/aegiscloud-controlplane.db
+      AEGISCLOUD_API_SECRET: ${AEGISCLOUD_API_SECRET:-dev-control-plane-secret}
+      AEGISCLOUD_AUTO_CREATE_TABLES: "true"
+      AEGISCLOUD_DEMO_MODE: "true"
+      AEGISCLOUD_DOCS_ENABLED: "true"
+      AEGISCLOUD_SETUP_MODE: "false"
+      AEGISCLOUD_ALLOWED_ORIGINS: ${AEGISCLOUD_ALLOWED_ORIGINS:-http://127.0.0.1:3001,http://localhost:3001,http://127.0.0.1:9401,http://127.0.0.1:9402,http://127.0.0.1:9403,http://localhost:9401,http://localhost:9402,http://localhost:9403}
+      AEGISCLOUD_TRUSTED_HOSTS: ${AEGISCLOUD_TRUSTED_HOSTS:-127.0.0.1,localhost,host.docker.internal,aegiscloud-api,aegiscloud-test-websites}
+    ports:
+      - "${AEGISCLOUD_API_HOST_PORT:-8101}:8101"
+    volumes:
+      - aegiscloud-api-data:/data
+      - aegiscloud-runtime:/app/.runtime
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8101/health', timeout=3).read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+
+  aegiscloud-test-websites:
+    build:
+      context: ..
+      dockerfile: test website/Dockerfile
+    environment:
+      AEGISCLOUD_BACKEND_URL: ${AEGISCLOUD_BACKEND_URL:-http://aegiscloud-api:8101}
+      AEGISCLOUD_TEST_WEBSITE_HEAVY: "1"
+      AEGISCLOUD_TEST_WEBSITE_CYCLE_MS: "1800"
+      AEGISCLOUD_TEST_WEBSITE_BURST_MULTIPLIER: "5"
+      AEGISCLOUD_CAREFLOW_PORT: "9401"
+      AEGISCLOUD_LEDGEROPS_PORT: "9402"
+      AEGISCLOUD_COLORSENSE_PORT: "9403"
+    depends_on:
+      aegiscloud-api:
+        condition: service_healthy
+    ports:
+      - "${AEGISCLOUD_CAREFLOW_HOST_PORT:-9401}:9401"
+      - "${AEGISCLOUD_LEDGEROPS_HOST_PORT:-9402}:9402"
+      - "${AEGISCLOUD_COLORSENSE_HOST_PORT:-9403}:9403"
+    volumes:
+      - test-websites-data:/app/test website/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "node", "-e", "Promise.all([9401,9402,9403].map(p=>fetch('http://127.0.0.1:'+p+'/__health'))).then(r=>process.exit(r.every(x=>x.ok)?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+
+volumes:
+  aegiscloud-api-data:
+  aegiscloud-runtime:
+  test-websites-data:

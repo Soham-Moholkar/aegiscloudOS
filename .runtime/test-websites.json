@@ -1,0 +1,46 @@
+﻿{
+    "started_at":  "2026-05-21T14:07:12.6947304+05:30",
+    "backend_url":  "http://127.0.0.1:8100",
+    "listen_host":  "0.0.0.0",
+    "heavy_mode":  false,
+    "process_id":  4792,
+    "launcher_pid":  3196,
+    "log":  "E:\\sem 4 projects\\edi\\final project edi 2\\logs\\servers\\test-websites-20260521-140702.log",
+    "err":  "E:\\sem 4 projects\\edi\\final project edi 2\\logs\\servers\\test-websites-20260521-140702.err",
+    "sites":  [
+                  {
+                      "name":  "CareFlow Clinics",
+                      "industry":  "Healthcare access platform",
+                      "url":  "http://127.0.0.1:9401",
+                      "network_url":  "http://10.226.33.113:9401",
+                      "health_url":  "http://127.0.0.1:9401/__health",
+                      "burst_url":  "http://127.0.0.1:9401/__burst",
+                      "database":  "E:\\sem 4 projects\\edi\\final project edi 2\\test website\\data\\careflow-site-db.json",
+                      "user":  "careflow@aegiscloud.demo",
+                      "project_slug":  "storefront-pulse"
+                  },
+                  {
+                      "name":  "LedgerOps Exchange",
+                      "industry":  "Fintech settlement and risk platform",
+                      "url":  "http://127.0.0.1:9402",
+                      "network_url":  "http://10.226.33.113:9402",
+                      "health_url":  "http://127.0.0.1:9402/__health",
+                      "burst_url":  "http://127.0.0.1:9402/__burst",
+                      "database":  "E:\\sem 4 projects\\edi\\final project edi 2\\test website\\data\\ledgerops-site-db.json",
+                      "user":  "ledgerops@aegiscloud.demo",
+                      "project_slug":  "cloud-autopilot"
+                  },
+                  {
+                      "name":  "ColorSense Studio",
+                      "industry":  "Color preference recommendation engine",
+                      "url":  "http://127.0.0.1:9403",
+                      "network_url":  "http://10.226.33.113:9403",
+                      "health_url":  "http://127.0.0.1:9403/__health",
+                      "burst_url":  "http://127.0.0.1:9403/__burst",
+                      "database":  "E:\\sem 4 projects\\edi\\final project edi 2\\test website\\data\\colorsense-site-db.json",
+                      "account_database":  "E:\\sem 4 projects\\edi\\final project edi 2\\test website\\data\\color-recommender-db.json",
+                      "user":  "colorsense@aegiscloud.demo",
+                      "project_slug":  "model-concierge"
+                  }
+              ]
+}

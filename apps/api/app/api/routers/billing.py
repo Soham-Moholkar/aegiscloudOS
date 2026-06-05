@@ -7,6 +7,11 @@ from decimal import Decimal
 from fastapi import APIRouter, Depends, Query, status
 from services.audit.service import record_audit_event
 from services.auth.models import ApiKey, ApiKeyKind, AuthSession
+from services.billing.ml_pipeline import (
+    build_finance_ml_pipeline_report,
+    finance_ml_pipeline_payload,
+    run_finance_ml_inference,
+)
 from services.billing.service import (
     InvoiceLineItemInput,
     build_billing_overview,
@@ -35,12 +40,15 @@ from app.api.schemas import (
     CreateInvoiceRequest,
     CreateSavingsBaselineRequest,
     CreateSavingsRecordRequest,
+    FinanceMLModelCardResponse,
+    FinanceMLPipelineResponse,
     InternalBillingInvoiceRowResponse,
     InternalBillingReportResponse,
     InvoiceLineItemResponse,
     InvoiceResponse,
     SavingsBaselineResponse,
     SavingsRecordResponse,
+    TrainFinanceMLPipelineRequest,
 )
 
 router = APIRouter(prefix="/billing", tags=["billing"])
@@ -264,6 +272,90 @@ def create_savings_record_endpoint(
         category=record.category,
         savings_usd=_money(record.savings_usd),
         savings_ratio=_money(record.savings_ratio),
+    )
+
+
+@router.post("/ml-pipeline/train", response_model=FinanceMLPipelineResponse)
+def train_finance_ml_pipeline_endpoint(
+    payload: TrainFinanceMLPipelineRequest,
+    db: Session = Depends(get_db),
+    auth_session: AuthSession = Depends(require_auth_session),
+    correlation_id: str = Depends(get_correlation_id),
+) -> FinanceMLPipelineResponse:
+    assert_context_access(
+        db,
+        auth_session,
+        tenant_id=payload.tenant_id,
+        workspace_id=payload.workspace_id,
+        project_id=payload.project_id,
+        environment_id=payload.environment_id,
+    )
+    report = build_finance_ml_pipeline_report(
+        db,
+        project_id=payload.project_id,
+        environment_id=payload.environment_id,
+        persist=payload.persist_artifact,
+    )
+    record_audit_event(
+        db,
+        actor_type="subject",
+        actor_id=auth_session.subject_id,
+        action="billing.finance_ml.trained",
+        target_type="project",
+        target_id=payload.project_id,
+        correlation_id=correlation_id,
+        tenant_id=payload.tenant_id,
+        workspace_id=payload.workspace_id,
+        project_id=payload.project_id,
+        environment_id=payload.environment_id,
+        summary="Trained finance ML pipeline.",
+        payload={
+            "status": report.status,
+            "sample_count": report.sample_count,
+            "forecast_next_cycle_usd": report.forecast_next_cycle_usd,
+            "optimization_potential_usd": report.optimization_potential_usd,
+            "artifact_path": report.artifact_path,
+        },
+    )
+    db.commit()
+    payload_dict = finance_ml_pipeline_payload(report)
+    return FinanceMLPipelineResponse(
+        **{
+            **payload_dict,
+            "model_cards": [
+                FinanceMLModelCardResponse(**card) for card in payload_dict["model_cards"]
+            ],
+        }
+    )
+
+
+@router.post("/ml-pipeline/predict", response_model=FinanceMLPipelineResponse)
+def predict_finance_ml_pipeline_endpoint(
+    payload: TrainFinanceMLPipelineRequest,
+    db: Session = Depends(get_db),
+    auth_session: AuthSession = Depends(require_auth_session),
+) -> FinanceMLPipelineResponse:
+    assert_context_access(
+        db,
+        auth_session,
+        tenant_id=payload.tenant_id,
+        workspace_id=payload.workspace_id,
+        project_id=payload.project_id,
+        environment_id=payload.environment_id,
+    )
+    report = run_finance_ml_inference(
+        db,
+        project_id=payload.project_id,
+        environment_id=payload.environment_id,
+    )
+    payload_dict = finance_ml_pipeline_payload(report)
+    return FinanceMLPipelineResponse(
+        **{
+            **payload_dict,
+            "model_cards": [
+                FinanceMLModelCardResponse(**card) for card in payload_dict["model_cards"]
+            ],
+        }
     )
 
 

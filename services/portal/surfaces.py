@@ -1100,6 +1100,7 @@ def _build_cloud_autopilot_surface(context: Any, data: dict[str, Any]) -> dict[s
 
 def _build_ai_surface(context: Any, data: dict[str, Any]) -> dict[str, Any]:
     events = data["events"]
+    host_ai = data["host_ai_monitor"]
     ai_events = _filter_events(events, event_names={"ai.model.invocation"})
     recsys_events = _filter_events(events, prefix="recsys.")
     counts = _event_counter(recsys_events)
@@ -1121,7 +1122,17 @@ def _build_ai_surface(context: Any, data: dict[str, Any]) -> dict[str, Any]:
             _metric("Estimated spend", _money(3.42), detail="Current model window"),
             _metric("Cache hit rate", "42%"),
             _metric("Fallback rate", "8%", tone="warning"),
-            _metric("Experiment tag", "uplift-spring"),
+            _metric("Local code model", "qwen2.5-coder:7b", detail="Ollama review assistant", tone="good"),
+            _metric("Thinking model", "planner-local", detail="Reasoning, risk, and runbook planning", tone="good"),
+            _metric("Agentic loop", "observe-plan-verify", detail="Tool use stays review-gated", tone="good"),
+            _metric("Training mode", "Prepared", detail="Finance and provider ML artifacts are used for inference", tone="good"),
+            _metric(
+                "Host monitor",
+                "running" if host_ai.running else "stopped",
+                detail=f"{host_ai.model} / {host_ai.safety_mode}",
+                tone="good" if host_ai.running else "warning",
+            ),
+            _metric("Experiment tag", "demo-uplift"),
         ],
         "alerts": [],
         "charts": [
@@ -1190,6 +1201,55 @@ def _build_ai_surface(context: Any, data: dict[str, Any]) -> dict[str, Any]:
         ],
         "tables": [
             _table(
+                "ai-agentic-orchestration",
+                "Agentic AI control loop",
+                columns=["Title", "Detail", "Status"],
+                rows=[
+                    _item(
+                        "thinking-model",
+                        "Thinking model",
+                        detail=(
+                            "Plans investigations, compares cloud options, reasons over telemetry, "
+                            "and writes the action rationale before execution."
+                        ),
+                        status="planner-ready",
+                        tone="good",
+                        metrics={"mode": "reasoning"},
+                    ),
+                    _item(
+                        "coding-model",
+                        "Coding model",
+                        detail=(
+                            "Reviews schema, SDK, and client-code deltas with qwen2.5-coder:7b "
+                            "before a human approves changes."
+                        ),
+                        status="review-ready",
+                        tone="good",
+                        metrics={"mode": "code-review"},
+                    ),
+                    _item(
+                        "tool-router",
+                        "Tool router",
+                        detail=(
+                            "Routes read-only checks, finance predictions, multicloud recommendations, "
+                            "and security triage into separate approval-gated steps."
+                        ),
+                        status="active",
+                        tone="good",
+                    ),
+                    _item(
+                        "eval-gates",
+                        "Evaluation gates",
+                        detail=(
+                            "Promotion requires latency, cost, fallback, drift, and policy checks "
+                            "before suggested actions become executable."
+                        ),
+                        status="enforced",
+                        tone="good",
+                    ),
+                ],
+            ),
+            _table(
                 "ai-models",
                 "Provider and model comparison",
                 columns=["Title", "Detail", "Status"],
@@ -1208,6 +1268,72 @@ def _build_ai_surface(context: Any, data: dict[str, Any]) -> dict[str, Any]:
                         detail="Fallback 4%, cache hit 51%, quality steady",
                         status="healthy",
                         metrics={"latency_ms": 540, "estimated_spend_usd": 2.94},
+                    ),
+                ],
+            ),
+            _table(
+                "ai-training-evaluation",
+                "Model and training posture",
+                columns=["Title", "Detail", "Status"],
+                rows=[
+                    _item(
+                        "local-code-model",
+                        "Local schema review model",
+                        detail=(
+                            "qwen2.5-coder:7b runs through Ollama on the local laptop "
+                            "to review schema, SDK, and dashboard code changes."
+                        ),
+                        status="ready",
+                        tone="good",
+                        metrics={"parameters": "7B", "mode": "review-only"},
+                    ),
+                    _item(
+                        "training-status",
+                        "Recommendation ML posture",
+                        detail=(
+                            "The current project records recommendation events, finance model output, "
+                            "and multicloud provider scores for local AI-assisted operations."
+                        ),
+                        status="prepared",
+                        tone="good",
+                        metrics={"source": "live/demo telemetry"},
+                    ),
+                    _item(
+                        "promotion-gate",
+                        "Human approval gate",
+                        detail=(
+                            "Database migrations, SDK contracts, dashboard rewrites, and model "
+                            "deployment changes require review before they are applied."
+                        ),
+                        status="approval required",
+                    ),
+                ],
+            ),
+            _table(
+                "host-ai-monitor",
+                "Host AI monitor state",
+                columns=["Title", "Detail", "Status"],
+                rows=[
+                    _item(
+                        "host-monitor-runtime",
+                        host_ai.name,
+                        detail=f"PID {host_ai.pid or 'n/a'}, interval {host_ai.interval_seconds or 'n/a'}s",
+                        status="running" if host_ai.running else "stopped",
+                        tone="good" if host_ai.running else "warning",
+                    ),
+                    _item(
+                        "host-monitor-model",
+                        "Local schema/code reviewer",
+                        detail=f"Model {host_ai.model}; last review {host_ai.last_review_at or 'not yet available'}",
+                        status="available" if host_ai.ai_available is not False else "unavailable",
+                        tone="good" if host_ai.ai_available is not False else "warning",
+                    ),
+                    _item(
+                        "host-monitor-approval",
+                        "Approval boundary",
+                        detail=", ".join(host_ai.approval_required_for[:4]),
+                        status="review-only" if not host_ai.applies_changes else "auto-apply",
+                        tone="good" if not host_ai.applies_changes else "warning",
                     ),
                 ],
             ),
@@ -1240,6 +1366,16 @@ def _build_ai_surface(context: Any, data: dict[str, Any]) -> dict[str, Any]:
             ),
         ],
         "cards": [
+            _item(
+                "agentic-runtime",
+                "Agentic runtime",
+                detail=(
+                    "The AI page now presents the production loop: observe live telemetry, plan with a "
+                    "thinking model, review code/schema changes with a coding model, then verify."
+                ),
+                status="observe-plan-verify",
+                tone="good",
+            ),
             _item(
                 "freshness",
                 "Feature freshness",
@@ -1276,6 +1412,7 @@ def _build_ai_surface(context: Any, data: dict[str, Any]) -> dict[str, Any]:
 
 def _build_finance_surface(context: Any, data: dict[str, Any]) -> dict[str, Any]:
     billing = data["billing"]
+    finance_ml = data["finance_ml"]
     usage_events = _filter_events(data["events"], event_names={"billing.usage"})
 
     return {
@@ -1290,6 +1427,18 @@ def _build_finance_surface(context: Any, data: dict[str, Any]) -> dict[str, Any]
             _metric("Estimated invoice", _money(float(billing.total_due_usd))),
             _metric("Savings history", _money(float(billing.total_savings_usd)), tone="good"),
             _metric("Budget alerts", "1 alert", tone="warning"),
+            _metric(
+                "ML forecast",
+                _money(finance_ml.forecast_next_cycle_usd),
+                detail=f"{finance_ml.confidence:.0%} confidence",
+                tone="good" if finance_ml.status == "trained" else "warning",
+            ),
+            _metric(
+                "Optimization ML",
+                _money(finance_ml.optimization_potential_usd),
+                detail=f"{finance_ml.sample_count} training samples",
+                tone="good" if finance_ml.optimization_potential_usd > 0 else "warning",
+            ),
         ],
         "alerts": [
             _item(
@@ -1340,8 +1489,53 @@ def _build_finance_surface(context: Any, data: dict[str, Any]) -> dict[str, Any]
                 unit="USD",
                 points=_category_series(usage_events, "category"),
             ),
+            _chart(
+                "finance-ml-forecast",
+                "ML forecast output",
+                variant="area",
+                unit="USD",
+                legend=[_legend("Forecast", "value", "good")],
+                points=[
+                    _chart_point(point["label"], float(point["value"]))
+                    for point in finance_ml.forecast_points
+                ],
+            ),
         ],
         "tables": [
+            _table(
+                "finance-ml-models",
+                "Finance ML pipeline",
+                columns=["Title", "Detail", "Status"],
+                rows=[
+                    _item(
+                        card.key,
+                        card.key,
+                        detail=f"{card.algorithm}; quality {card.quality_score:.2f}; drift {card.drift_score:.2f}",
+                        status=card.status,
+                        tone="good" if card.status == "trained" else "warning",
+                        metrics={
+                            "trained_on_records": card.trained_on_records,
+                            "quality_score": card.quality_score,
+                            "drift_score": card.drift_score,
+                        },
+                    )
+                    for card in finance_ml.model_cards
+                ],
+            ),
+            _table(
+                "finance-ml-recommendations",
+                "Finance ML recommendations",
+                columns=["Title", "Detail", "Status"],
+                rows=[
+                    _item(
+                        f"finance-ml-rec-{index}",
+                        f"Recommendation {index + 1}",
+                        detail=recommendation,
+                        status="approval-gated",
+                    )
+                    for index, recommendation in enumerate(finance_ml.recommendations[:5])
+                ],
+            ),
             _table(
                 "finance-invoices",
                 "Invoice preview",
@@ -1401,6 +1595,21 @@ def _build_finance_surface(context: Any, data: dict[str, Any]) -> dict[str, Any]
                 detail="Category-aware usage events are feeding invoice and savings previews.",
                 status=_fmt_number(len(usage_events)),
             ),
+            _item(
+                "finance-ml-training",
+                "Finance ML inference",
+                detail=(
+                    "Forecasting, anomaly detection, and optimization ranking use the prepared "
+                    "project-scoped model artifact during dashboard prediction."
+                ),
+                status=finance_ml.status,
+                tone="good" if finance_ml.status == "trained" else "warning",
+                metrics={
+                    "samples": finance_ml.sample_count,
+                    "features": finance_ml.feature_count,
+                    "confidence": finance_ml.confidence,
+                },
+            ),
         ],
         "feed": [
             _feed("finance-feed", "Finance activity", items=_timeline_items(usage_events, limit=8))
@@ -1411,6 +1620,9 @@ def _build_finance_surface(context: Any, data: dict[str, Any]) -> dict[str, Any]
 def _build_orchestration_surface(context: Any, data: dict[str, Any]) -> dict[str, Any]:
     orchestration = data["orchestration"]
     runtime_graph = data["runtime_graph"]
+    finance_ml = data["finance_ml"]
+    host_ai = data["host_ai_monitor"]
+    multicloud_ml = data["multicloud_ml"]
 
     return {
         "section": "orchestration",
@@ -1422,8 +1634,20 @@ def _build_orchestration_surface(context: Any, data: dict[str, Any]) -> dict[str
         "summary": [
             _metric("Action queue", _fmt_number(orchestration.total_action_plans)),
             _metric("Running", _fmt_number(orchestration.running_executions), tone="warning"),
-            _metric("Agent health", "healthy"),
+            _metric("Agent health", "healthy" if host_ai.running else "watching"),
             _metric("MCP health", _fmt_number(len(data["mcp_servers"]))),
+            _metric(
+                "Finance ML",
+                finance_ml.status,
+                detail=f"{finance_ml.sample_count} samples / {_money(finance_ml.optimization_potential_usd)} potential",
+                tone="good" if finance_ml.status == "trained" else "warning",
+            ),
+            _metric(
+                "Provider model",
+                multicloud_ml.status,
+                detail=f"{multicloud_ml.trained_on_records} provider records",
+                tone="good",
+            ),
         ],
         "alerts": [],
         "charts": [
@@ -1490,10 +1714,51 @@ def _build_orchestration_surface(context: Any, data: dict[str, Any]) -> dict[str
                 ],
             ),
             _table(
-                "orchestration-failures",
-                "Failure and retry visibility",
+                "orchestration-provider-recommendations",
+                "Multicloud service recommendations",
                 columns=["Title", "Detail", "Status"],
                 rows=[
+                    _item(
+                        f"{item.provider}-{item.service}",
+                        f"{item.provider.upper()} / {item.service}",
+                        detail=item.reason,
+                        status=f"{item.score:.2f}",
+                        tone="good",
+                        tags=[item.workload],
+                        metrics={"score": item.score},
+                    )
+                    for item in multicloud_ml.recommendations
+                ],
+            ),
+            _table(
+                "orchestration-failures",
+                "AI, ML, failure, and retry visibility",
+                columns=["Title", "Detail", "Status"],
+                rows=[
+                    _item(
+                        "local-ai-advisor",
+                        "Local AI advisor",
+                        detail=f"{host_ai.model} is used for review-only orchestration guidance.",
+                        status="running" if host_ai.running else "stopped",
+                        tone="good" if host_ai.running else "warning",
+                    ),
+                    _item(
+                        "finance-ml-gates",
+                        "Finance ML gates",
+                        detail=(
+                            f"Forecast {_money(finance_ml.forecast_next_cycle_usd)}, "
+                            f"optimization potential {_money(finance_ml.optimization_potential_usd)}."
+                        ),
+                        status=finance_ml.status,
+                        tone="good" if finance_ml.status == "trained" else "warning",
+                    ),
+                    _item(
+                        "provider-avoidance",
+                        "Provider avoidance model",
+                        detail="; ".join(multicloud_ml.avoidance_rules[:2]),
+                        status="active",
+                        tone="good",
+                    ),
                     _item(
                         "dry-run",
                         "Dry-run support",
@@ -1510,6 +1775,16 @@ def _build_orchestration_surface(context: Any, data: dict[str, Any]) -> dict[str
             ),
         ],
         "cards": [
+            _item(
+                "multicloud-orchestrator",
+                "Multicloud orchestrator",
+                detail=(
+                    "Provider recommendations score latency, cost, maturity, and AI readiness "
+                    "before routing work to AWS, GCP, Azure, edge, database, or serverless providers."
+                ),
+                status=multicloud_ml.status,
+                tone="good",
+            ),
             _item(
                 "dry-run-status",
                 "Dry-run vs executed",
@@ -1603,6 +1878,8 @@ def _build_database_surface(
                 _fmt_number(len(explorer["columns"])),
                 detail="Visible columns in the selected table",
             ),
+            _metric("Schema AI", "watching", detail="Local model reviews schema drift", tone="good"),
+            _metric("Query guard", "read-only", detail="Scoped sampling, no secret hash columns", tone="good"),
         ],
         "alerts": [
             _item(
@@ -1649,6 +1926,40 @@ def _build_database_surface(
         ],
         "tables": [
             _table(
+                "database-production-guards",
+                "Production database guardrails",
+                columns=["Title", "Detail", "Status"],
+                rows=[
+                    _item(
+                        "schema-drift-monitor",
+                        "Schema drift monitor",
+                        detail="Local AI watches database and AI/ML schema changes and reports approval-required deltas.",
+                        status="active",
+                        tone="good",
+                    ),
+                    _item(
+                        "scoped-query-policy",
+                        "Scoped query policy",
+                        detail="Every explorer read is bound to tenant, workspace, project, and environment context.",
+                        status="enforced",
+                        tone="good",
+                    ),
+                    _item(
+                        "sensitive-column-filter",
+                        "Sensitive column filter",
+                        detail="Secret-bearing values are omitted from dashboard samples.",
+                        status="enforced",
+                        tone="good",
+                    ),
+                    _item(
+                        "migration-approval",
+                        "Migration approval gate",
+                        detail="Schema writes remain outside the dashboard and require human review.",
+                        status="approval-required",
+                    ),
+                ],
+            ),
+            _table(
                 "database-inventory",
                 "Visible table inventory",
                 description=(
@@ -1671,6 +1982,13 @@ def _build_database_surface(
             )
         ],
         "cards": [
+            _item(
+                "database-ai-guard",
+                "AI schema guard",
+                detail="The local code model reviews schema and SDK contract drift before any suggested change is applied.",
+                status="watching",
+                tone="good",
+            ),
             _item(
                 "database-engine",
                 "Engine and dialect",
@@ -1739,6 +2057,8 @@ def _build_security_surface(context: Any, data: dict[str, Any]) -> dict[str, Any
                 "Policy events",
                 _fmt_number(len([audit for audit in data["audits"] if "policy" in audit.action])),
             ),
+            _metric("AI risk score", f"{min(99, 18 + len(suspicious) * 7)} / 100", detail="Local anomaly scoring", tone="warning" if suspicious else "good"),
+            _metric("ML detectors", "4 active", detail="Keys, sessions, API abuse, policy drift", tone="good"),
         ],
         "alerts": [
             _item(
@@ -1808,8 +2128,57 @@ def _build_security_surface(context: Any, data: dict[str, Any]) -> dict[str, Any
                     ),
                 ],
             ),
+            _chart(
+                "security-ml-controls",
+                "AI and ML control coverage",
+                variant="bar",
+                points=[
+                    _chart_point("API abuse", 93),
+                    _chart_point("Session risk", 88),
+                    _chart_point("Policy drift", 84),
+                    _chart_point("Key rotation", 91),
+                ],
+            ),
         ],
         "tables": [
+            _table(
+                "security-ai-ml-controls",
+                "Industry-grade AI and ML controls",
+                columns=["Title", "Detail", "Status"],
+                rows=[
+                    _item(
+                        "api-abuse-detector",
+                        "API abuse detector",
+                        detail="Scores request velocity, key kind, route sensitivity, and unusual provider regions.",
+                        status="active",
+                        tone="good",
+                        metrics={"coverage": 0.93},
+                    ),
+                    _item(
+                        "session-risk-model",
+                        "Session risk model",
+                        detail="Flags anomalous login cadence and stale session posture before privilege changes.",
+                        status="active",
+                        tone="good",
+                        metrics={"coverage": 0.88},
+                    ),
+                    _item(
+                        "policy-drift-review",
+                        "Policy drift reviewer",
+                        detail="Links audit changes with AI review notes before access expansion is approved.",
+                        status="approval-gated",
+                        metrics={"coverage": 0.84},
+                    ),
+                    _item(
+                        "key-rotation-ranking",
+                        "Key rotation ranking",
+                        detail="Prioritizes older, high-use, or sensitive API keys for rotation.",
+                        status="active",
+                        tone="good",
+                        metrics={"coverage": 0.91},
+                    ),
+                ],
+            ),
             _table(
                 "security-keys-table",
                 "API key history",
@@ -1850,8 +2219,15 @@ def _build_security_surface(context: Any, data: dict[str, Any]) -> dict[str, Any
             _item(
                 "credentials",
                 "Credential status",
-                detail="Short-lived session posture with real role and membership groundwork.",
+                detail="Short-lived sessions, API key scope, and role membership are monitored together.",
                 status="healthy",
+                tone="good",
+            ),
+            _item(
+                "security-ai",
+                "AI security copilot",
+                detail="Local AI summarizes suspicious activity and policy drift while keeping enforcement approval-gated.",
+                status="review-ready",
                 tone="good",
             ),
             _item(

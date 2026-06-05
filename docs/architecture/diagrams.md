@@ -107,3 +107,11 @@ sequenceDiagram
 - Use diagram 2 when working on routing, shells, or page composition.
 - Use diagram 3 when changing SDK contracts or ingest endpoints.
 - Use diagram 4 when debugging portal rendering or live refresh behavior.
+
+## Rendered Database ER Diagrams
+
+Rendered database ER diagrams are generated from the SQLAlchemy model metadata and stored in:
+
+`docs/architecture/generated-graphs/database/`
+
+The folder contains PNG, SVG, and Mermaid source files for the full schema plus focused core identity, observability, and operations/finance/governance diagrams.

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 from services.audit.models import AuditEvent
+from services.orchestration.service import OrchestrationAIAdvice
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -54,6 +55,7 @@ def test_phase_11_orchestration_foundation_endpoints_work(
     client: TestClient,
     db_session: Session,
     setup_headers: dict[str, str],
+    monkeypatch,
 ) -> None:
     bootstrap, session_token, secret_key = _bootstrap_project(client, setup_headers)
     session_headers = {"X-Session-Token": session_token}
@@ -184,6 +186,41 @@ def test_phase_11_orchestration_foundation_endpoints_work(
     )
     assert action_plan.status_code == 201
     action_plan_payload = action_plan.json()
+
+    monkeypatch.setattr(
+        "app.api.routers.orchestration.build_orchestration_ai_advice",
+        lambda **_: OrchestrationAIAdvice(
+            model="aegis-orchestrator-local",
+            available=True,
+            summary="Use an approval-gated rollback with verification.",
+            recommendations=[
+                "Run the rollback through the approved capability.",
+                "Attach latency and error-rate evidence before closing.",
+            ],
+            raw_response="Use an approval-gated rollback with verification.",
+        ),
+    )
+    ai_advice = client.post(
+        "/api/v1/orchestration/ai-advisor",
+        headers={**session_headers, "X-Correlation-ID": "corr_ai_advisor"},
+        json={
+            "tenant_id": bootstrap["tenant_id"],
+            "workspace_id": bootstrap["workspace_id"],
+            "project_id": bootstrap["project_id"],
+            "environment_id": bootstrap["environment_id"],
+            "action_type": "deployment.rollback",
+            "target_ref": "release-2026-03-11.1",
+            "rationale": "Latency increased after the last rollout.",
+            "desired_outcome": "Restore prior stable release.",
+            "risk_level": "high",
+            "approval_state": "approved",
+            "provider_hint": "aws",
+            "operator_prompt": "Check the safest next step.",
+        },
+    )
+    assert ai_advice.status_code == 200
+    assert ai_advice.json()["model"] == "aegis-orchestrator-local"
+    assert ai_advice.json()["available"] is True
 
     action_execution = client.post(
         "/api/v1/orchestration/action-executions",
